@@ -7,6 +7,7 @@ export const RESERVED_INVITATION_SLUGS = new Set([
   "login",
   "logout",
   "panduan",
+  "pesan",
   "pengembalian-dana",
   "privasi",
   "syarat-ketentuan",

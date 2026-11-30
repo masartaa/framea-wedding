@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPageShell } from "@/components/landing/LegalPageShell";
+import { CONTACT_INFO, SITE_ORIGIN } from "@/lib/marketing";
 import {
-  buildWhatsAppOrderUrl,
-  CONTACT_INFO,
-  PACKAGE_PRICING,
-  SITE_ORIGIN,
-} from "@/lib/marketing";
+  buildWhatsAppLinkWithNumber,
+  getPlatformPricingView,
+} from "@/lib/platform-settings";
 
 export const metadata: Metadata = {
   title: "Syarat & Ketentuan | Framea Wedding Invitation",
@@ -18,8 +17,10 @@ export const metadata: Metadata = {
   },
 };
 
-export default function SyaratKetentuanPage() {
-  const whatsappUrl = buildWhatsAppOrderUrl(
+export default async function SyaratKetentuanPage() {
+  const pricing = await getPlatformPricingView();
+  const whatsappUrl = buildWhatsAppLinkWithNumber(
+    pricing.whatsappNumber,
     "Halo Framea, saya ingin menanyakan mengenai Syarat & Ketentuan layanan."
   );
 
@@ -119,8 +120,11 @@ export default function SyaratKetentuanPage() {
         </h2>
         <p className="opacity-85">
           Harga layanan tercantum dalam mata uang Rupiah (IDR) pada halaman
-          beranda situs (saat ini harga promo {PACKAGE_PRICING.promoFormatted}{" "}
-          dari harga normal {PACKAGE_PRICING.originalFormatted}). Pembayaran
+          beranda situs (saat ini {pricing.promoFormatted}
+          {pricing.hasDiscount
+            ? ` dari harga normal ${pricing.originalFormatted}`
+            : ""}
+          ). Pembayaran
           dapat dilakukan melalui metode yang disediakan secara resmi oleh{" "}
           {CONTACT_INFO.brandName}, termasuk transfer atau gerbang pembayaran
           online (payment gateway) yang terintegrasi. Pajak yang berlaku (jika

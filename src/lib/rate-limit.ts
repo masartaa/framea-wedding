@@ -21,10 +21,18 @@ const MAX_RSVPS_PER_WINDOW = 5;
 const UPLOAD_WINDOW_MS = 10 * 60 * 1000; // 10 menit
 const MAX_UPLOADS_PER_WINDOW = 20;
 
+const ORDER_WINDOW_MS = 15 * 60 * 1000; // 15 menit
+const MAX_ORDERS_PER_WINDOW = 8;
+
+const ORDER_LOOKUP_WINDOW_MS = 10 * 60 * 1000; // 10 menit
+const MAX_ORDER_LOOKUPS_PER_WINDOW = 20;
+
 const failedAttemptsByIp = new Map<string, AttemptRecord>();
 const wishSubmissionsByIp = new Map<string, AttemptRecord>();
 const rsvpSubmissionsByIp = new Map<string, AttemptRecord>();
 const uploadSubmissionsByIp = new Map<string, AttemptRecord>();
+const orderSubmissionsByIp = new Map<string, AttemptRecord>();
+const orderLookupsByIp = new Map<string, AttemptRecord>();
 
 const VALID_IP_REGEX = /^[0-9a-fA-F:.]{3,64}$/;
 
@@ -347,5 +355,47 @@ export async function recordUploadSubmission(ip: string): Promise<void> {
     ip,
     UPLOAD_WINDOW_MS,
     uploadSubmissionsByIp
+  );
+}
+
+export async function checkOrderRateLimit(ip: string): Promise<{
+  allowed: boolean;
+  retryAfterSeconds: number;
+}> {
+  return checkDistributedRateLimit(
+    "order",
+    ip,
+    MAX_ORDERS_PER_WINDOW,
+    orderSubmissionsByIp
+  );
+}
+
+export async function recordOrderSubmission(ip: string): Promise<void> {
+  await recordDistributedRateLimit(
+    "order",
+    ip,
+    ORDER_WINDOW_MS,
+    orderSubmissionsByIp
+  );
+}
+
+export async function checkOrderLookupRateLimit(ip: string): Promise<{
+  allowed: boolean;
+  retryAfterSeconds: number;
+}> {
+  return checkDistributedRateLimit(
+    "order-lookup",
+    ip,
+    MAX_ORDER_LOOKUPS_PER_WINDOW,
+    orderLookupsByIp
+  );
+}
+
+export async function recordOrderLookup(ip: string): Promise<void> {
+  await recordDistributedRateLimit(
+    "order-lookup",
+    ip,
+    ORDER_LOOKUP_WINDOW_MS,
+    orderLookupsByIp
   );
 }

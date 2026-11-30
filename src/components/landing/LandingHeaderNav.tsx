@@ -53,24 +53,24 @@ export function LandingHeaderNav() {
           aria-label="Navigasi utama"
           className="hidden items-center gap-1 md:flex"
         >
-          <a
-            href="#katalog-template"
+          <Link
+            href="/#katalog-template"
             className="inline-flex min-h-11 items-center rounded-xl px-3.5 text-sm font-medium transition-colors hover:bg-[var(--color-secondary)]"
           >
             Template
-          </a>
-          <a
-            href="#fitur"
+          </Link>
+          <Link
+            href="/#fitur"
             className="inline-flex min-h-11 items-center rounded-xl px-3.5 text-sm font-medium transition-colors hover:bg-[var(--color-secondary)]"
           >
             Fitur
-          </a>
-          <a
-            href="#cara-pesan"
+          </Link>
+          <Link
+            href="/pesan"
             className="inline-flex min-h-11 items-center rounded-xl px-3.5 text-sm font-medium transition-colors hover:bg-[var(--color-secondary)]"
           >
-            Harga
-          </a>
+            Pesan
+          </Link>
           <Link
             href="/contoh"
             className="inline-flex min-h-11 items-center rounded-xl px-3.5 text-sm font-semibold transition-colors hover:bg-[var(--color-secondary)]"
@@ -121,27 +121,34 @@ export function LandingHeaderNav() {
           }}
         >
           <div className="flex flex-col gap-1.5">
-            <a
-              href="#katalog-template"
+            <Link
+              href="/#katalog-template"
               onClick={closeMenu}
               className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium transition-colors hover:bg-[var(--color-primary-surface)]"
             >
               Koleksi Template
-            </a>
-            <a
-              href="#fitur"
+            </Link>
+            <Link
+              href="/#fitur"
               onClick={closeMenu}
               className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium transition-colors hover:bg-[var(--color-primary-surface)]"
             >
               Fitur Undangan
-            </a>
-            <a
-              href="#cara-pesan"
+            </Link>
+            <Link
+              href="/pesan"
               onClick={closeMenu}
               className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium transition-colors hover:bg-[var(--color-primary-surface)]"
             >
-              Harga &amp; Cara Pesan
-            </a>
+              Pesan Langsung
+            </Link>
+            <Link
+              href="/pesan/status"
+              onClick={closeMenu}
+              className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium transition-colors hover:bg-[var(--color-primary-surface)]"
+            >
+              Cek Status Pesanan
+            </Link>
             <Link
               href="/contoh"
               onClick={closeMenu}

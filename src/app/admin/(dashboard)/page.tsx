@@ -1,11 +1,20 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { InvitationsHub } from "@/components/admin/InvitationsHub";
+import { SuperAdminWorkspace } from "@/components/admin/SuperAdminWorkspace";
 import { getAdminSession } from "@/lib/auth";
 import { listInvitations } from "@/lib/invitations";
+import {
+  isMidtransConfigured,
+  isMidtransProduction,
+} from "@/lib/midtrans";
+import {
+  listOrdersWithSummary,
+  listReferralCodesWithStats,
+} from "@/lib/orders";
+import { getPlatformSettings } from "@/lib/platform-settings";
 
 export const metadata: Metadata = {
-  title: "Daftar Undangan | Framea Admin",
+  title: "Panel Super Admin | Framea Studio",
 };
 
 export default async function AdminDashboardPage() {
@@ -18,7 +27,22 @@ export default async function AdminDashboardPage() {
     redirect(`/admin/${session.slug}`);
   }
 
-  const invitations = await listInvitations();
+  const [invitations, ordersData, settings, referrals] = await Promise.all([
+    listInvitations(),
+    listOrdersWithSummary(),
+    getPlatformSettings(),
+    listReferralCodesWithStats(),
+  ]);
 
-  return <InvitationsHub initialInvitations={invitations} />;
+  return (
+    <SuperAdminWorkspace
+      initialInvitations={invitations}
+      initialOrders={ordersData.orders}
+      initialOrdersSummary={ordersData.summary}
+      initialSettings={settings}
+      initialReferrals={referrals}
+      midtransConfigured={isMidtransConfigured()}
+      midtransIsProduction={isMidtransProduction()}
+    />
+  );
 }

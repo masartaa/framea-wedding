@@ -4,11 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { InvitationShell } from "@/components/invitation/InvitationShell";
 import type { SiteConfig } from "@/lib/config-schema";
-import {
-  buildWhatsAppOrderUrl,
-  DEMO_INVITATION_CONFIG,
-  PACKAGE_PRICING,
-} from "@/lib/marketing";
+import { DEMO_INVITATION_CONFIG } from "@/lib/marketing";
 import {
   TEMPLATE_BUNDLES,
   type TemplateBundleId,
@@ -70,9 +66,7 @@ export function DemoInvitationExperience() {
     setCoverResetSignal((prev) => prev + 1);
   };
 
-  const whatsappHref = buildWhatsAppOrderUrl(
-    `Halo Framea, saya baru mencoba contoh undangan dengan template "${activeBundle.name}". Saya ingin memesan paket undangan promo ${PACKAGE_PRICING.promoFormatted}.`
-  );
+  const checkoutHref = `/pesan?template=${encodeURIComponent(activeBundle.id)}`;
 
   return (
     <div className="min-h-dvh w-full">
@@ -159,10 +153,8 @@ export function DemoInvitationExperience() {
               </button>
             ) : null}
 
-            <a
-              href={whatsappHref}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              href={checkoutHref}
               className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl px-3 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80 sm:px-4"
               style={{
                 backgroundColor: "var(--color-primary)",
@@ -171,7 +163,7 @@ export function DemoInvitationExperience() {
             >
               <span className="sm:hidden">Pesan</span>
               <span className="hidden sm:inline">Pesan Template Ini</span>
-            </a>
+            </Link>
           </div>
         </div>
 

@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { PACKAGE_PRICING } from "@/lib/marketing";
+import { getPlatformPricingView } from "@/lib/platform-settings";
 
 export const alt =
   "Framea Wedding Invitation - Undangan Pernikahan Digital";
@@ -11,7 +11,8 @@ export const size = {
 
 export const contentType = "image/png";
 
-export default function OpenGraphImage() {
+export default async function OpenGraphImage() {
+  const pricing = await getPlatformPricingView();
   return new ImageResponse(
     (
       <div
@@ -117,7 +118,7 @@ export default function OpenGraphImage() {
                 color: "#141312",
               }}
             >
-              Promo {PACKAGE_PRICING.promoFormatted}
+              Promo {pricing.promoFormatted}
             </div>
           </div>
 
@@ -166,9 +167,9 @@ export default function OpenGraphImage() {
           >
             <span>Lihat contoh langsung di /contoh</span>
             <span style={{ color: "#E3C88F", fontWeight: 600 }}>
-              {PACKAGE_PRICING.discountPercentLabel} · Normal{" "}
-              {PACKAGE_PRICING.originalFormatted} (hemat{" "}
-              {PACKAGE_PRICING.savingsFormatted})
+              {pricing.hasDiscount
+                ? `${pricing.discountPercentLabel} · Normal ${pricing.originalFormatted} (hemat ${pricing.savingsFormatted})`
+                : `Harga paket ${pricing.promoFormatted}`}
             </span>
           </div>
         </div>

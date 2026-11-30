@@ -4,7 +4,10 @@ import { EnvelopeSealIllustration } from "@/components/landing/EditorialArtwork"
 import { LandingHeaderNav } from "@/components/landing/LandingHeaderNav";
 import { LandingShowcase } from "@/components/landing/LandingShowcase";
 import { SiteFooter } from "@/components/landing/SiteFooter";
-import { buildWhatsAppOrderUrl, PACKAGE_PRICING } from "@/lib/marketing";
+import {
+  buildWhatsAppLinkWithNumber,
+  getPlatformPricingView,
+} from "@/lib/platform-settings";
 import { TEMPLATE_BUNDLES } from "@/lib/theme-presets";
 
 export const metadata: Metadata = {
@@ -34,14 +37,14 @@ function getAnimationLabel(coverAnimation: string | undefined): string {
   return "Tirai Naik";
 }
 
-export default function FrameaLandingPage() {
-  const heroOrderUrl = buildWhatsAppOrderUrl(
-    `Halo Framea, saya ingin memesan undangan pernikahan digital dengan harga promo ${PACKAGE_PRICING.promoFormatted}.`
+export default async function FrameaLandingPage() {
+  const pricing = await getPlatformPricingView();
+  const coupleOrderWaUrl = buildWhatsAppLinkWithNumber(
+    pricing.whatsappNumber,
+    `Halo Framea, saya ingin menanyakan pemesanan paket undangan pernikahan digital (${pricing.promoFormatted}).`
   );
-  const coupleOrderUrl = buildWhatsAppOrderUrl(
-    `Halo Framea, saya ingin memesan paket undangan pernikahan digital promo ${PACKAGE_PRICING.promoFormatted} (harga normal ${PACKAGE_PRICING.originalFormatted}). Mohon info langkah selanjutnya.`
-  );
-  const partnerOrderUrl = buildWhatsAppOrderUrl(
+  const partnerOrderUrl = buildWhatsAppLinkWithNumber(
+    pricing.whatsappNumber,
     "Halo Framea, saya dari vendor pernikahan (WO/fotografer/percetakan) ingin menanyakan skema kerja sama partner undangan digital."
   );
 
@@ -87,20 +90,18 @@ export default function FrameaLandingPage() {
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Link
-                  href="/contoh"
+                  href="/pesan"
                   className="inline-flex min-h-11 items-center justify-center rounded-xl px-6 py-2.5 text-sm font-semibold transition-opacity hover:opacity-90 active:opacity-80"
                   style={{
                     backgroundColor: "var(--color-primary)",
                     color: "var(--color-on-primary)",
                   }}
                 >
-                  Lihat Contoh Undangan
+                  Pesan Langsung ({pricing.promoFormatted})
                 </Link>
 
-                <a
-                  href={heroOrderUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  href="/contoh"
                   className="inline-flex min-h-11 items-center justify-center rounded-xl border px-5 py-2.5 text-sm font-semibold transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
                   style={{
                     borderColor:
@@ -109,8 +110,8 @@ export default function FrameaLandingPage() {
                     backgroundColor: "var(--color-background)",
                   }}
                 >
-                  Pesan via WhatsApp
-                </a>
+                  Lihat Contoh Undangan
+                </Link>
               </div>
 
               <dl
@@ -565,35 +566,39 @@ export default function FrameaLandingPage() {
                       className="text-xs font-semibold"
                       style={{ color: "var(--color-accent)" }}
                     >
-                      Harga promo saat ini
+                      {pricing.promoLabel}
                     </p>
                     <div className="mt-1 flex flex-wrap items-baseline gap-2.5">
                       <span
                         className="font-heading text-3xl font-semibold tracking-tight"
                         style={{ color: "var(--color-primary)" }}
                       >
-                        {PACKAGE_PRICING.promoFormatted}
+                        {pricing.promoFormatted}
                       </span>
-                      <del
-                        aria-label={`Harga normal ${PACKAGE_PRICING.originalFormatted}`}
-                        className="text-sm opacity-75"
-                      >
-                        {PACKAGE_PRICING.originalFormatted}
-                      </del>
-                      <span
-                        className="rounded-md px-2 py-0.5 text-xs font-semibold"
-                        style={{
-                          backgroundColor: "var(--color-background)",
-                          color: "var(--color-accent)",
-                        }}
-                      >
-                        {PACKAGE_PRICING.discountPercentLabel} · Hemat{" "}
-                        {PACKAGE_PRICING.savingsFormatted}
-                      </span>
+                      {pricing.hasDiscount ? (
+                        <>
+                          <del
+                            aria-label={`Harga normal ${pricing.originalFormatted}`}
+                            className="text-sm opacity-75"
+                          >
+                            {pricing.originalFormatted}
+                          </del>
+                          <span
+                            className="rounded-md px-2 py-0.5 text-xs font-semibold"
+                            style={{
+                              backgroundColor: "var(--color-background)",
+                              color: "var(--color-accent)",
+                            }}
+                          >
+                            {pricing.discountPercentLabel} · Hemat{" "}
+                            {pricing.savingsFormatted}
+                          </span>
+                        </>
+                      ) : null}
                     </div>
                     <p className="mt-1.5 text-xs opacity-75">
-                      Sudah termasuk seluruh fitur di atas, bantu pengisian
-                      awal, dan akses panel edit mandiri.
+                      Bayar langsung via Midtrans (QRIS, E-Wallet, atau Virtual
+                      Account) dan panel edit undangan langsung aktif otomatis.
                     </p>
                   </div>
 
@@ -605,33 +610,35 @@ export default function FrameaLandingPage() {
                     }}
                   >
                     <p>
-                      <strong>1. Kirim materi awal lewat WhatsApp:</strong> nama
-                      mempelai, rangkaian jadwal acara, foto, dan pilihan tema.
-                      Kami siapkan hingga undangan aktif di tautan khusus Anda.
+                      <strong>1. Pilih template &amp; bayar mandiri:</strong>{" "}
+                      tentukan alamat tautan dan sandi Anda sendiri di halaman
+                      pemesanan, masukkan kode referal bila ada, lalu bayar
+                      langsung secara online.
                     </p>
                     <p>
-                      <strong>2. Terima akses panel pasangan:</strong> login
-                      sendiri untuk memasukkan daftar tamu, menyalin pesan
-                      WhatsApp personal, atau memperbarui rincian kapan saja.
+                      <strong>2. Langsung aktif &amp; siap edit:</strong> begitu
+                      pembayaran terkonfirmasi, login ke panel pemilik untuk
+                      mengisi jadwal, foto, daftar tamu WhatsApp, dan pantau
+                      RSVP kapan saja.
                     </p>
                   </div>
                 </div>
 
                 <div className="mt-6 flex flex-wrap gap-2.5 pt-2">
-                  <a
-                    href={coupleOrderUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <Link
+                    href="/pesan"
                     className="inline-flex min-h-11 items-center justify-center rounded-xl px-5 text-sm font-semibold transition-opacity hover:opacity-90 active:opacity-80"
                     style={{
                       backgroundColor: "var(--color-primary)",
                       color: "var(--color-on-primary)",
                     }}
                   >
-                    Pesan Sekarang via WhatsApp
-                  </a>
-                  <Link
-                    href="/contoh"
+                    Pesan Sekarang
+                  </Link>
+                  <a
+                    href={coupleOrderWaUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="inline-flex min-h-11 items-center justify-center rounded-xl border px-4 text-sm font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
                     style={{
                       borderColor:
@@ -639,8 +646,8 @@ export default function FrameaLandingPage() {
                       color: "var(--color-text)",
                     }}
                   >
-                    Lihat Contoh
-                  </Link>
+                    Tanya via WhatsApp
+                  </a>
                 </div>
               </article>
 
