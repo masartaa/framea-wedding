@@ -33,6 +33,8 @@ interface InvitationShellProps {
   demoMode?: boolean;
   previewView?: "cover" | "content";
   onPreviewOpen?: () => void;
+  coverResetSignal?: number;
+  onCoverOpenStateChange?: (opened: boolean) => void;
 }
 
 export function InvitationShell({
@@ -42,9 +44,25 @@ export function InvitationShell({
   demoMode = false,
   previewView = "content",
   onPreviewOpen,
+  coverResetSignal = 0,
+  onCoverOpenStateChange,
 }: InvitationShellProps) {
   const [isOpened, setIsOpened] = useState(false);
   const musicPlayerRef = useRef<MusicPlayerHandle | null>(null);
+  const lastResetSignalRef = useRef(coverResetSignal);
+
+  useEffect(() => {
+    if (coverResetSignal !== lastResetSignalRef.current) {
+      lastResetSignalRef.current = coverResetSignal;
+      const frame = requestAnimationFrame(() => {
+        setIsOpened(false);
+        onCoverOpenStateChange?.(false);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      return () => cancelAnimationFrame(frame);
+    }
+    return undefined;
+  }, [coverResetSignal, onCoverOpenStateChange]);
 
   useEffect(() => {
     if (previewMode) {
@@ -68,6 +86,7 @@ export function InvitationShell({
       return;
     }
     setIsOpened(true);
+    onCoverOpenStateChange?.(true);
     musicPlayerRef.current?.start();
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -147,10 +166,12 @@ export function InvitationShell({
   };
 
   const themeVars = createThemeVariables(config.theme);
+  const ambientMotionClass =
+    (config.theme.layout.ambientMotion ?? true) ? "ambient-motion-on" : "";
 
   return (
     <div
-      className={previewMode ? "w-full" : "min-h-dvh w-full"}
+      className={`${previewMode ? "w-full" : "min-h-dvh w-full"} ${ambientMotionClass}`.trim()}
       style={{
         ...themeVars,
         backgroundColor:
@@ -316,7 +337,7 @@ function CoupleSection({ config }: CoupleSectionProps) {
           "color-mix(in srgb, var(--color-secondary) 38%, transparent)",
       }}
     >
-      <Reveal>
+      <Reveal stagger>
         <h2
           id="judul-mempelai"
           className="font-heading text-2xl font-semibold sm:text-3xl"
@@ -331,8 +352,8 @@ function CoupleSection({ config }: CoupleSectionProps) {
           </p>
         ) : null}
 
-        <div className="mt-8 space-y-6">
-          {coupleList.map(({ role, person }) => {
+        <div className="mt-8 space-y-8">
+          {coupleList.map(({ role, person }, index) => {
             const parents = [person.fatherName, person.motherName]
               .map((value) => value.trim())
               .filter(Boolean)
@@ -342,94 +363,113 @@ function CoupleSection({ config }: CoupleSectionProps) {
               : "";
 
             return (
-              <article
-                key={role}
-                className="rounded-3xl border px-6 py-7"
-                style={{
-                  backgroundColor: "var(--color-background)",
-                  borderColor:
-                    "color-mix(in srgb, var(--color-primary) 35%, transparent)",
-                }}
-              >
-                <div
-                  className="relative mx-auto h-32 w-32 overflow-hidden rounded-full border-2"
-                  style={{
-                    backgroundColor: "var(--color-secondary)",
-                    borderColor: "var(--color-primary)",
-                  }}
-                >
-                  {person.photoUrl.trim() ? (
-                    <Image
-                      src={person.photoUrl}
-                      alt={person.fullName}
-                      fill
-                      sizes="128px"
-                      className="object-cover"
+              <div key={role}>
+                {index > 0 ? (
+                  <div
+                    aria-hidden="true"
+                    className="mb-8 flex items-center justify-center gap-4"
+                  >
+                    <span
+                      className="h-px w-12 opacity-35"
+                      style={{ backgroundColor: "var(--color-primary)" }}
                     />
-                  ) : (
-                    <div
-                      className="font-heading flex h-full w-full items-center justify-center text-3xl font-semibold"
+                    <span
+                      className="font-heading text-2xl italic"
                       style={{ color: "var(--color-primary)" }}
                     >
-                      {getInitials(person.fullName)}
-                    </div>
-                  )}
-                </div>
-
-                <h3 className="font-heading mt-4 text-xl font-semibold">
-                  {person.fullName}
-                </h3>
-
-                {parents ? (
-                  <p className="mt-2 text-sm leading-relaxed opacity-80">
-                    <span className="block text-xs tracking-wide uppercase opacity-75">
-                      {role}
+                      &amp;
                     </span>
-                    <span className="mt-0.5 block">{parents}</span>
-                  </p>
-                ) : null}
-
-                {instagramHandle ? (
-                  <div className="mt-4">
-                    <a
-                      href={`https://instagram.com/${encodeURIComponent(instagramHandle)}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Instagram ${person.fullName} @${instagramHandle}`}
-                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-4 text-xs font-semibold transition-opacity hover:opacity-85 active:opacity-75"
-                      style={{
-                        backgroundColor: "var(--color-secondary)",
-                        borderColor:
-                          "color-mix(in srgb, var(--color-primary) 40%, transparent)",
-                        color: "var(--color-text)",
-                      }}
-                    >
-                      <svg
-                        aria-hidden="true"
-                        width="15"
-                        height="15"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <rect x="2.5" y="2.5" width="19" height="19" rx="5" />
-                        <circle cx="12" cy="12" r="4.2" />
-                        <circle
-                          cx="17.5"
-                          cy="6.5"
-                          r="1"
-                          fill="currentColor"
-                          stroke="none"
-                        />
-                      </svg>
-                      <span>@{instagramHandle}</span>
-                    </a>
+                    <span
+                      className="h-px w-12 opacity-35"
+                      style={{ backgroundColor: "var(--color-primary)" }}
+                    />
                   </div>
                 ) : null}
-              </article>
+
+                <article className="px-2 py-2">
+                  <div
+                    className="relative mx-auto h-36 w-36 overflow-hidden rounded-full border-2"
+                    style={{
+                      backgroundColor: "var(--color-secondary)",
+                      borderColor: "var(--color-primary)",
+                    }}
+                  >
+                    {person.photoUrl.trim() ? (
+                      <Image
+                        src={person.photoUrl}
+                        alt={person.fullName}
+                        fill
+                        sizes="144px"
+                        className="object-cover"
+                      />
+                    ) : (
+                      <div
+                        className="font-heading flex h-full w-full items-center justify-center text-3xl font-semibold"
+                        style={{ color: "var(--color-primary)" }}
+                      >
+                        {getInitials(person.fullName)}
+                      </div>
+                    )}
+                  </div>
+
+                  <h3 className="font-heading mt-4 text-2xl font-semibold">
+                    {person.fullName}
+                  </h3>
+
+                  {parents ? (
+                    <p className="mt-2 text-sm leading-relaxed opacity-80">
+                      <span
+                        className="block text-xs font-medium"
+                        style={{ color: "var(--color-accent)" }}
+                      >
+                        {role}
+                      </span>
+                      <span className="mt-0.5 block">{parents}</span>
+                    </p>
+                  ) : null}
+
+                  {instagramHandle ? (
+                    <div className="mt-4">
+                      <a
+                        href={`https://instagram.com/${encodeURIComponent(instagramHandle)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Instagram ${person.fullName} @${instagramHandle}`}
+                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 text-xs font-semibold transition-opacity hover:opacity-85 active:opacity-75"
+                        style={{
+                          backgroundColor: "var(--color-background)",
+                          borderColor:
+                            "color-mix(in srgb, var(--color-primary) 40%, transparent)",
+                          color: "var(--color-text)",
+                        }}
+                      >
+                        <svg
+                          aria-hidden="true"
+                          width="15"
+                          height="15"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <rect x="2.5" y="2.5" width="19" height="19" rx="5" />
+                          <circle cx="12" cy="12" r="4.2" />
+                          <circle
+                            cx="17.5"
+                            cy="6.5"
+                            r="1"
+                            fill="currentColor"
+                            stroke="none"
+                          />
+                        </svg>
+                        <span>@{instagramHandle}</span>
+                      </a>
+                    </div>
+                  ) : null}
+                </article>
+              </div>
             );
           })}
         </div>
@@ -452,7 +492,7 @@ function EventSection({ config }: EventSectionProps) {
       aria-labelledby="judul-acara"
       className="px-5 py-14 text-center"
     >
-      <Reveal>
+      <Reveal stagger>
         <p
           className="text-xs font-medium tracking-wider"
           style={{ color: "var(--color-accent)" }}
@@ -467,7 +507,7 @@ function EventSection({ config }: EventSectionProps) {
         </h2>
         <Ornament enabled={config.theme.ornaments} className="my-4" />
 
-        <div className="mt-6 space-y-5">
+        <div className="mt-6 space-y-5 text-left">
           {events.map((eventItem) => {
             const mapsUrl = eventItem.mapsUrl.trim();
             const hasValidMapsUrl = isSafeExternalUrl(mapsUrl);
@@ -476,7 +516,7 @@ function EventSection({ config }: EventSectionProps) {
             return (
               <article
                 key={eventItem.id}
-                className="rounded-3xl border px-6 py-8"
+                className="rounded-2xl border px-5 py-6 sm:px-6"
                 style={{
                   backgroundColor:
                     "color-mix(in srgb, var(--color-secondary) 65%, var(--color-background))",
@@ -486,71 +526,79 @@ function EventSection({ config }: EventSectionProps) {
               >
                 {isMultiple ? (
                   <h3
-                    className="font-heading mb-5 text-xl font-semibold"
-                    style={{ color: "var(--color-accent)" }}
+                    className="font-heading border-b pb-3 text-xl font-semibold"
+                    style={{
+                      color: "var(--color-accent)",
+                      borderColor:
+                        "color-mix(in srgb, var(--color-primary) 24%, transparent)",
+                    }}
                   >
                     {eventItem.title}
                   </h3>
                 ) : null}
 
-                <div className="space-y-5">
+                <dl className={isMultiple ? "mt-4 space-y-4" : "space-y-4"}>
                   <div>
-                    <p
-                      className="text-xs font-medium tracking-wider uppercase"
+                    <dt
+                      className="text-xs font-semibold"
                       style={{ color: "var(--color-accent)" }}
                     >
                       Hari &amp; Tanggal
-                    </p>
-                    <p className="font-heading mt-1 text-lg font-semibold">
+                    </dt>
+                    <dd className="font-heading mt-0.5 text-lg font-semibold">
                       {formattedDate}
-                    </p>
+                    </dd>
                   </div>
 
                   <div
-                    className="mx-auto h-px w-16 opacity-40"
-                    style={{ backgroundColor: "var(--color-primary)" }}
-                  />
-
-                  <div>
-                    <p
-                      className="text-xs font-medium tracking-wider uppercase"
+                    className="border-t pt-3.5"
+                    style={{
+                      borderColor:
+                        "color-mix(in srgb, var(--color-primary) 18%, transparent)",
+                    }}
+                  >
+                    <dt
+                      className="text-xs font-semibold"
                       style={{ color: "var(--color-accent)" }}
                     >
                       Waktu
-                    </p>
-                    <p className="mt-1 text-base font-medium">
+                    </dt>
+                    <dd className="mt-0.5 text-base font-medium tabular-nums">
                       {eventItem.timeStart}–{eventItem.timeEnd}{" "}
                       {eventItem.timezone}
-                    </p>
+                    </dd>
                   </div>
 
                   <div
-                    className="mx-auto h-px w-16 opacity-40"
-                    style={{ backgroundColor: "var(--color-primary)" }}
-                  />
-
-                  <div>
-                    <p
-                      className="text-xs font-medium tracking-wider uppercase"
+                    className="border-t pt-3.5"
+                    style={{
+                      borderColor:
+                        "color-mix(in srgb, var(--color-primary) 18%, transparent)",
+                    }}
+                  >
+                    <dt
+                      className="text-xs font-semibold"
                       style={{ color: "var(--color-accent)" }}
                     >
                       Lokasi
-                    </p>
-                    <p className="font-heading mt-1 text-lg font-semibold">
-                      {eventItem.venueName}
-                    </p>
-                    <p className="mt-1 whitespace-pre-line break-words text-sm leading-relaxed opacity-80">
-                      {eventItem.venueAddress}
-                    </p>
+                    </dt>
+                    <dd className="mt-0.5">
+                      <p className="font-heading text-lg font-semibold">
+                        {eventItem.venueName}
+                      </p>
+                      <p className="mt-1 whitespace-pre-line break-words text-sm leading-relaxed opacity-80">
+                        {eventItem.venueAddress}
+                      </p>
+                    </dd>
                   </div>
-                </div>
+                </dl>
 
                 {hasValidMapsUrl ? (
                   <a
                     href={mapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-7 inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium transition-opacity duration-200 hover:opacity-90 active:opacity-80"
+                    className="mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold transition-opacity duration-200 hover:opacity-90 active:opacity-80"
                     style={{
                       backgroundColor: "var(--color-primary)",
                       color: "var(--color-background)",
@@ -589,7 +637,7 @@ interface ClosingSectionProps {
 function ClosingSection({ config }: ClosingSectionProps) {
   return (
     <footer className="px-5 pt-14 pb-16 text-center">
-      <Reveal>
+      <Reveal stagger>
         <Ornament enabled={config.theme.ornaments} className="mb-6" />
 
         {config.general.closingText ? (

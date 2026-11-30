@@ -20,15 +20,9 @@ export function StorySection({ story, ornaments }: StorySectionProps) {
       className="px-5 py-14 text-center"
     >
       <Reveal>
-        <p
-          className="text-xs font-medium tracking-wider"
-          style={{ color: "var(--color-accent)" }}
-        >
-          Our Story
-        </p>
         <h2
           id="judul-kisah"
-          className="font-heading mt-2 text-2xl font-semibold sm:text-3xl"
+          className="font-heading text-2xl font-semibold sm:text-3xl"
         >
           {title}
         </h2>

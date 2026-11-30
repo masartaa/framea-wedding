@@ -9,8 +9,10 @@ import {
   BACKGROUND_PATTERN_OPTIONS,
   BODY_FONT_OPTIONS,
   COLOR_FIELD_META,
+  COVER_ANIMATION_OPTIONS,
   COVER_LAYOUT_OPTIONS,
   detectMatchingPreset,
+  detectMatchingTemplateBundle,
   FONT_PAIRINGS,
   GALLERY_TRANSITION_OPTIONS,
   getThemeContrastWarnings,
@@ -18,15 +20,18 @@ import {
   HERO_DECORATION_OPTIONS,
   HERO_LAYOUT_OPTIONS,
   HERO_SHAPE_OPTIONS,
+  TEMPLATE_BUNDLES,
   THEME_PRESETS,
   type BackgroundPatternOption,
   type BodyFontOption,
+  type CoverAnimationOption,
   type CoverLayoutOption,
   type GalleryTransitionOption,
   type HeadingFontOption,
   type HeroDecorationOption,
   type HeroLayoutOption,
   type HeroShapeOption,
+  type TemplateBundleDefinition,
   type ThemePresetDefinition,
 } from "@/lib/theme-presets";
 
@@ -48,6 +53,21 @@ export function ThemeEditor({
   onClearError,
 }: ThemeEditorProps) {
   const contrastWarnings = getThemeContrastWarnings(theme.colors);
+  const activeBundleId = detectMatchingTemplateBundle(theme);
+  const ambientMotionEnabled = theme.layout.ambientMotion ?? true;
+
+  const applyTemplateBundle = (bundle: TemplateBundleDefinition) => {
+    onChange({
+      preset: bundle.theme.preset,
+      colors: { ...bundle.theme.colors },
+      fonts: { ...bundle.theme.fonts },
+      layout: { ...bundle.theme.layout },
+      ornaments: bundle.theme.ornaments,
+    });
+    for (const meta of COLOR_FIELD_META) {
+      onClearError(`theme.colors.${meta.key}`);
+    }
+  };
 
   const applyPreset = (preset: ThemePresetDefinition) => {
     onChange({
@@ -87,6 +107,13 @@ export function ThemeEditor({
     onChange({
       ...theme,
       layout: { ...theme.layout, cover },
+    });
+  };
+
+  const updateCoverAnimation = (coverAnimation: CoverAnimationOption) => {
+    onChange({
+      ...theme,
+      layout: { ...theme.layout, coverAnimation },
     });
   };
 
@@ -145,13 +172,100 @@ export function ThemeEditor({
           "color-mix(in srgb, var(--color-primary) 35%, transparent)",
       }}
     >
+      {/* Section 0: 1-Click Full Template Bundles */}
       <div>
+        <h2 className="font-heading text-lg font-semibold">
+          Template Siap Pakai (1 Klik)
+        </h2>
+        <p className="mt-0.5 text-sm opacity-75">
+          Pilih 1 dari 8 kombinasi utuh (warna, font, sampul, animasi buka, dan
+          motif latar). Setelah dipilih, setiap bagian di bawah tetap bisa
+          diubah sesuai selera.
+        </p>
+
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {TEMPLATE_BUNDLES.map((bundle) => {
+            const isSelected = activeBundleId === bundle.id;
+            return (
+              <button
+                key={bundle.id}
+                type="button"
+                onClick={() => applyTemplateBundle(bundle)}
+                aria-pressed={isSelected}
+                className="flex min-h-11 items-start gap-3.5 rounded-2xl border p-3.5 text-left transition-opacity duration-150 hover:opacity-90 active:opacity-80"
+                style={{
+                  backgroundColor: isSelected
+                    ? "var(--color-secondary)"
+                    : "var(--color-background)",
+                  borderColor: isSelected
+                    ? "var(--color-primary)"
+                    : "color-mix(in srgb, var(--color-primary) 30%, transparent)",
+                  borderWidth: isSelected ? "2px" : "1px",
+                }}
+              >
+                {/* Mini Theme Card Swatch */}
+                <span
+                  aria-hidden="true"
+                  className="mt-0.5 flex h-12 w-10 shrink-0 flex-col items-center justify-between rounded-lg border p-1.5"
+                  style={{
+                    backgroundColor: bundle.theme.colors.background,
+                    borderColor: bundle.theme.colors.primary,
+                  }}
+                >
+                  <span
+                    className="h-3.5 w-3.5 rounded-full border"
+                    style={{
+                      backgroundColor: bundle.theme.colors.secondary,
+                      borderColor: bundle.theme.colors.primary,
+                    }}
+                  />
+                  <span
+                    className="h-1.5 w-6 rounded-full"
+                    style={{ backgroundColor: bundle.theme.colors.primary }}
+                  />
+                </span>
+
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <span className="text-sm font-semibold">{bundle.name}</span>
+                    <span
+                      className="rounded-md px-2 py-0.5 text-[11px] font-medium"
+                      style={{
+                        backgroundColor: isSelected
+                          ? "var(--color-primary)"
+                          : "var(--color-secondary)",
+                        color: isSelected
+                          ? "var(--color-background)"
+                          : "var(--color-accent)",
+                      }}
+                    >
+                      {isSelected ? "Aktif" : bundle.category}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs leading-relaxed opacity-75">
+                    {bundle.tagline}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Section 1: Color Presets & Manual Colors */}
+      <div
+        className="border-t pt-6"
+        style={{
+          borderColor:
+            "color-mix(in srgb, var(--color-primary) 25%, transparent)",
+        }}
+      >
         <h2 className="font-heading text-lg font-semibold">
           Palet Warna &amp; Preset
         </h2>
         <p className="mt-0.5 text-sm opacity-75">
-          Pilih salah satu dari 5 preset warna atau sesuaikan setiap warna
-          secara manual.
+          Pilih salah satu dari 9 preset warna (terang, sogan adat, atau malam
+          gelap) atau sesuaikan setiap warna secara manual.
         </p>
 
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -325,6 +439,7 @@ export function ThemeEditor({
         )}
       </div>
 
+      {/* Section 2: Font Pairings */}
       <div
         className="border-t pt-6"
         style={{
@@ -438,6 +553,7 @@ export function ThemeEditor({
         </div>
       </div>
 
+      {/* Section 3: Layout, Animations & Ornaments */}
       <div
         className="border-t pt-6"
         style={{
@@ -446,17 +562,17 @@ export function ThemeEditor({
         }}
       >
         <h2 className="font-heading text-lg font-semibold">
-          Varian Layout &amp; Ornamen
+          Varian Layout, Animasi &amp; Ornamen
         </h2>
 
         <div className="mt-4 space-y-5">
           <div>
             <p className="text-sm font-medium">Layout Sampul (Cover)</p>
             <p className="mt-0.5 text-xs opacity-75">
-              Pilih 1 dari 5 variasi tampilan sampul yang dilihat tamu sebelum
-              menekan Buka Undangan.
+              Pilih 1 dari 7 variasi tampilan sampul sebelum tamu menekan Buka
+              Undangan.
             </p>
-            <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {COVER_LAYOUT_OPTIONS.map((option) => {
                 const isSelected = theme.layout.cover === option.id;
                 return (
@@ -481,6 +597,59 @@ export function ThemeEditor({
                       {option.label}
                     </span>
                     <span className="mt-0.5 text-[11px] leading-snug opacity-75">
+                      {option.description}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div>
+            <p className="text-sm font-medium">Animasi Buka Sampul</p>
+            <p className="mt-0.5 text-xs opacity-75">
+              Gerakan transisi saat tamu menekan tombol Buka Undangan pada
+              halaman asli.
+            </p>
+            <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {COVER_ANIMATION_OPTIONS.map((option) => {
+                const currentAnim =
+                  theme.layout.coverAnimation ?? "curtain-lift";
+                const isSelected = currentAnim === option.id;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    onClick={() => updateCoverAnimation(option.id)}
+                    aria-pressed={isSelected}
+                    className="flex min-h-11 flex-col items-start rounded-2xl border p-3.5 text-left transition-opacity hover:opacity-90 active:opacity-80"
+                    style={{
+                      backgroundColor: isSelected
+                        ? "var(--color-secondary)"
+                        : "var(--color-background)",
+                      borderColor: isSelected
+                        ? "var(--color-primary)"
+                        : "color-mix(in srgb, var(--color-primary) 30%, transparent)",
+                      borderWidth: isSelected ? "2px" : "1px",
+                    }}
+                  >
+                    <div className="flex w-full items-center justify-between gap-2">
+                      <span className="text-sm font-semibold">
+                        {option.label}
+                      </span>
+                      {isSelected ? (
+                        <span
+                          className="rounded-md px-2 py-0.5 text-[11px] font-medium"
+                          style={{
+                            backgroundColor: "var(--color-primary)",
+                            color: "var(--color-background)",
+                          }}
+                        >
+                          Aktif
+                        </span>
+                      ) : null}
+                    </div>
+                    <span className="mt-1 text-xs leading-relaxed opacity-75">
                       {option.description}
                     </span>
                   </button>
@@ -680,8 +849,8 @@ export function ThemeEditor({
           <div>
             <p className="text-sm font-medium">Dekorasi Latar Undangan</p>
             <p className="mt-0.5 text-xs opacity-75">
-              Tambahkan motif halus di latar belakang undangan agar tidak polos.
-              Warna motif otomatis menyesuaikan palet tema aktif.
+              Tambahkan motif halus di latar belakang undangan. Warna motif
+              otomatis menyesuaikan palet tema aktif.
             </p>
             <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {BACKGROUND_PATTERN_OPTIONS.map((option) => {
@@ -733,42 +902,89 @@ export function ThemeEditor({
             </div>
           </div>
 
-          <div
-            className="flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center sm:justify-between"
-            style={{
-              backgroundColor:
-                "color-mix(in srgb, var(--color-secondary) 40%, var(--color-background))",
-              borderColor:
-                "color-mix(in srgb, var(--color-primary) 30%, transparent)",
-            }}
-          >
-            <div>
-              <p className="text-sm font-semibold">Ornamen Pemisah</p>
-              <p className="mt-0.5 text-xs opacity-75">
-                Menampilkan garis dan ikon pemisah dekoratif di setiap section.
-              </p>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={theme.ornaments}
-              aria-label="Aktifkan ornamen pemisah"
-              onClick={() =>
-                onChange({ ...theme, ornaments: !theme.ornaments })
-              }
-              className="inline-flex min-h-11 min-w-28 items-center justify-center rounded-xl border px-4 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80"
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div
+              className="flex flex-col justify-between gap-3 rounded-2xl border p-4"
               style={{
-                backgroundColor: theme.ornaments
-                  ? "var(--color-primary)"
-                  : "var(--color-background)",
-                borderColor: "var(--color-primary)",
-                color: theme.ornaments
-                  ? "var(--color-background)"
-                  : "var(--color-text)",
+                backgroundColor:
+                  "color-mix(in srgb, var(--color-secondary) 40%, var(--color-background))",
+                borderColor:
+                  "color-mix(in srgb, var(--color-primary) 30%, transparent)",
               }}
             >
-              {theme.ornaments ? "Aktif" : "Nonaktif"}
-            </button>
+              <div>
+                <p className="text-sm font-semibold">Ornamen Pemisah</p>
+                <p className="mt-0.5 text-xs opacity-75">
+                  Menampilkan garis memanjang dan permata pemisah di setiap
+                  section.
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={theme.ornaments}
+                aria-label="Aktifkan ornamen pemisah"
+                onClick={() =>
+                  onChange({ ...theme, ornaments: !theme.ornaments })
+                }
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border px-4 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80"
+                style={{
+                  backgroundColor: theme.ornaments
+                    ? "var(--color-primary)"
+                    : "var(--color-background)",
+                  borderColor: "var(--color-primary)",
+                  color: theme.ornaments
+                    ? "var(--color-background)"
+                    : "var(--color-text)",
+                }}
+              >
+                {theme.ornaments ? "Aktif" : "Nonaktif"}
+              </button>
+            </div>
+
+            <div
+              className="flex flex-col justify-between gap-3 rounded-2xl border p-4"
+              style={{
+                backgroundColor:
+                  "color-mix(in srgb, var(--color-secondary) 40%, var(--color-background))",
+                borderColor:
+                  "color-mix(in srgb, var(--color-primary) 30%, transparent)",
+              }}
+            >
+              <div>
+                <p className="text-sm font-semibold">Gerak Ornamen Halus</p>
+                <p className="mt-0.5 text-xs opacity-75">
+                  Ayunan lembut ranting botani sudut dan kerlip bintang latar.
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={ambientMotionEnabled}
+                aria-label="Aktifkan gerak ornamen halus"
+                onClick={() =>
+                  onChange({
+                    ...theme,
+                    layout: {
+                      ...theme.layout,
+                      ambientMotion: !ambientMotionEnabled,
+                    },
+                  })
+                }
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border px-4 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80"
+                style={{
+                  backgroundColor: ambientMotionEnabled
+                    ? "var(--color-primary)"
+                    : "var(--color-background)",
+                  borderColor: "var(--color-primary)",
+                  color: ambientMotionEnabled
+                    ? "var(--color-background)"
+                    : "var(--color-text)",
+                }}
+              >
+                {ambientMotionEnabled ? "Aktif" : "Nonaktif"}
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -782,6 +998,61 @@ function CoverLayoutIcon({ variant }: { variant: CoverLayoutOption }) {
     backgroundColor:
       "color-mix(in srgb, var(--color-primary) 12%, var(--color-background))",
   };
+
+  if (variant === "wax-envelope") {
+    return (
+      <span
+        aria-hidden="true"
+        className="relative flex h-10 w-8 flex-col items-center justify-center overflow-hidden rounded-md border"
+        style={baseStyle}
+      >
+        <svg
+          viewBox="0 0 32 16"
+          className="absolute top-0 left-0 w-full"
+          fill="none"
+        >
+          <path
+            d="M0 1L16 12L32 1"
+            stroke="var(--color-primary)"
+            strokeWidth="1.2"
+          />
+        </svg>
+        <span
+          className="mt-1 h-2.5 w-2.5 rounded-full"
+          style={{ backgroundColor: "var(--color-primary)" }}
+        />
+      </span>
+    );
+  }
+
+  if (variant === "editorial-magazine") {
+    return (
+      <span
+        aria-hidden="true"
+        className="flex h-10 w-8 flex-col items-start justify-between rounded-md border p-1.5"
+        style={baseStyle}
+      >
+        <span
+          className="h-0.5 w-3 rounded-full"
+          style={{ backgroundColor: "var(--color-accent)" }}
+        />
+        <span className="space-y-0.5">
+          <span
+            className="block h-0.5 w-4 rounded-full"
+            style={{ backgroundColor: "var(--color-primary)" }}
+          />
+          <span
+            className="block h-0.5 w-3 rounded-full opacity-70"
+            style={{ backgroundColor: "var(--color-primary)" }}
+          />
+        </span>
+        <span
+          className="h-1 w-full rounded-[1px]"
+          style={{ backgroundColor: "var(--color-primary)" }}
+        />
+      </span>
+    );
+  }
 
   if (variant === "minimal") {
     return (
@@ -914,6 +1185,22 @@ function BackgroundPatternIcon({
             strokeWidth="1.2"
           />
         </svg>
+      ) : variant === "gunungan-sogan" ? (
+        <svg viewBox="0 0 32 40" className="h-full w-full" fill="none">
+          <path
+            d="M16 5C20 12 26 20 26 29C26 33 23 35 19 36H13C9 35 6 33 6 29C6 20 12 12 16 5Z"
+            stroke="currentColor"
+            strokeWidth="1.1"
+          />
+          <path d="M16 11V36" stroke="currentColor" strokeWidth="0.9" />
+        </svg>
+      ) : variant === "art-deco-gold" ? (
+        <svg viewBox="0 0 32 40" className="h-full w-full" fill="none">
+          <path d="M3 16V3H16" stroke="currentColor" strokeWidth="1.1" />
+          <path d="M3 3L13 13" stroke="currentColor" strokeWidth="0.9" />
+          <path d="M29 24V37H16" stroke="currentColor" strokeWidth="1.1" />
+          <path d="M29 37L19 27" stroke="currentColor" strokeWidth="0.9" />
+        </svg>
       ) : variant === "paper-linen" ? (
         <svg viewBox="0 0 32 40" className="h-full w-full" fill="none">
           <path
@@ -948,10 +1235,38 @@ function BackgroundPatternIcon({
         </svg>
       ) : variant === "kawung-classic" ? (
         <svg viewBox="0 0 32 40" className="h-full w-full" fill="none">
-          <ellipse cx="16" cy="12" rx="3.5" ry="6.5" stroke="currentColor" strokeWidth="1" />
-          <ellipse cx="16" cy="28" rx="3.5" ry="6.5" stroke="currentColor" strokeWidth="1" />
-          <ellipse cx="8" cy="20" rx="6.5" ry="3.5" stroke="currentColor" strokeWidth="1" />
-          <ellipse cx="24" cy="20" rx="6.5" ry="3.5" stroke="currentColor" strokeWidth="1" />
+          <ellipse
+            cx="16"
+            cy="12"
+            rx="3.5"
+            ry="6.5"
+            stroke="currentColor"
+            strokeWidth="1"
+          />
+          <ellipse
+            cx="16"
+            cy="28"
+            rx="3.5"
+            ry="6.5"
+            stroke="currentColor"
+            strokeWidth="1"
+          />
+          <ellipse
+            cx="8"
+            cy="20"
+            rx="6.5"
+            ry="3.5"
+            stroke="currentColor"
+            strokeWidth="1"
+          />
+          <ellipse
+            cx="24"
+            cy="20"
+            rx="6.5"
+            ry="3.5"
+            stroke="currentColor"
+            strokeWidth="1"
+          />
           <circle cx="16" cy="20" r="1.4" fill="currentColor" />
         </svg>
       ) : variant === "layered-arch" ? (
@@ -977,7 +1292,10 @@ function BackgroundPatternIcon({
           <circle cx="16" cy="20" r="1" opacity="0.55" />
         </svg>
       ) : (
-        <span className="h-2 w-2 rounded-full opacity-25" style={{ backgroundColor: "currentColor" }} />
+        <span
+          className="h-2 w-2 rounded-full opacity-25"
+          style={{ backgroundColor: "currentColor" }}
+        />
       )}
     </span>
   );

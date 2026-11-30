@@ -4,6 +4,8 @@ export type ThemePresetKey = Exclude<SiteConfig["theme"]["preset"], "custom">;
 export type HeadingFontOption = SiteConfig["theme"]["fonts"]["heading"];
 export type BodyFontOption = SiteConfig["theme"]["fonts"]["body"];
 export type CoverLayoutOption = SiteConfig["theme"]["layout"]["cover"];
+export type CoverAnimationOption =
+  SiteConfig["theme"]["layout"]["coverAnimation"];
 export type HeroLayoutOption = SiteConfig["theme"]["layout"]["hero"];
 export type HeroShapeOption = SiteConfig["theme"]["layout"]["heroShape"];
 export type HeroDecorationOption =
@@ -17,6 +19,7 @@ export interface ThemePresetDefinition {
   id: ThemePresetKey;
   name: string;
   description: string;
+  isDark?: boolean;
   colors: ThemeColors;
 }
 
@@ -34,6 +37,44 @@ export const THEME_PRESETS: ReadonlyArray<ThemePresetDefinition> = [
     },
   },
   {
+    id: "jawa-sogan",
+    name: "Jawa Sogan",
+    description: "Krem gading keraton berpadu cokelat kayu sogan hangat.",
+    colors: {
+      primary: "#633B20",
+      secondary: "#EFE4D2",
+      background: "#FAF4EA",
+      text: "#2C1B12",
+      accent: "#73441D",
+    },
+  },
+  {
+    id: "emerald-night",
+    name: "Midnight Emerald",
+    description: "Hijau zamrud malam dengan kilau emas sampanye mewah.",
+    isDark: true,
+    colors: {
+      primary: "#DFBE78",
+      secondary: "#1A2D27",
+      background: "#12201C",
+      text: "#F5EFE4",
+      accent: "#E6CA8E",
+    },
+  },
+  {
+    id: "noir-champagne",
+    name: "Black & Champagne",
+    description: "Hitam arang formal ala resepsi malam dengan emas gading.",
+    isDark: true,
+    colors: {
+      primary: "#E0C285",
+      secondary: "#231F1D",
+      background: "#171514",
+      text: "#F7F2EA",
+      accent: "#EAD2A0",
+    },
+  },
+  {
     id: "sage-green",
     name: "Sage Green",
     description: "Nuansa hijau natural yang tenang dan modern.",
@@ -43,6 +84,18 @@ export const THEME_PRESETS: ReadonlyArray<ThemePresetDefinition> = [
       background: "#FAFBF9",
       text: "#263327",
       accent: "#3E5740",
+    },
+  },
+  {
+    id: "blush-botanical",
+    name: "Gardenia Blush",
+    description: "Krem kelopak bunga lembut dengan sentuhan plum mawar.",
+    colors: {
+      primary: "#7D3B4D",
+      secondary: "#F5EAE8",
+      background: "#FCF8F7",
+      text: "#331F26",
+      accent: "#753345",
     },
   },
   {
@@ -82,6 +135,255 @@ export const THEME_PRESETS: ReadonlyArray<ThemePresetDefinition> = [
     },
   },
 ];
+
+export type TemplateBundleId =
+  | "amplop-klasik"
+  | "jawa-sogan-klasik"
+  | "midnight-emerald"
+  | "noir-ballroom"
+  | "majalah-editorial"
+  | "taman-sage"
+  | "gardenia-romantis"
+  | "royal-navy";
+
+export interface TemplateBundleDefinition {
+  id: TemplateBundleId;
+  name: string;
+  category: string;
+  tagline: string;
+  theme: SiteConfig["theme"];
+}
+
+function getPresetColors(id: ThemePresetKey): ThemeColors {
+  const found = THEME_PRESETS.find((item) => item.id === id);
+  return found ? { ...found.colors } : { ...THEME_PRESETS[0].colors };
+}
+
+export const TEMPLATE_BUNDLES: ReadonlyArray<TemplateBundleDefinition> = [
+  {
+    id: "amplop-klasik",
+    name: "Amplop Segel Klasik",
+    category: "Kartu Cetak",
+    tagline: "Sampul amplop lipat dengan segel inisial dan tekstur kertas linen.",
+    theme: {
+      preset: "putih-emas",
+      colors: getPresetColors("putih-emas"),
+      fonts: {
+        heading: "Playfair Display",
+        body: "Inter",
+      },
+      layout: {
+        cover: "wax-envelope",
+        coverAnimation: "envelope-unfold",
+        hero: "full-photo",
+        heroShape: "arch",
+        heroDecoration: "double-frame",
+        galleryTransition: "curtain",
+        backgroundPattern: "paper-linen",
+        ambientMotion: true,
+      },
+      ornaments: true,
+    },
+  },
+  {
+    id: "jawa-sogan-klasik",
+    name: "Jawa Sogan",
+    category: "Adat Nusantara",
+    tagline: "Nuansa sogan keraton, siluet gunungan, dan bukaan belah pintu.",
+    theme: {
+      preset: "jawa-sogan",
+      colors: getPresetColors("jawa-sogan"),
+      fonts: {
+        heading: "Cormorant Garamond",
+        body: "Lora",
+      },
+      layout: {
+        cover: "framed",
+        coverAnimation: "split-gate",
+        hero: "centered",
+        heroShape: "oval",
+        heroDecoration: "double-frame",
+        galleryTransition: "ken-burns",
+        backgroundPattern: "gunungan-sogan",
+        ambientMotion: true,
+      },
+      ornaments: true,
+    },
+  },
+  {
+    id: "midnight-emerald",
+    name: "Midnight Emerald",
+    category: "Malam Mewah",
+    tagline: "Latar hijau zamrud gelap dengan garis Art Deco emas sampanye.",
+    theme: {
+      preset: "emerald-night",
+      colors: getPresetColors("emerald-night"),
+      fonts: {
+        heading: "Cinzel",
+        body: "Nunito Sans",
+      },
+      layout: {
+        cover: "arch-photo",
+        coverAnimation: "split-gate",
+        hero: "full-photo",
+        heroShape: "arch",
+        heroDecoration: "double-frame",
+        galleryTransition: "ken-burns",
+        backgroundPattern: "art-deco-gold",
+        ambientMotion: true,
+      },
+      ornaments: true,
+    },
+  },
+  {
+    id: "noir-ballroom",
+    name: "Black Champagne",
+    category: "Malam Mewah",
+    tagline: "Latar hitam arang elegan dengan sampul foto penuh & bintang halus.",
+    theme: {
+      preset: "noir-champagne",
+      colors: getPresetColors("noir-champagne"),
+      fonts: {
+        heading: "DM Serif Display",
+        body: "Plus Jakarta Sans",
+      },
+      layout: {
+        cover: "full-bleed",
+        coverAnimation: "curtain-lift",
+        hero: "full-photo",
+        heroShape: "rounded",
+        heroDecoration: "soft-glow",
+        galleryTransition: "card-depth",
+        backgroundPattern: "celestial-dots",
+        ambientMotion: true,
+      },
+      ornaments: true,
+    },
+  },
+  {
+    id: "majalah-editorial",
+    name: "Editorial Majalah",
+    category: "Modern Bersih",
+    tagline: "Tata letak asimetris rata kiri bergaya majalah cetak modern.",
+    theme: {
+      preset: "terracotta",
+      colors: getPresetColors("terracotta"),
+      fonts: {
+        heading: "DM Serif Display",
+        body: "Plus Jakarta Sans",
+      },
+      layout: {
+        cover: "editorial-magazine",
+        coverAnimation: "curtain-lift",
+        hero: "split",
+        heroShape: "square",
+        heroDecoration: "soft-glow",
+        galleryTransition: "slide",
+        backgroundPattern: "editorial-frame",
+        ambientMotion: false,
+      },
+      ornaments: false,
+    },
+  },
+  {
+    id: "taman-sage",
+    name: "Taman Botani",
+    category: "Floral & Alam",
+    tagline: "Hijau sage segar dengan ranting daun sudut yang mengayun halus.",
+    theme: {
+      preset: "sage-green",
+      colors: getPresetColors("sage-green"),
+      fonts: {
+        heading: "Lora",
+        body: "Source Sans 3",
+      },
+      layout: {
+        cover: "arch-photo",
+        coverAnimation: "curtain-lift",
+        hero: "full-photo",
+        heroShape: "arch",
+        heroDecoration: "floral-corner",
+        galleryTransition: "ken-burns",
+        backgroundPattern: "botanical-corners",
+        ambientMotion: true,
+      },
+      ornaments: true,
+    },
+  },
+  {
+    id: "gardenia-romantis",
+    name: "Gardenia Blush",
+    category: "Floral & Alam",
+    tagline: "Amplop segel krem mawar pucat dengan lengkung kubah lembut.",
+    theme: {
+      preset: "blush-botanical",
+      colors: getPresetColors("blush-botanical"),
+      fonts: {
+        heading: "Cormorant Garamond",
+        body: "Lato",
+      },
+      layout: {
+        cover: "wax-envelope",
+        coverAnimation: "envelope-unfold",
+        hero: "centered",
+        heroShape: "oval",
+        heroDecoration: "floral-corner",
+        galleryTransition: "fade",
+        backgroundPattern: "layered-arch",
+        ambientMotion: true,
+      },
+      ornaments: true,
+    },
+  },
+  {
+    id: "royal-navy",
+    name: "Royal Navy",
+    category: "Formal Klasik",
+    tagline: "Biru dongker formal berbingkai ganda dengan bukaan belah pintu.",
+    theme: {
+      preset: "navy-gold",
+      colors: getPresetColors("navy-gold"),
+      fonts: {
+        heading: "Playfair Display",
+        body: "Plus Jakarta Sans",
+      },
+      layout: {
+        cover: "framed",
+        coverAnimation: "split-gate",
+        hero: "full-photo",
+        heroShape: "rounded",
+        heroDecoration: "double-frame",
+        galleryTransition: "curtain",
+        backgroundPattern: "kawung-classic",
+        ambientMotion: true,
+      },
+      ornaments: true,
+    },
+  },
+];
+
+export function detectMatchingTemplateBundle(
+  theme: SiteConfig["theme"]
+): TemplateBundleId | null {
+  for (const bundle of TEMPLATE_BUNDLES) {
+    const b = bundle.theme;
+    if (
+      theme.preset === b.preset &&
+      theme.fonts.heading === b.fonts.heading &&
+      theme.fonts.body === b.fonts.body &&
+      theme.layout.cover === b.layout.cover &&
+      (theme.layout.coverAnimation ?? "curtain-lift") ===
+        b.layout.coverAnimation &&
+      (theme.layout.heroShape ?? "rounded") === b.layout.heroShape &&
+      (theme.layout.backgroundPattern ?? "none") ===
+        b.layout.backgroundPattern &&
+      theme.ornaments === b.ornaments
+    ) {
+      return bundle.id;
+    }
+  }
+  return null;
+}
 
 export interface FontPairingDefinition {
   id: string;
@@ -153,6 +455,26 @@ export const COVER_LAYOUT_OPTIONS: ReadonlyArray<{
   description: string;
 }> = [
   {
+    id: "wax-envelope",
+    label: "Amplop Segel",
+    description: "Amplop lipat bertekstur kertas dengan segel inisial mempelai.",
+  },
+  {
+    id: "editorial-magazine",
+    label: "Editorial Majalah",
+    description: "Tata letak asimetris rata kiri bergaya majalah cetak modern.",
+  },
+  {
+    id: "arch-photo",
+    label: "Kubah Foto",
+    description: "Bingkai foto lengkung kubah di atas nama mempelai.",
+  },
+  {
+    id: "framed",
+    label: "Bingkai Klasik",
+    description: "Bingkai ganda formal dengan garis dalam yang tegas.",
+  },
+  {
     id: "center",
     label: "Kartu Tengah",
     description: "Kartu lembut di tengah dengan garis bingkai halus.",
@@ -163,19 +485,31 @@ export const COVER_LAYOUT_OPTIONS: ReadonlyArray<{
     description: "Bersih tanpa kotak kartu, fokus pada tipografi elegan.",
   },
   {
-    id: "framed",
-    label: "Bingkai Klasik",
-    description: "Bingkai ganda formal dengan garis dalam yang tegas.",
-  },
-  {
-    id: "arch-photo",
-    label: "Kubah Foto",
-    description: "Bingkai foto lengkung kubah di atas nama mempelai.",
-  },
-  {
     id: "full-bleed",
     label: "Foto Penuh",
     description: "Foto utama memenuhi latar sampul dengan gradien lembut.",
+  },
+];
+
+export const COVER_ANIMATION_OPTIONS: ReadonlyArray<{
+  id: CoverAnimationOption;
+  label: string;
+  description: string;
+}> = [
+  {
+    id: "envelope-unfold",
+    label: "Buka Amplop",
+    description: "Segel terangkat lalu kartu meluncur halus saat dibuka.",
+  },
+  {
+    id: "split-gate",
+    label: "Belah Pintu",
+    description: "Sampul terbelah ke kiri dan kanan seperti pintu gebyok.",
+  },
+  {
+    id: "curtain-lift",
+    label: "Tirai Naik",
+    description: "Sampul terangkat mulus ke atas menyingkap isi undangan.",
   },
 ];
 
@@ -256,7 +590,8 @@ export const HERO_DECORATION_OPTIONS: ReadonlyArray<{
   {
     id: "soft-glow",
     label: "Bingkai Sudut",
-    description: "Lapisan tonal lembut di belakang foto dengan siku sudut tipis.",
+    description:
+      "Lapisan tonal lembut di belakang foto dengan siku sudut tipis.",
   },
 ];
 
@@ -308,14 +643,24 @@ export const BACKGROUND_PATTERN_OPTIONS: ReadonlyArray<{
     description: "Ilustrasi garis halus daun dan kelopak di sudut undangan.",
   },
   {
+    id: "gunungan-sogan",
+    label: "Gunungan & Gebyok",
+    description: "Siluet kubah gunungan Nusantara dan ukiran sudut tradisional.",
+  },
+  {
+    id: "art-deco-gold",
+    label: "Garis Art Deco",
+    description: "Bingkai geometris siku berlapis untuk kesan malam formal.",
+  },
+  {
     id: "paper-linen",
-    label: "Tekstur Kertas Halus",
-    description: "Serat kain linen samar layaknya kertas undangan cetak.",
+    label: "Serat Kertas Halus",
+    description: "Serat kertas organik samar layaknya kartu undangan cetak.",
   },
   {
     id: "editorial-frame",
     label: "Bingkai Garis Ganda",
-    description: "Garis bingkai rangkap elegan dengan aksen bintang sudut.",
+    description: "Garis bingkai rangkap elegan dengan aksen siku sudut tipis.",
   },
   {
     id: "kawung-classic",
@@ -343,7 +688,11 @@ export const COLOR_FIELD_META: ReadonlyArray<{
   { key: "secondary", label: "Warna Sekunder", hint: "Latar kartu & section" },
   { key: "background", label: "Warna Latar", hint: "Latar utama halaman" },
   { key: "text", label: "Warna Teks", hint: "Judul & paragraf utama" },
-  { key: "accent", label: "Warna Aksen", hint: "Label kecil & angka hitung mundur" },
+  {
+    key: "accent",
+    label: "Warna Aksen",
+    hint: "Label kecil & angka hitung mundur",
+  },
 ];
 
 function parseHexToRgb(hex: string): [number, number, number] | null {
@@ -417,7 +766,7 @@ export function getThemeContrastWarnings(
     warnings.push({
       id: "primary-bg",
       ratio: primaryVsBg,
-      message: `Kontras teks tombol (Warna Latar di atas Warna Utama) rendah (${primaryVsBg.toFixed(1)}:1, standar WCAG AA minimal 4,5:1). Gelapkan Warna Utama atau terangkan Warna Latar.`,
+      message: `Kontras teks tombol (Warna Latar di atas Warna Utama) rendah (${primaryVsBg.toFixed(1)}:1, standar WCAG AA minimal 4,5:1). Sesuaikan kontras Warna Utama dan Warna Latar.`,
     });
   }
 

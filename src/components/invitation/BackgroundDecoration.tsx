@@ -64,6 +64,84 @@ function BotanicalCornerSpray({ className }: { className: string }) {
   );
 }
 
+function GununganCrestSvg({ className }: { className: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 280 220"
+      fill="none"
+      className={className}
+    >
+      {/* Outer Gunungan Kayon Silhouette */}
+      <path
+        d="M140 10C162 46 214 92 222 154C226 184 202 206 172 212H108C78 206 54 184 58 154C66 92 118 46 140 10Z"
+        stroke="currentColor"
+        strokeWidth="1.25"
+      />
+      {/* Inner Gunungan Filigree */}
+      <path
+        d="M140 28C158 58 198 98 204 150C207 174 188 192 164 198H116C92 192 73 174 76 150C82 98 122 58 140 28Z"
+        stroke="currentColor"
+        strokeWidth="0.9"
+        strokeDasharray="3 3"
+      />
+      {/* Tree of Life Trunk & Branches */}
+      <path d="M140 48V198" stroke="currentColor" strokeWidth="1.05" />
+      <path
+        d="M140 94C122 86 108 92 104 106C118 110 130 104 140 94Z"
+        stroke="currentColor"
+        strokeWidth="0.95"
+      />
+      <path
+        d="M140 94C158 86 172 92 176 106C162 110 150 104 140 94Z"
+        stroke="currentColor"
+        strokeWidth="0.95"
+      />
+      <path
+        d="M140 132C116 122 96 130 92 148C110 152 128 146 140 132Z"
+        stroke="currentColor"
+        strokeWidth="0.95"
+      />
+      <path
+        d="M140 132C164 122 184 130 188 148C170 152 152 146 140 132Z"
+        stroke="currentColor"
+        strokeWidth="0.95"
+      />
+      {/* Mini Joglo Gate Base */}
+      <path
+        d="M118 198V174C118 164 128 158 140 158C152 158 162 164 162 174V198"
+        stroke="currentColor"
+        strokeWidth="1.05"
+      />
+      <circle cx="140" cy="40" r="2.4" fill="currentColor" />
+    </svg>
+  );
+}
+
+function ArtDecoCornerSvg({ className }: { className: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 120 120"
+      fill="none"
+      className={className}
+    >
+      <path d="M6 114V6H114" stroke="currentColor" strokeWidth="1.3" />
+      <path d="M15 92V15H92" stroke="currentColor" strokeWidth="0.95" />
+      <path d="M24 68V24H68" stroke="currentColor" strokeWidth="0.8" />
+      {/* Sunburst Fan Rays */}
+      <path d="M6 6L46 46" stroke="currentColor" strokeWidth="0.9" />
+      <path d="M6 6L62 28" stroke="currentColor" strokeWidth="0.8" />
+      <path d="M6 6L28 62" stroke="currentColor" strokeWidth="0.8" />
+      <path
+        d="M42 36L48 42L42 48L36 42Z"
+        stroke="currentColor"
+        strokeWidth="1"
+      />
+    </svg>
+  );
+}
+
 export function BackgroundDecoration({
   variant = "none",
 }: BackgroundDecorationProps) {
@@ -80,12 +158,64 @@ export function BackgroundDecoration({
         className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
         style={{ color: "var(--color-primary)" }}
       >
-        <BotanicalCornerSpray className="absolute top-0 left-0 h-44 w-44 opacity-[0.17]" />
-        <BotanicalCornerSpray className="absolute top-0 right-0 h-44 w-44 -scale-x-100 opacity-[0.17]" />
+        <div className="absolute top-0 left-0">
+          <BotanicalCornerSpray className="h-44 w-44 opacity-[0.18]" />
+        </div>
+        <div className="absolute top-0 right-0">
+          <BotanicalCornerSpray className="h-44 w-44 -scale-x-100 opacity-[0.18]" />
+        </div>
         <BotanicalCornerSpray className="absolute top-[36%] -left-8 h-40 w-40 rotate-45 opacity-[0.11]" />
         <BotanicalCornerSpray className="absolute top-[66%] -right-8 h-40 w-40 -scale-x-100 rotate-45 opacity-[0.11]" />
-        <BotanicalCornerSpray className="absolute bottom-0 left-0 h-44 w-44 -scale-y-100 opacity-[0.17]" />
-        <BotanicalCornerSpray className="absolute right-0 bottom-0 h-44 w-44 -scale-x-100 -scale-y-100 opacity-[0.17]" />
+        <div className="absolute bottom-0 left-0">
+          <BotanicalCornerSpray className="h-44 w-44 -scale-y-100 opacity-[0.18]" />
+        </div>
+        <div className="absolute right-0 bottom-0">
+          <BotanicalCornerSpray className="h-44 w-44 -scale-x-100 -scale-y-100 opacity-[0.18]" />
+        </div>
+      </div>
+    );
+  }
+
+  if (variant === "gunungan-sogan") {
+    return (
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+        style={{ color: "var(--color-primary)" }}
+      >
+        <GununganCrestSvg className="absolute top-2 left-1/2 w-64 -translate-x-1/2 opacity-[0.14]" />
+        <GununganCrestSvg className="absolute bottom-2 left-1/2 w-64 -translate-x-1/2 -scale-y-100 opacity-[0.14]" />
+        <div
+          className="absolute inset-3.5 rounded-2xl border opacity-[0.18]"
+          style={{ borderColor: "currentColor" }}
+        />
+        <div
+          className="absolute inset-5 rounded-xl border border-dashed opacity-[0.12]"
+          style={{ borderColor: "currentColor" }}
+        />
+      </div>
+    );
+  }
+
+  if (variant === "art-deco-gold") {
+    return (
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+        style={{ color: "var(--color-primary)" }}
+      >
+        <ArtDecoCornerSvg className="absolute top-2.5 left-2.5 h-28 w-28 opacity-[0.26]" />
+        <ArtDecoCornerSvg className="absolute top-2.5 right-2.5 h-28 w-28 -scale-x-100 opacity-[0.26]" />
+        <ArtDecoCornerSvg className="absolute bottom-2.5 left-2.5 h-28 w-28 -scale-y-100 opacity-[0.26]" />
+        <ArtDecoCornerSvg className="absolute right-2.5 bottom-2.5 h-28 w-28 -scale-x-100 -scale-y-100 opacity-[0.26]" />
+        <div
+          className="absolute top-32 bottom-32 left-4 w-px opacity-[0.16]"
+          style={{ backgroundColor: "currentColor" }}
+        />
+        <div
+          className="absolute top-32 right-4 bottom-32 w-px opacity-[0.16]"
+          style={{ backgroundColor: "currentColor" }}
+        />
       </div>
     );
   }
@@ -97,24 +227,23 @@ export function BackgroundDecoration({
         className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
         style={{ color: "var(--color-primary)" }}
       >
-        <svg className="h-full w-full opacity-[0.09]">
+        <svg className="h-full w-full opacity-[0.08]">
           <defs>
             <pattern
               id={patternId}
-              width="48"
-              height="48"
+              width="72"
+              height="36"
               patternUnits="userSpaceOnUse"
             >
               <path
-                d="M0 12H48M0 24H48M0 36H48M12 0V48M24 0V48M36 0V48"
+                d="M4 9C16 7.5 28 10.5 40 9M32 25C46 23.5 58 26.5 70 25"
                 stroke="currentColor"
-                strokeWidth="0.45"
-                strokeDasharray="3 5"
+                strokeWidth="0.6"
+                strokeLinecap="round"
+                fill="none"
               />
-              <circle cx="6" cy="6" r="0.65" fill="currentColor" />
-              <circle cx="30" cy="18" r="0.55" fill="currentColor" />
-              <circle cx="18" cy="42" r="0.6" fill="currentColor" />
-              <circle cx="42" cy="30" r="0.5" fill="currentColor" />
+              <circle cx="14" cy="24" r="0.7" fill="currentColor" opacity="0.65" />
+              <circle cx="56" cy="11" r="0.6" fill="currentColor" opacity="0.55" />
             </pattern>
           </defs>
           <rect width="100%" height="100%" fill={`url(#${patternId})`} />
@@ -138,34 +267,22 @@ export function BackgroundDecoration({
           className="absolute inset-4 rounded-xl border opacity-[0.13]"
           style={{ borderColor: "currentColor" }}
         />
-        <svg
-          viewBox="0 0 24 24"
-          className="absolute top-3.5 left-3.5 h-3.5 w-3.5 opacity-[0.3]"
-          fill="currentColor"
-        >
-          <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5Z" />
-        </svg>
-        <svg
-          viewBox="0 0 24 24"
-          className="absolute top-3.5 right-3.5 h-3.5 w-3.5 opacity-[0.3]"
-          fill="currentColor"
-        >
-          <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5Z" />
-        </svg>
-        <svg
-          viewBox="0 0 24 24"
-          className="absolute bottom-3.5 left-3.5 h-3.5 w-3.5 opacity-[0.3]"
-          fill="currentColor"
-        >
-          <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5Z" />
-        </svg>
-        <svg
-          viewBox="0 0 24 24"
-          className="absolute right-3.5 bottom-3.5 h-3.5 w-3.5 opacity-[0.3]"
-          fill="currentColor"
-        >
-          <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5Z" />
-        </svg>
+        <span
+          className="absolute top-3.5 left-3.5 h-3.5 w-3.5 border-t-2 border-l-2 opacity-[0.36]"
+          style={{ borderColor: "currentColor" }}
+        />
+        <span
+          className="absolute top-3.5 right-3.5 h-3.5 w-3.5 border-t-2 border-r-2 opacity-[0.36]"
+          style={{ borderColor: "currentColor" }}
+        />
+        <span
+          className="absolute bottom-3.5 left-3.5 h-3.5 w-3.5 border-b-2 border-l-2 opacity-[0.36]"
+          style={{ borderColor: "currentColor" }}
+        />
+        <span
+          className="absolute right-3.5 bottom-3.5 h-3.5 w-3.5 border-r-2 border-b-2 opacity-[0.36]"
+          style={{ borderColor: "currentColor" }}
+        />
       </div>
     );
   }
@@ -261,10 +378,7 @@ export function BackgroundDecoration({
             strokeWidth="0.9"
             strokeDasharray="4 4"
           />
-          <path
-            d="M200 8L204 16L200 24L196 16Z"
-            fill="currentColor"
-          />
+          <path d="M200 8L204 16L200 24L196 16Z" fill="currentColor" />
         </svg>
 
         <div
@@ -292,10 +406,7 @@ export function BackgroundDecoration({
             strokeWidth="0.9"
             strokeDasharray="4 4"
           />
-          <path
-            d="M200 8L204 16L200 24L196 16Z"
-            fill="currentColor"
-          />
+          <path d="M200 8L204 16L200 24L196 16Z" fill="currentColor" />
         </svg>
       </div>
     );
@@ -307,28 +418,30 @@ export function BackgroundDecoration({
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
       style={{ color: "var(--color-primary)" }}
     >
-      <svg className="h-full w-full opacity-[0.17]">
+      <svg className="h-full w-full opacity-[0.14]">
         <defs>
           <pattern
             id={patternId}
-            width="92"
-            height="92"
+            width="96"
+            height="96"
             patternUnits="userSpaceOnUse"
           >
-            <path
-              d="M22 14L23.6 18.4L28 20L23.6 21.6L22 26L20.4 21.6L16 20L20.4 18.4Z"
-              fill="currentColor"
+            <circle cx="22" cy="20" r="1.8" fill="currentColor" />
+            <circle cx="70" cy="64" r="1.4" fill="currentColor" opacity="0.8" />
+            <circle
+              cx="22"
+              cy="20"
+              r="5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="0.6"
+              opacity="0.45"
             />
-            <path
-              d="M70 60L71.2 63.3L74.5 64.5L71.2 65.7L70 69L68.8 65.7L65.5 64.5L68.8 63.3Z"
-              fill="currentColor"
-              opacity="0.75"
-            />
-            <circle cx="64" cy="24" r="1.4" fill="currentColor" opacity="0.65" />
-            <circle cx="16" cy="70" r="1.6" fill="currentColor" opacity="0.55" />
-            <circle cx="46" cy="46" r="1.1" fill="currentColor" opacity="0.5" />
-            <circle cx="82" cy="12" r="1" fill="currentColor" opacity="0.45" />
-            <circle cx="42" cy="82" r="1.2" fill="currentColor" opacity="0.45" />
+            <circle cx="64" cy="24" r="1.1" fill="currentColor" opacity="0.6" />
+            <circle cx="16" cy="70" r="1.2" fill="currentColor" opacity="0.5" />
+            <circle cx="46" cy="46" r="0.9" fill="currentColor" opacity="0.45" />
+            <circle cx="82" cy="12" r="0.9" fill="currentColor" opacity="0.4" />
+            <circle cx="42" cy="82" r="1" fill="currentColor" opacity="0.4" />
           </pattern>
         </defs>
         <rect width="100%" height="100%" fill={`url(#${patternId})`} />

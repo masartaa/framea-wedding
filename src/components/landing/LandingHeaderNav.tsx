@@ -25,17 +25,24 @@ export function LandingHeaderNav() {
 
   return (
     <header
-      className="border-b"
+      className="sticky top-0 z-40 border-b"
       style={{
+        backgroundColor:
+          "color-mix(in srgb, var(--color-background) 94%, transparent)",
         borderColor:
-          "color-mix(in srgb, var(--color-primary) 16%, transparent)",
+          "color-mix(in srgb, var(--color-primary) 22%, transparent)",
       }}
     >
       <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-5 py-3.5 sm:px-8">
         <Link
           href="/"
-          className="font-heading inline-flex min-h-11 items-center gap-2 text-lg leading-tight font-semibold tracking-tight transition-opacity hover:opacity-75 sm:text-xl"
+          className="font-heading inline-flex min-h-11 items-center gap-2.5 text-lg leading-tight font-semibold tracking-tight transition-opacity hover:opacity-80 sm:text-xl"
         >
+          <span
+            aria-hidden="true"
+            className="inline-block h-2 w-2 rotate-45"
+            style={{ backgroundColor: "var(--color-primary)" }}
+          />
           <span>Framea</span>
           <span className="hidden text-xs font-normal opacity-75 sm:inline">
             Wedding Invitation
@@ -47,6 +54,12 @@ export function LandingHeaderNav() {
           className="hidden items-center gap-1 md:flex"
         >
           <a
+            href="#katalog-template"
+            className="inline-flex min-h-11 items-center rounded-xl px-3.5 text-sm font-medium transition-colors hover:bg-[var(--color-secondary)]"
+          >
+            Template
+          </a>
+          <a
             href="#fitur"
             className="inline-flex min-h-11 items-center rounded-xl px-3.5 text-sm font-medium transition-colors hover:bg-[var(--color-secondary)]"
           >
@@ -56,7 +69,7 @@ export function LandingHeaderNav() {
             href="#cara-pesan"
             className="inline-flex min-h-11 items-center rounded-xl px-3.5 text-sm font-medium transition-colors hover:bg-[var(--color-secondary)]"
           >
-            Harga &amp; Cara Pesan
+            Harga
           </a>
           <Link
             href="/contoh"
@@ -67,10 +80,10 @@ export function LandingHeaderNav() {
           </Link>
           <Link
             href="/login"
-            className="ml-1 inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border px-4 text-sm font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
+            className="ml-1.5 inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border px-4 text-sm font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
             style={{
               borderColor:
-                "color-mix(in srgb, var(--color-primary) 34%, transparent)",
+                "color-mix(in srgb, var(--color-primary) 42%, transparent)",
               color: "var(--color-text)",
             }}
           >
@@ -87,7 +100,7 @@ export function LandingHeaderNav() {
             className="inline-flex min-h-11 items-center justify-center rounded-xl border px-4 text-sm font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
             style={{
               borderColor:
-                "color-mix(in srgb, var(--color-primary) 34%, transparent)",
+                "color-mix(in srgb, var(--color-primary) 42%, transparent)",
               color: "var(--color-text)",
             }}
           >
@@ -104,28 +117,35 @@ export function LandingHeaderNav() {
           style={{
             backgroundColor: "var(--color-secondary)",
             borderColor:
-              "color-mix(in srgb, var(--color-primary) 16%, transparent)",
+              "color-mix(in srgb, var(--color-primary) 22%, transparent)",
           }}
         >
           <div className="flex flex-col gap-1.5">
             <a
+              href="#katalog-template"
+              onClick={closeMenu}
+              className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium transition-colors hover:bg-[var(--color-primary-surface)]"
+            >
+              Koleksi Template
+            </a>
+            <a
               href="#fitur"
               onClick={closeMenu}
-              className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium transition-colors hover:bg-[var(--color-background)]"
+              className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium transition-colors hover:bg-[var(--color-primary-surface)]"
             >
               Fitur Undangan
             </a>
             <a
               href="#cara-pesan"
               onClick={closeMenu}
-              className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium transition-colors hover:bg-[var(--color-background)]"
+              className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-medium transition-colors hover:bg-[var(--color-primary-surface)]"
             >
               Harga &amp; Cara Pesan
             </a>
             <Link
               href="/contoh"
               onClick={closeMenu}
-              className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold transition-colors hover:bg-[var(--color-background)]"
+              className="inline-flex min-h-11 items-center rounded-xl px-3 text-sm font-semibold transition-colors hover:bg-[var(--color-primary-surface)]"
               style={{ color: "var(--color-accent)" }}
             >
               Lihat Contoh Undangan
@@ -133,12 +153,11 @@ export function LandingHeaderNav() {
             <Link
               href="/login"
               onClick={closeMenu}
-              className="mt-1 inline-flex min-h-11 items-center justify-center rounded-xl border px-4 text-sm font-medium transition-opacity hover:opacity-90"
+              className="mt-1 inline-flex min-h-11 items-center justify-center rounded-xl border px-4 text-sm font-semibold transition-opacity hover:opacity-90"
               style={{
-                backgroundColor: "var(--color-background)",
-                borderColor:
-                  "color-mix(in srgb, var(--color-primary) 34%, transparent)",
-                color: "var(--color-text)",
+                backgroundColor: "var(--color-primary)",
+                borderColor: "var(--color-primary)",
+                color: "var(--color-on-primary)",
               }}
             >
               Masuk Pemilik Undangan

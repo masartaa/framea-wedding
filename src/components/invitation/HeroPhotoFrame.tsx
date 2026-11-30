@@ -131,10 +131,10 @@ export function HeroPhotoFrame({
               preload
               fetchPriority="high"
               sizes="(max-width: 640px) 88vw, 360px"
-              className="object-cover"
+              className="hero-inner-media object-cover"
             />
           ) : (
-            <div className="flex h-full w-full flex-col items-center justify-center px-6">
+            <div className="hero-inner-media flex h-full w-full flex-col items-center justify-center px-6">
               <span
                 className="font-heading text-5xl font-semibold tracking-wider opacity-85"
                 style={{ color: "var(--color-primary)" }}
@@ -161,8 +161,12 @@ export function HeroPhotoFrame({
 
         {decoration === "floral-corner" ? (
           <>
-            <FloralCornerSvg className="pointer-events-none absolute -top-4 -left-4 z-20 h-20 w-20" />
-            <FloralCornerSvg className="pointer-events-none absolute -right-4 -bottom-4 z-20 h-20 w-20 rotate-180" />
+            <div className="pointer-events-none absolute -top-4 -left-4 z-20">
+              <FloralCornerSvg className="h-20 w-20" />
+            </div>
+            <div className="pointer-events-none absolute -right-4 -bottom-4 z-20">
+              <FloralCornerSvg className="h-20 w-20 rotate-180" />
+            </div>
           </>
         ) : null}
       </div>

@@ -5,9 +5,16 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 interface RevealProps {
   children: ReactNode;
   className?: string;
+  variant?: "fade-up" | "zoom-soft";
+  stagger?: boolean;
 }
 
-export function Reveal({ children, className = "" }: RevealProps) {
+export function Reveal({
+  children,
+  className = "",
+  variant = "fade-up",
+  stagger = false,
+}: RevealProps) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState(false);
 
@@ -38,10 +45,15 @@ export function Reveal({ children, className = "" }: RevealProps) {
     return () => observer.disconnect();
   }, []);
 
+  const variantClass = variant === "zoom-soft" ? "reveal-zoom" : "";
+  const staggerClass = stagger ? "reveal-stagger" : "";
+
   return (
     <div
       ref={ref}
-      className={`reveal-base ${visible ? "reveal-visible" : ""} ${className}`}
+      className={`reveal-base ${variantClass} ${staggerClass} ${
+        visible ? "reveal-visible" : ""
+      } ${className}`.trim()}
     >
       {children}
     </div>

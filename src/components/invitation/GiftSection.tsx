@@ -68,6 +68,7 @@ export function GiftSection({
   const [isOpen, setIsOpen] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [isQrisZoomOpen, setIsQrisZoomOpen] = useState(false);
+  const qrisDialogRef = useRef<HTMLDivElement | null>(null);
   const qrisTriggerRef = useRef<HTMLButtonElement | null>(null);
   const qrisCloseRef = useRef<HTMLButtonElement | null>(null);
 
@@ -83,6 +84,30 @@ export function GiftSection({
         event.preventDefault();
         setIsQrisZoomOpen(false);
         requestAnimationFrame(() => qrisTriggerRef.current?.focus());
+        return;
+      }
+
+      if (event.key === "Tab" && qrisDialogRef.current) {
+        const focusable = Array.from(
+          qrisDialogRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])'
+          )
+        );
+        if (focusable.length === 0) {
+          event.preventDefault();
+          return;
+        }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey) {
+          if (document.activeElement === first || !qrisDialogRef.current.contains(document.activeElement)) {
+            event.preventDefault();
+            last?.focus();
+          }
+        } else if (document.activeElement === last || !qrisDialogRef.current.contains(document.activeElement)) {
+          event.preventDefault();
+          first?.focus();
+        }
       }
     };
 
@@ -123,16 +148,10 @@ export function GiftSection({
           "color-mix(in srgb, var(--color-secondary) 42%, var(--color-background))",
       }}
     >
-      <Reveal>
-        <p
-          className="text-xs font-medium tracking-wider"
-          style={{ color: "var(--color-accent)" }}
-        >
-          Wedding Gift
-        </p>
+      <Reveal stagger>
         <h2
           id="judul-hadiah"
-          className="font-heading mt-2 text-2xl font-semibold sm:text-3xl"
+          className="font-heading text-2xl font-semibold sm:text-3xl"
         >
           {title}
         </h2>
@@ -163,7 +182,7 @@ export function GiftSection({
               aria-expanded={isOpen}
               aria-controls="panel-hadiah-detail"
               onClick={() => setIsOpen((prev) => !prev)}
-              className="inline-flex min-h-11 min-w-48 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-opacity duration-150 hover:opacity-90 active:opacity-80"
+              className="inline-flex min-h-11 min-w-48 items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold transition-opacity duration-150 hover:opacity-90 active:opacity-80"
               style={{
                 backgroundColor: "var(--color-primary)",
                 color: "var(--color-background)",
@@ -190,9 +209,11 @@ export function GiftSection({
 
             <div
               id="panel-hadiah-detail"
-              hidden={!isOpen}
-              className="mt-6 space-y-4 text-left"
+              aria-hidden={!isOpen}
+              inert={!isOpen}
+              className={`gift-collapse text-left ${isOpen ? "gift-collapse-open" : ""}`}
             >
+              <div className="gift-collapse-inner space-y-4">
               <span className="sr-only" aria-live="polite">
                 {copiedKey ? "Berhasil disalin ke papan klip." : ""}
               </span>
@@ -204,7 +225,7 @@ export function GiftSection({
                 return (
                   <article
                     key={account.id}
-                    className="rounded-3xl border px-5 py-5"
+                    className="rounded-2xl border px-5 py-5"
                     style={{
                       backgroundColor: "var(--color-background)",
                       borderColor:
@@ -253,7 +274,7 @@ export function GiftSection({
 
               {qrisImageUrl ? (
                 <article
-                  className="rounded-3xl border px-5 py-5 text-center"
+                  className="rounded-2xl border px-5 py-5 text-center"
                   style={{
                     backgroundColor: "var(--color-background)",
                     borderColor:
@@ -302,7 +323,7 @@ export function GiftSection({
 
               {hasShipping ? (
                 <article
-                  className="rounded-3xl border px-5 py-5"
+                  className="rounded-2xl border px-5 py-5"
                   style={{
                     backgroundColor: "var(--color-background)",
                     borderColor:
@@ -356,6 +377,7 @@ export function GiftSection({
                   </button>
                 </article>
               ) : null}
+              </div>
             </div>
           </div>
         )}
@@ -368,7 +390,7 @@ export function GiftSection({
           aria-label="Pratinjau perbesar QRIS"
           className="fixed inset-0 z-50 flex flex-col items-center justify-center p-4"
           style={{
-            backgroundColor: "color-mix(in srgb, var(--color-text) 90%, black)",
+            backgroundColor: "rgba(15, 12, 10, 0.84)",
           }}
           onClick={() => {
             setIsQrisZoomOpen(false);
@@ -376,7 +398,8 @@ export function GiftSection({
           }}
         >
           <div
-            className="relative flex w-full max-w-sm flex-col items-center rounded-3xl border p-5"
+            ref={qrisDialogRef}
+            className="relative flex w-full max-w-sm flex-col items-center rounded-2xl border p-5"
             style={{
               backgroundColor: "var(--color-background)",
               borderColor: "var(--color-primary)",

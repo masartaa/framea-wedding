@@ -59,6 +59,10 @@ export const themePresetIdSchema = z.enum([
   "dusty-rose",
   "navy-gold",
   "terracotta",
+  "emerald-night",
+  "noir-champagne",
+  "jawa-sogan",
+  "blush-botanical",
   "custom",
 ]);
 
@@ -86,6 +90,13 @@ export const coverLayoutSchema = z.enum([
   "framed",
   "arch-photo",
   "full-bleed",
+  "wax-envelope",
+  "editorial-magazine",
+]);
+export const coverAnimationSchema = z.enum([
+  "curtain-lift",
+  "split-gate",
+  "envelope-unfold",
 ]);
 export const heroLayoutSchema = z.enum(["full-photo", "split", "centered"]);
 export const heroShapeSchema = z.enum([
@@ -116,6 +127,8 @@ export const backgroundPatternSchema = z.enum([
   "kawung-classic",
   "layered-arch",
   "celestial-dots",
+  "gunungan-sogan",
+  "art-deco-gold",
 ]);
 
 export const sectionIdSchema = z.enum([
@@ -498,11 +511,13 @@ export const siteConfigSchema = z.object({
     }),
     layout: z.object({
       cover: coverLayoutSchema,
+      coverAnimation: coverAnimationSchema.optional().default("curtain-lift"),
       hero: heroLayoutSchema,
       heroShape: heroShapeSchema.optional().default("rounded"),
       heroDecoration: heroDecorationSchema.optional().default("floral-corner"),
       galleryTransition: galleryTransitionSchema.optional().default("fade"),
       backgroundPattern: backgroundPatternSchema.optional().default("none"),
+      ambientMotion: z.boolean().optional().default(true),
     }),
     ornaments: z.boolean(),
   }),
@@ -720,11 +735,13 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     },
     layout: {
       cover: "center",
+      coverAnimation: "curtain-lift",
       hero: "full-photo",
       heroShape: "rounded",
       heroDecoration: "floral-corner",
       galleryTransition: "fade",
       backgroundPattern: "none",
+      ambientMotion: true,
     },
     ornaments: true,
   },

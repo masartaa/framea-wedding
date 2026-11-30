@@ -27,52 +27,48 @@ export default async function AdminLoginPage() {
     <main
       className="flex min-h-dvh w-full items-center justify-center px-5 py-10"
       style={{
-        backgroundColor: "var(--color-secondary)",
+        backgroundColor: "var(--color-background)",
         color: "var(--color-text)",
       }}
     >
       <div
         className="w-full max-w-md overflow-hidden rounded-2xl border"
         style={{
-          backgroundColor: "var(--color-background)",
+          backgroundColor: "var(--color-secondary)",
           borderColor:
-            "color-mix(in srgb, var(--color-primary) 24%, transparent)",
+            "color-mix(in srgb, var(--color-primary) 34%, transparent)",
         }}
       >
         <div
-          className="px-6 py-6 sm:px-8"
+          className="border-t-2 border-b px-6 py-6 sm:px-8"
           style={{
-            backgroundColor: "var(--color-primary)",
-            color: "var(--color-on-primary)",
+            backgroundColor: "var(--color-primary-surface)",
+            borderTopColor: "var(--color-primary)",
+            borderBottomColor:
+              "color-mix(in srgb, var(--color-primary) 24%, transparent)",
+            color: "var(--color-text)",
           }}
         >
           <div className="flex items-center justify-between gap-3">
-            <span
-              className="font-heading text-base leading-tight font-semibold"
-              style={{ color: "var(--color-on-primary)" }}
-            >
+            <span className="font-heading text-base leading-tight font-semibold">
               Framea Wedding Invitation
             </span>
             <span
-              className="shrink-0 rounded-md px-2.5 py-1 text-xs font-medium"
+              className="shrink-0 rounded-md border px-2.5 py-1 text-xs font-semibold"
               style={{
-                backgroundColor: "var(--color-primary-surface)",
-                color: "var(--color-on-primary)",
+                backgroundColor: "var(--color-background)",
+                borderColor:
+                  "color-mix(in srgb, var(--color-primary) 38%, transparent)",
+                color: "var(--color-accent)",
               }}
             >
               Pengelola Utama
             </span>
           </div>
-          <h1
-            className="font-heading mt-4 text-2xl font-semibold"
-            style={{ color: "var(--color-on-primary)" }}
-          >
+          <h1 className="font-heading mt-4 text-2xl font-semibold">
             Masuk Super Admin
           </h1>
-          <p
-            className="mt-1.5 text-sm leading-relaxed"
-            style={{ color: "var(--color-on-primary-muted)" }}
-          >
+          <p className="mt-1.5 text-sm leading-relaxed opacity-80">
             Buat undangan baru, atur slug tautan, dan kelola sandi akses klien.
           </p>
         </div>
@@ -83,7 +79,7 @@ export default async function AdminLoginPage() {
               role="alert"
               className="mt-4 rounded-xl border px-4 py-3 text-sm leading-relaxed"
               style={{
-                backgroundColor: "var(--color-secondary)",
+                backgroundColor: "var(--color-background)",
                 borderColor: "var(--color-primary)",
                 color: "var(--color-text)",
               }}
@@ -102,7 +98,7 @@ export default async function AdminLoginPage() {
             className="mt-6 border-t pt-4 text-center"
             style={{
               borderColor:
-                "color-mix(in srgb, var(--color-primary) 14%, transparent)",
+                "color-mix(in srgb, var(--color-primary) 18%, transparent)",
             }}
           >
             <Link

@@ -19,8 +19,8 @@ export default function OpenGraphImage() {
           width: "100%",
           height: "100%",
           display: "flex",
-          backgroundColor: "#FAF7F2",
-          color: "#261A15",
+          backgroundColor: "#141312",
+          color: "#F5F0E6",
           padding: "56px",
           fontFamily: "Georgia, serif",
         }}
@@ -32,10 +32,10 @@ export default function OpenGraphImage() {
             display: "flex",
             flexDirection: "column",
             justifyContent: "space-between",
-            border: "2px solid rgba(59, 40, 32, 0.28)",
+            border: "2px solid rgba(214, 181, 117, 0.34)",
             borderRadius: "28px",
             padding: "48px 56px",
-            backgroundColor: "#FAF7F2",
+            backgroundColor: "#1E1C1A",
           }}
         >
           <div
@@ -51,7 +51,8 @@ export default function OpenGraphImage() {
                   width: "56px",
                   height: "56px",
                   borderRadius: "14px",
-                  backgroundColor: "#3B2820",
+                  backgroundColor: "#141312",
+                  border: "1px solid rgba(214, 181, 117, 0.45)",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -68,7 +69,7 @@ export default function OpenGraphImage() {
                     cy="34"
                     r="13"
                     fill="none"
-                    stroke="#FAF7F2"
+                    stroke="#F5F0E6"
                     strokeWidth="4"
                   />
                   <circle
@@ -76,7 +77,7 @@ export default function OpenGraphImage() {
                     cy="34"
                     r="13"
                     fill="none"
-                    stroke="#E6C98E"
+                    stroke="#D6B575"
                     strokeWidth="4"
                   />
                 </svg>
@@ -86,7 +87,7 @@ export default function OpenGraphImage() {
                   style={{
                     fontSize: "28px",
                     fontWeight: 700,
-                    color: "#261A15",
+                    color: "#F5F0E6",
                   }}
                 >
                   Framea Wedding Invitation
@@ -94,7 +95,7 @@ export default function OpenGraphImage() {
                 <span
                   style={{
                     fontSize: "18px",
-                    color: "#7A4E2D",
+                    color: "#E3C88F",
                     fontFamily: "sans-serif",
                   }}
                 >
@@ -107,14 +108,13 @@ export default function OpenGraphImage() {
               style={{
                 display: "flex",
                 alignItems: "center",
-                backgroundColor: "#EFE9DF",
-                border: "1px solid rgba(59, 40, 32, 0.25)",
+                backgroundColor: "#D6B575",
                 borderRadius: "14px",
                 padding: "12px 22px",
                 fontFamily: "sans-serif",
                 fontSize: "20px",
                 fontWeight: 700,
-                color: "#3B2820",
+                color: "#141312",
               }}
             >
               Promo {PACKAGE_PRICING.promoFormatted}
@@ -134,7 +134,7 @@ export default function OpenGraphImage() {
                 fontSize: "54px",
                 lineHeight: 1.12,
                 fontWeight: 700,
-                color: "#261A15",
+                color: "#F5F0E6",
               }}
             >
               Undangan pernikahan digital yang rapi dibuka dari WhatsApp.
@@ -143,12 +143,12 @@ export default function OpenGraphImage() {
               style={{
                 fontSize: "24px",
                 lineHeight: 1.45,
-                color: "#52433C",
+                color: "#CEC6B8",
                 fontFamily: "sans-serif",
               }}
             >
-              Tautan nama tamu personal, 5 preset tema, rangkaian acara dengan
-              Google Maps, RSVP, ucapan, dan panel edit mandiri.
+              8 template siap pakai, tautan nama tamu personal, rangkaian acara
+              dengan Google Maps, RSVP, ucapan, dan panel edit mandiri.
             </div>
           </div>
 
@@ -157,15 +157,15 @@ export default function OpenGraphImage() {
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              borderTop: "1px solid rgba(59, 40, 32, 0.18)",
+              borderTop: "1px solid rgba(214, 181, 117, 0.24)",
               paddingTop: "22px",
               fontFamily: "sans-serif",
               fontSize: "20px",
-              color: "#52433C",
+              color: "#CEC6B8",
             }}
           >
             <span>Lihat contoh langsung di /contoh</span>
-            <span style={{ color: "#7A4E2D", fontWeight: 600 }}>
+            <span style={{ color: "#E3C88F", fontWeight: 600 }}>
               Normal {PACKAGE_PRICING.originalFormatted}, hemat{" "}
               {PACKAGE_PRICING.savingsFormatted}
             </span>

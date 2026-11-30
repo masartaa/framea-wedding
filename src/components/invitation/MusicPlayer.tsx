@@ -167,18 +167,19 @@ export function MusicPlayer({
       {isPlaying ? (
         <svg
           aria-hidden="true"
-          width="20"
-          height="20"
+          width="22"
+          height="22"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth="2"
+          strokeWidth="1.8"
           strokeLinecap="round"
           strokeLinejoin="round"
+          className="vinyl-spin"
         >
-          <path d="M9 18V5l12-2v13" />
-          <circle cx="6" cy="18" r="3" />
-          <circle cx="18" cy="16" r="3" />
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 6a6 6 0 0 1 6 6" opacity="0.55" />
+          <circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none" />
         </svg>
       ) : (
         <svg

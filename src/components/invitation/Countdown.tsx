@@ -93,7 +93,13 @@ export function Countdown({ targetTimestamp }: CountdownProps) {
             className="font-heading text-xl font-semibold tabular-nums sm:text-2xl"
             style={{ color: "var(--color-accent)" }}
           >
-            {item.value}
+            {item.label === "Detik" ? (
+              <span key={item.value} className="countdown-tick">
+                {item.value}
+              </span>
+            ) : (
+              item.value
+            )}
           </p>
           <p className="mt-0.5 text-[11px] tracking-wide uppercase opacity-75">
             {item.label}

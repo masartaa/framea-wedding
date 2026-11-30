@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import {
+  useEffect,
   useRef,
   useState,
   type ChangeEvent,
@@ -63,24 +64,36 @@ interface SaveResponseBody {
   fieldErrors?: Record<string, string>;
 }
 
-const TABS: ReadonlyArray<{
+type TabGroupId = "konten" | "tampilan" | "tamu" | "bantuan";
+
+interface TabDefinition {
   id: ActiveTab;
   label: string;
+  group: TabGroupId;
   sectionId?: SectionId;
-}> = [
-  { id: "umum", label: "Umum" },
-  { id: "acara", label: "Acara", sectionId: "acara" },
-  { id: "mempelai", label: "Mempelai", sectionId: "mempelai" },
-  { id: "kisah", label: "Kisah", sectionId: "kisah" },
-  { id: "media", label: "Media" },
-  { id: "hadiah", label: "Hadiah", sectionId: "hadiah" },
-  { id: "tema", label: "Tema" },
-  { id: "section", label: "Section" },
-  { id: "tamu", label: "Tamu" },
-  { id: "rsvp", label: "RSVP", sectionId: "rsvp" },
-  { id: "ucapan", label: "Ucapan", sectionId: "ucapan" },
-  { id: "pratinjau", label: "Pratinjau" },
-  { id: "panduan", label: "Panduan" },
+}
+
+const TAB_GROUPS: ReadonlyArray<{ id: TabGroupId; label: string }> = [
+  { id: "konten", label: "Konten Undangan" },
+  { id: "tampilan", label: "Desain & Media" },
+  { id: "tamu", label: "Tamu & Interaksi" },
+  { id: "bantuan", label: "Bantuan" },
+];
+
+const TABS: ReadonlyArray<TabDefinition> = [
+  { id: "umum", label: "Umum", group: "konten" },
+  { id: "acara", label: "Acara", group: "konten", sectionId: "acara" },
+  { id: "mempelai", label: "Mempelai", group: "konten", sectionId: "mempelai" },
+  { id: "kisah", label: "Kisah", group: "konten", sectionId: "kisah" },
+  { id: "hadiah", label: "Hadiah", group: "konten", sectionId: "hadiah" },
+  { id: "tema", label: "Tema", group: "tampilan" },
+  { id: "media", label: "Media", group: "tampilan" },
+  { id: "section", label: "Section", group: "tampilan" },
+  { id: "pratinjau", label: "Pratinjau", group: "tampilan" },
+  { id: "tamu", label: "Tamu", group: "tamu" },
+  { id: "rsvp", label: "RSVP", group: "tamu", sectionId: "rsvp" },
+  { id: "ucapan", label: "Ucapan", group: "tamu", sectionId: "ucapan" },
+  { id: "panduan", label: "Panduan", group: "bantuan" },
 ];
 
 function normalizeConfigWithEvents(config: SiteConfig): SiteConfig {
@@ -192,10 +205,28 @@ export function ContentManager({
   } | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
   const tabButtonRefs = useRef<Partial<Record<ActiveTab, HTMLButtonElement | null>>>(
     {}
   );
+  const mobileNavTriggerRef = useRef<HTMLButtonElement | null>(null);
   const panelTopRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!isMobileNavOpen) {
+      return undefined;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsMobileNavOpen(false);
+        requestAnimationFrame(() => mobileNavTriggerRef.current?.focus());
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isMobileNavOpen]);
 
   const sectionEnabledMap = new Map(
     draft.sections.map((section) => [section.id, section.enabled])
@@ -224,11 +255,18 @@ export function ContentManager({
     : activeTab;
   const isAcaraDisabled = isTabDisabled("acara");
 
+  const activeTabDef =
+    TABS.find((tab) => tab.id === effectiveActiveTab) ?? TABS[0];
+  const activeGroupLabel =
+    TAB_GROUPS.find((group) => group.id === activeTabDef.group)?.label ??
+    "Konten Undangan";
+
   const selectTab = (nextTab: ActiveTab) => {
     if (isTabDisabled(nextTab)) {
       return;
     }
     setActiveTab(nextTab);
+    setIsMobileNavOpen(false);
     tabButtonRefs.current[nextTab]?.scrollIntoView({
       inline: "nearest",
       block: "nearest",
@@ -261,12 +299,12 @@ export function ContentManager({
       (tab) => tab.id === tabId
     );
     let nextEnabledIndex: number | null = null;
-    if (event.key === "ArrowRight") {
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
       nextEnabledIndex =
         currentEnabledIndex === -1
           ? 0
           : (currentEnabledIndex + 1) % enabledTabs.length;
-    } else if (event.key === "ArrowLeft") {
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
       nextEnabledIndex =
         currentEnabledIndex === -1
           ? enabledTabs.length - 1
@@ -668,20 +706,222 @@ export function ContentManager({
                 "color-mix(in srgb, var(--color-primary) 20%, transparent)",
             }}
           >
-            Menu yang dicoret pada navigasi bawah sedang nonaktif mengikuti
+            Menu yang dicoret pada navigasi editor sedang nonaktif mengikuti
             pengaturan di tab Section. Aktifkan kembali di tab Section untuk
             mengeditnya.
           </p>
         ) : null}
       </section>
 
-      <div
-        ref={panelTopRef}
-        role="tabpanel"
-        id={`panel-${effectiveActiveTab}`}
-        aria-labelledby={`tab-${effectiveActiveTab}`}
-        className="scroll-mt-4"
-      >
+      {/* Mobile Grouped Section Switcher */}
+      <div className="lg:hidden">
+        <div
+          className="flex items-center justify-between gap-3 rounded-2xl border px-4 py-2.5"
+          style={{
+            backgroundColor: "var(--color-secondary)",
+            borderColor:
+              "color-mix(in srgb, var(--color-primary) 30%, transparent)",
+          }}
+        >
+          <div className="min-w-0">
+            <p
+              className="truncate text-[11px] font-medium"
+              style={{ color: "var(--color-accent)" }}
+            >
+              {activeGroupLabel}
+            </p>
+            <p className="truncate text-sm font-semibold">
+              {activeTabDef.label}
+            </p>
+          </div>
+          <button
+            ref={mobileNavTriggerRef}
+            type="button"
+            aria-expanded={isMobileNavOpen}
+            aria-controls="admin-mobile-sections"
+            onClick={() => setIsMobileNavOpen((prev) => !prev)}
+            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border px-4 text-xs font-semibold transition-colors hover:bg-[var(--color-primary-surface)] active:opacity-80"
+            style={{
+              backgroundColor: "var(--color-background)",
+              borderColor:
+                "color-mix(in srgb, var(--color-primary) 42%, transparent)",
+              color: "var(--color-text)",
+            }}
+          >
+            {isMobileNavOpen ? "Tutup Menu" : "Pilih Menu"}
+          </button>
+        </div>
+
+        {isMobileNavOpen ? (
+          <div
+            id="admin-mobile-sections"
+            className="mt-2 space-y-4 rounded-2xl border p-4"
+            style={{
+              backgroundColor: "var(--color-secondary)",
+              borderColor:
+                "color-mix(in srgb, var(--color-primary) 32%, transparent)",
+            }}
+          >
+            {TAB_GROUPS.map((group) => {
+              const groupTabs = TABS.filter((tab) => tab.group === group.id);
+              return (
+                <div key={group.id}>
+                  <p
+                    className="mb-2 text-[11px] font-semibold"
+                    style={{ color: "var(--color-accent)" }}
+                  >
+                    {group.label}
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {groupTabs.map((tab) => {
+                      const isDisabled = isTabDisabled(tab.id);
+                      const isActive =
+                        !isDisabled && effectiveActiveTab === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          disabled={isDisabled}
+                          aria-pressed={isActive}
+                          onClick={() => selectTab(tab.id)}
+                          className={`inline-flex min-h-11 items-center justify-between rounded-xl border px-3 text-left text-xs transition-colors ${
+                            isActive
+                              ? "font-semibold"
+                              : "font-medium opacity-85 hover:bg-[var(--color-primary-surface)]"
+                          } disabled:line-through disabled:opacity-40`}
+                          style={{
+                            backgroundColor: isActive
+                              ? "var(--color-primary)"
+                              : "var(--color-background)",
+                            borderColor: isActive
+                              ? "var(--color-primary)"
+                              : "color-mix(in srgb, var(--color-primary) 24%, transparent)",
+                            color: isActive
+                              ? "var(--color-on-primary)"
+                              : "var(--color-text)",
+                          }}
+                        >
+                          <span>{tab.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : null}
+      </div>
+
+      {/* Desktop 2-Column Workspace: Grouped Navigation Rail + Active Panel */}
+      <div className="lg:grid lg:grid-cols-[236px_minmax(0,1fr)] lg:items-start lg:gap-6">
+        <aside
+          aria-label="Navigasi editor undangan"
+          className="hidden lg:sticky lg:top-24 lg:block"
+        >
+          <div
+            role="tablist"
+            aria-label="Menu pengaturan undangan"
+            aria-orientation="vertical"
+            className="space-y-5 rounded-2xl border p-4"
+            style={{
+              backgroundColor: "var(--color-secondary)",
+              borderColor:
+                "color-mix(in srgb, var(--color-primary) 26%, transparent)",
+            }}
+          >
+            {TAB_GROUPS.map((group, groupIndex) => {
+              const groupTabs = TABS.filter((tab) => tab.group === group.id);
+              return (
+                <div
+                  key={group.id}
+                  className={
+                    groupIndex > 0 ? "border-t pt-4" : ""
+                  }
+                  style={
+                    groupIndex > 0
+                      ? {
+                          borderColor:
+                            "color-mix(in srgb, var(--color-primary) 16%, transparent)",
+                        }
+                      : undefined
+                  }
+                >
+                  <p
+                    className="mb-1.5 px-2.5 text-[11px] font-semibold"
+                    style={{ color: "var(--color-accent)" }}
+                  >
+                    {group.label}
+                  </p>
+                  <div className="space-y-1">
+                    {groupTabs.map((tab) => {
+                      const isDisabled = isTabDisabled(tab.id);
+                      const isActive =
+                        !isDisabled && effectiveActiveTab === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          ref={(el) => {
+                            tabButtonRefs.current[tab.id] = el;
+                          }}
+                          id={`tab-${tab.id}`}
+                          type="button"
+                          role="tab"
+                          disabled={isDisabled}
+                          aria-selected={isActive}
+                          aria-disabled={isDisabled || undefined}
+                          aria-controls={`panel-${tab.id}`}
+                          tabIndex={isActive ? 0 : -1}
+                          title={
+                            isDisabled
+                              ? "Section ini sedang nonaktif. Aktifkan di tab Section untuk mengedit."
+                              : undefined
+                          }
+                          onKeyDown={(event) => handleTabKeyDown(event, tab.id)}
+                          onClick={() => selectTab(tab.id)}
+                          className={`flex min-h-11 w-full items-center justify-between rounded-xl border px-3 text-left text-sm transition-colors ${
+                            isActive
+                              ? "font-semibold"
+                              : "font-medium opacity-80 hover:bg-[var(--color-primary-surface)] hover:opacity-100"
+                          } disabled:line-through disabled:opacity-40 disabled:hover:bg-transparent`}
+                          style={{
+                            backgroundColor: isActive
+                              ? "var(--color-primary-surface)"
+                              : "transparent",
+                            borderColor: isActive
+                              ? "var(--color-primary)"
+                              : "transparent",
+                            color: isActive
+                              ? "var(--color-accent)"
+                              : "var(--color-text)",
+                          }}
+                        >
+                          <span>{tab.label}</span>
+                          {isActive ? (
+                            <span
+                              aria-hidden="true"
+                              className="h-2 w-2 rounded-full"
+                              style={{ backgroundColor: "var(--color-primary)" }}
+                            />
+                          ) : null}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </aside>
+
+        <div className="min-w-0 space-y-5">
+        <div
+          ref={panelTopRef}
+          role="tabpanel"
+          id={`panel-${effectiveActiveTab}`}
+          aria-labelledby={`tab-${effectiveActiveTab}`}
+          className="scroll-mt-24"
+        >
       {effectiveActiveTab === "umum" ? (
         <section
           aria-label="Pengaturan Umum"
@@ -1418,10 +1658,8 @@ export function ContentManager({
               TABS.filter(
                 (
                   tab
-                ): tab is {
+                ): tab is TabDefinition & {
                   id: Exclude<ActiveTab, "panduan">;
-                  label: string;
-                  sectionId?: SectionId;
                 } => tab.id !== "panduan" && isTabDisabled(tab.id)
               ).map((tab) => tab.id)
             )
@@ -1599,23 +1837,25 @@ export function ContentManager({
           disimpan di tab lain.
         </div>
       ) : null}
+        </div>
+      </div>
 
       <div
-        className="pointer-events-none fixed inset-x-0 bottom-3 z-30 px-3 sm:bottom-4 sm:px-6"
+        className="pointer-events-none fixed inset-x-0 bottom-3 z-30 px-4 sm:bottom-4 sm:px-6"
         style={{
           paddingBottom: "env(safe-area-inset-bottom, 0px)",
         }}
       >
-        <div className="mx-auto flex w-full max-w-4xl flex-col gap-2">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-2">
           {statusBanner ? (
             <div
               role={statusBanner.type === "error" ? "alert" : "status"}
-              className="pointer-events-auto flex items-center justify-between gap-3 rounded-xl border px-4 py-2 text-xs font-medium shadow-md backdrop-blur-md sm:text-sm"
+              className="pointer-events-auto flex items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-xs font-medium shadow-md sm:text-sm"
               style={{
                 backgroundColor:
                   statusBanner.type === "success"
                     ? "var(--color-secondary)"
-                    : "color-mix(in srgb, var(--color-accent) 14%, var(--color-background))",
+                    : "var(--color-primary-surface)",
                 borderColor:
                   statusBanner.type === "success"
                     ? "var(--color-primary)"
@@ -1638,113 +1878,57 @@ export function ContentManager({
             </div>
           ) : null}
 
-          <div
-            className="pointer-events-auto flex w-full items-center gap-2 rounded-2xl border px-2 py-1.5 backdrop-blur-md sm:gap-3 sm:px-3"
-            style={{
-              backgroundColor:
-                "color-mix(in srgb, var(--color-background) 94%, transparent)",
-              borderColor:
-                "color-mix(in srgb, var(--color-primary) 38%, transparent)",
-              boxShadow:
-                "0 12px 32px -12px color-mix(in srgb, var(--color-primary) 30%, transparent)",
-            }}
-          >
+          {!isDirectActionTab || isDirty ? (
             <div
-              role="tablist"
-              aria-label="Menu pengaturan undangan"
-              className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto border-b"
+              className="pointer-events-auto flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-2.5 shadow-lg sm:px-5"
               style={{
-                borderColor:
-                  "color-mix(in srgb, var(--color-primary) 20%, transparent)",
+                backgroundColor: "var(--color-secondary)",
+                borderColor: isDirty
+                  ? "var(--color-primary)"
+                  : "color-mix(in srgb, var(--color-primary) 30%, transparent)",
               }}
             >
-              {TABS.map((tab) => {
-                const isDisabled = isTabDisabled(tab.id);
-                const isActive = !isDisabled && effectiveActiveTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    ref={(el) => {
-                      tabButtonRefs.current[tab.id] = el;
-                    }}
-                    id={`tab-${tab.id}`}
-                    type="button"
-                    role="tab"
-                    disabled={isDisabled}
-                    aria-selected={isActive}
-                    aria-disabled={isDisabled || undefined}
-                    aria-controls={`panel-${tab.id}`}
-                    tabIndex={isActive ? 0 : -1}
-                    title={
-                      isDisabled
-                        ? "Section ini sedang nonaktif. Aktifkan di tab Section untuk mengedit."
-                        : undefined
-                    }
-                    onKeyDown={(event) => handleTabKeyDown(event, tab.id)}
-                    onClick={() => selectTab(tab.id)}
-                    className={`-mb-px inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-t-xl border-b-2 px-3 text-xs transition-colors sm:px-3.5 sm:text-sm ${
-                      isActive
-                        ? "font-semibold"
-                        : "font-medium opacity-75 hover:bg-[var(--color-secondary)] hover:opacity-100"
-                    } disabled:line-through disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:opacity-40`}
-                    style={{
-                      borderBottomColor: isActive
-                        ? "var(--color-primary)"
-                        : "transparent",
-                      color: isActive
-                        ? "var(--color-primary)"
-                        : "var(--color-text)",
-                    }}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
+              <div className="min-w-0 text-xs sm:text-sm">
+                <p className="truncate font-medium">
+                  {isDirty
+                    ? "Ada perubahan yang belum dipublikasikan."
+                    : `Bagian aktif: ${activeTabDef.label}`}
+                </p>
+              </div>
 
-            {!isDirectActionTab || isDirty ? (
-              <div
-                className="shrink-0 border-l pl-2 sm:pl-3"
+              <button
+                type="submit"
+                disabled={isSaving}
+                aria-label={
+                  isSaving
+                    ? "Menyimpan perubahan"
+                    : isDirty
+                      ? "Simpan perubahan yang belum tersimpan"
+                      : "Simpan dan publikasikan"
+                }
+                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border px-5 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80 disabled:opacity-60 sm:text-sm"
                 style={{
-                  borderColor:
-                    "color-mix(in srgb, var(--color-primary) 22%, transparent)",
+                  backgroundColor: isDirty
+                    ? "var(--color-primary)"
+                    : "var(--color-primary-surface)",
+                  borderColor: isDirty
+                    ? "var(--color-primary)"
+                    : "color-mix(in srgb, var(--color-primary) 36%, transparent)",
+                  color: isDirty
+                    ? "var(--color-on-primary)"
+                    : "var(--color-text)",
                 }}
               >
-                <button
-                  type="submit"
-                  disabled={isSaving}
-                  aria-label={
-                    isSaving
-                      ? "Menyimpan perubahan"
-                      : isDirty
-                        ? "Simpan perubahan yang belum tersimpan"
-                        : "Simpan dan publikasikan"
-                  }
-                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-3.5 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80 disabled:opacity-60 sm:px-4 sm:text-sm"
-                  style={{
-                    backgroundColor: isDirty
-                      ? "var(--color-primary)"
-                      : "var(--color-secondary)",
-                    borderColor: isDirty
-                      ? "var(--color-primary)"
-                      : "color-mix(in srgb, var(--color-primary) 35%, transparent)",
-                    color: isDirty
-                      ? "var(--color-background)"
-                      : "var(--color-text)",
-                  }}
-                >
-                  {isDirty ? (
-                    <span
-                      aria-hidden="true"
-                      className="h-2 w-2 rounded-full"
-                      style={{ backgroundColor: "var(--color-secondary)" }}
-                    />
-                  ) : null}
-                  <span>{isSaving ? "Menyimpan..." : "Simpan"}</span>
-                </button>
-              </div>
-            ) : null}
-          </div>
+                <span>
+                  {isSaving
+                    ? "Menyimpan..."
+                    : isDirty
+                      ? "Simpan & Publikasikan"
+                      : "Simpan"}
+                </span>
+              </button>
+            </div>
+          ) : null}
         </div>
       </div>
     </form>

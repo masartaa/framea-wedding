@@ -1,19 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  BotanicalCorner,
-  BotanicalSprig,
-  EnvelopeSealIllustration,
-} from "@/components/landing/EditorialArtwork";
+import { EnvelopeSealIllustration } from "@/components/landing/EditorialArtwork";
 import { LandingHeaderNav } from "@/components/landing/LandingHeaderNav";
 import { LandingShowcase } from "@/components/landing/LandingShowcase";
 import { SiteFooter } from "@/components/landing/SiteFooter";
 import { buildWhatsAppOrderUrl, PACKAGE_PRICING } from "@/lib/marketing";
+import { TEMPLATE_BUNDLES } from "@/lib/theme-presets";
 
 export const metadata: Metadata = {
   title: "Framea Wedding Invitation | Undangan Pernikahan Digital",
   description:
-    "Undangan pernikahan digital bergaya kartu cetak yang ringan dibuka dari WhatsApp, lengkap dengan tautan nama tamu personal, 5 preset tema, RSVP, ucapan, dan panel edit mandiri untuk pasangan.",
+    "Undangan pernikahan digital bergaya kartu cetak yang ringan dibuka dari WhatsApp, lengkap dengan 8 template siap pakai, animasi buka amplop & belah pintu, tautan nama tamu personal, RSVP, ucapan, dan panel edit mandiri.",
   robots: {
     index: true,
     follow: true,
@@ -21,11 +18,21 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Framea Wedding Invitation | Undangan Pernikahan Digital",
     description:
-      "Tampilan bergaya kartu cetak yang rapi di layar HP, lengkap dengan tautan personal tamu, Google Maps, RSVP, ucapan, dan panel pasangan sendiri.",
+      "Koleksi 8 template undangan digital (Amplop Segel, Jawa Sogan, Midnight Emerald, hingga Editorial Modern) dengan tautan tamu personal, RSVP, dan panel pasangan sendiri.",
     type: "website",
     locale: "id_ID",
   },
 };
+
+function getAnimationLabel(coverAnimation: string | undefined): string {
+  if (coverAnimation === "envelope-unfold") {
+    return "Buka Amplop";
+  }
+  if (coverAnimation === "split-gate") {
+    return "Belah Pintu";
+  }
+  return "Tirai Naik";
+}
 
 export default function FrameaLandingPage() {
   const heroOrderUrl = buildWhatsAppOrderUrl(
@@ -38,6 +45,9 @@ export default function FrameaLandingPage() {
     "Halo Framea, saya dari vendor pernikahan (WO/fotografer/percetakan) ingin menanyakan skema kerja sama partner undangan digital."
   );
 
+  const featuredTemplates = TEMPLATE_BUNDLES.slice(0, 2);
+  const catalogTemplates = TEMPLATE_BUNDLES.slice(2);
+
   return (
     <div
       className="admin-monochrome flex min-h-dvh w-full flex-col"
@@ -49,29 +59,33 @@ export default function FrameaLandingPage() {
       <LandingHeaderNav />
 
       <main className="flex-1">
-        {/* Section 1: Asymmetric Editorial Hero */}
+        {/* Section 1: Asymmetric Obsidian Atelier Hero */}
         <section
           aria-labelledby="hero-framea-title"
-          className="mx-auto w-full max-w-5xl px-5 py-9 sm:px-8 sm:py-14"
+          className="mx-auto w-full max-w-5xl px-5 py-10 sm:px-8 sm:py-16"
         >
-          <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-12 md:gap-10">
+          <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-12 md:gap-12">
             <div className="md:col-span-7">
-              <BotanicalSprig className="mb-4 h-7 w-32 text-[var(--color-accent)] opacity-80" />
+              <div
+                aria-hidden="true"
+                className="mb-5 h-px w-14"
+                style={{ backgroundColor: "var(--color-primary)" }}
+              />
 
               <h1
                 id="hero-framea-title"
-                className="font-heading text-[clamp(2.1rem,4.6vw,3.4rem)] leading-[1.09] font-semibold tracking-tight"
+                className="font-heading text-[clamp(2.2rem,4.9vw,3.6rem)] leading-[1.08] font-semibold tracking-tight"
               >
                 Undangan pernikahan digital yang rapi dibuka dari WhatsApp.
               </h1>
 
-              <p className="mt-4 max-w-xl text-sm leading-relaxed opacity-80 sm:text-base">
-                Bergaya kartu cetak dengan tautan personal untuk setiap tamu.
-                Pasangan bisa mengatur rangkaian acara, foto, warna tema, dan
-                daftar tamu sendiri dari satu panel.
+              <p className="mt-5 max-w-xl text-sm leading-relaxed opacity-80 sm:text-base">
+                Dirancang seperti kartu cetak modern dengan tautan personal
+                untuk setiap tamu. Pasangan bisa mengatur jadwal acara, foto,
+                tema warna, dan daftar tamu sendiri dari satu panel.
               </p>
 
-              <div className="mt-7 flex flex-wrap items-center gap-3">
+              <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Link
                   href="/contoh"
                   className="inline-flex min-h-11 items-center justify-center rounded-xl px-6 py-2.5 text-sm font-semibold transition-opacity hover:opacity-90 active:opacity-80"
@@ -89,8 +103,9 @@ export default function FrameaLandingPage() {
                   rel="noopener noreferrer"
                   className="inline-flex min-h-11 items-center justify-center rounded-xl border px-5 py-2.5 text-sm font-semibold transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
                   style={{
-                    borderColor: "var(--color-primary)",
-                    color: "var(--color-primary)",
+                    borderColor:
+                      "color-mix(in srgb, var(--color-primary) 55%, transparent)",
+                    color: "var(--color-text)",
                     backgroundColor: "var(--color-background)",
                   }}
                 >
@@ -99,10 +114,10 @@ export default function FrameaLandingPage() {
               </div>
 
               <dl
-                className="mt-8 grid grid-cols-1 gap-5 border-t pt-5 sm:grid-cols-2"
+                className="mt-10 grid grid-cols-1 gap-6 border-t pt-6 sm:grid-cols-2"
                 style={{
                   borderColor:
-                    "color-mix(in srgb, var(--color-primary) 18%, transparent)",
+                    "color-mix(in srgb, var(--color-primary) 22%, transparent)",
                 }}
               >
                 <div>
@@ -110,11 +125,11 @@ export default function FrameaLandingPage() {
                     className="text-xs font-semibold"
                     style={{ color: "var(--color-accent)" }}
                   >
-                    Privat per pasangan
+                    Tautan privat per pasangan
                   </dt>
-                  <dd className="mt-1 text-sm leading-relaxed opacity-75">
-                    Setiap undangan memiliki alamat tautan tersendiri dan tidak
-                    ditampilkan di pencarian Google.
+                  <dd className="mt-1.5 text-sm leading-relaxed opacity-75">
+                    Setiap undangan memiliki alamat tersendiri dan tidak
+                    ditampilkan di hasil pencarian Google.
                   </dd>
                 </div>
 
@@ -123,37 +138,213 @@ export default function FrameaLandingPage() {
                     className="text-xs font-semibold"
                     style={{ color: "var(--color-accent)" }}
                   >
-                    Edit mandiri kapan saja
+                    Panel edit mandiri dari HP
                   </dt>
-                  <dd className="mt-1 text-sm leading-relaxed opacity-75">
-                    Tambah nama tamu, salin template pesan WhatsApp, dan pantau
-                    rekap RSVP langsung dari HP.
+                  <dd className="mt-1.5 text-sm leading-relaxed opacity-75">
+                    Tambah nama tamu, salin pesan WhatsApp personal, dan pantau
+                    rekap RSVP kapan saja.
                   </dd>
                 </div>
               </dl>
             </div>
 
-            <div className="relative flex justify-center overflow-hidden p-2 md:col-span-5 md:justify-end">
-              <BotanicalCorner className="pointer-events-none absolute top-0 left-0 h-20 w-20 opacity-45" />
-              <BotanicalCorner className="pointer-events-none absolute right-0 bottom-0 h-20 w-20 rotate-180 opacity-45" />
-              <div className="relative z-10 w-full">
-                <LandingShowcase />
-              </div>
+            <div className="flex justify-center md:col-span-5 md:justify-end">
+              <LandingShowcase />
             </div>
           </div>
         </section>
 
-        {/* Section 2: Editorial Specification Index (4:8 Split) */}
+        {/* Section 2: Tiered Template Catalog (2 Featured + 6 Compact) */}
+        <section
+          id="katalog-template"
+          aria-labelledby="judul-katalog-template"
+          className="border-t"
+          style={{
+            borderColor:
+              "color-mix(in srgb, var(--color-primary) 18%, transparent)",
+            backgroundColor: "var(--color-secondary)",
+          }}
+        >
+          <div className="mx-auto w-full max-w-5xl px-5 py-14 sm:px-8 sm:py-20">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div className="max-w-xl">
+                <p
+                  className="text-xs font-semibold"
+                  style={{ color: "var(--color-accent)" }}
+                >
+                  Koleksi 8 template siap pakai
+                </p>
+                <h2
+                  id="judul-katalog-template"
+                  className="font-heading mt-2 text-2xl leading-snug font-semibold sm:text-3xl"
+                >
+                  Dari amplop segel klasik, adat Jawa Sogan, hingga malam zamrud.
+                </h2>
+                <p className="mt-2.5 text-sm leading-relaxed opacity-80">
+                  Pilih salah satu template di bawah untuk mencoba langsung
+                  animasi buka sampul, tata letak, dan palet warnanya.
+                </p>
+              </div>
+              <Link
+                href="/contoh"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border px-4 text-sm font-medium transition-colors hover:bg-[var(--color-primary-surface)] active:opacity-80"
+                style={{
+                  borderColor:
+                    "color-mix(in srgb, var(--color-primary) 42%, transparent)",
+                  color: "var(--color-text)",
+                }}
+              >
+                Buka Semua di /contoh
+              </Link>
+            </div>
+
+            {/* 2 Flagship Featured Templates */}
+            <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
+              {featuredTemplates.map((bundle) => {
+                const animLabel = getAnimationLabel(
+                  bundle.theme.layout.coverAnimation
+                );
+
+                return (
+                  <Link
+                    key={bundle.id}
+                    href={`/contoh?template=${bundle.id}`}
+                    className="group grid grid-cols-1 gap-4 rounded-2xl border p-5 transition-colors hover:border-[var(--color-primary)] sm:grid-cols-12 sm:items-center"
+                    style={{
+                      backgroundColor: "var(--color-background)",
+                      borderColor:
+                        "color-mix(in srgb, var(--color-primary) 30%, transparent)",
+                    }}
+                  >
+                    <div
+                      className="flex h-36 flex-col items-center justify-center rounded-xl border px-4 text-center sm:col-span-5"
+                      style={{
+                        backgroundColor: bundle.theme.colors.background,
+                        borderColor: bundle.theme.colors.primary,
+                        color: bundle.theme.colors.text,
+                      }}
+                    >
+                      <span
+                        className="text-[11px] font-semibold"
+                        style={{ color: bundle.theme.colors.accent }}
+                      >
+                        {bundle.category}
+                      </span>
+                      <span className="font-heading mt-1 text-xl font-semibold">
+                        P &amp; W
+                      </span>
+                      <span className="mt-0.5 text-[11px] opacity-75">
+                        Contoh Undangan
+                      </span>
+                      <span
+                        className="mt-2.5 inline-block rounded-md px-2.5 py-0.5 text-[10px] font-semibold"
+                        style={{
+                          backgroundColor: bundle.theme.colors.primary,
+                          color: bundle.theme.colors.background,
+                        }}
+                      >
+                        {animLabel}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-col justify-between sm:col-span-7">
+                      <div>
+                        <span
+                          className="inline-block rounded-md px-2 py-0.5 text-[11px] font-semibold"
+                          style={{
+                            backgroundColor: "var(--color-primary-surface)",
+                            color: "var(--color-accent)",
+                          }}
+                        >
+                          Pilihan Utama · {bundle.category}
+                        </span>
+                        <h3 className="font-heading mt-2.5 text-xl font-semibold">
+                          {bundle.name}
+                        </h3>
+                        <p className="mt-1.5 text-sm leading-relaxed opacity-75">
+                          {bundle.tagline}
+                        </p>
+                      </div>
+
+                      <span
+                        className="mt-4 inline-flex items-center text-xs font-semibold underline-offset-4 group-hover:underline"
+                        style={{ color: "var(--color-accent)" }}
+                      >
+                        Coba Template Ini
+                      </span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+
+            {/* 6 Supporting Catalog Templates */}
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {catalogTemplates.map((bundle) => {
+                const animLabel = getAnimationLabel(
+                  bundle.theme.layout.coverAnimation
+                );
+
+                return (
+                  <Link
+                    key={bundle.id}
+                    href={`/contoh?template=${bundle.id}`}
+                    className="group flex items-center gap-4 rounded-2xl border p-4 transition-colors hover:border-[var(--color-primary)]"
+                    style={{
+                      backgroundColor: "var(--color-background)",
+                      borderColor:
+                        "color-mix(in srgb, var(--color-primary) 22%, transparent)",
+                    }}
+                  >
+                    <div
+                      className="flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-xl border px-2 text-center"
+                      style={{
+                        backgroundColor: bundle.theme.colors.background,
+                        borderColor: bundle.theme.colors.primary,
+                        color: bundle.theme.colors.text,
+                      }}
+                    >
+                      <span className="font-heading text-base font-semibold">
+                        P &amp; W
+                      </span>
+                      <span
+                        className="mt-1 h-1 w-6 rounded-full"
+                        style={{ backgroundColor: bundle.theme.colors.primary }}
+                      />
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <p
+                        className="text-[11px] font-medium"
+                        style={{ color: "var(--color-accent)" }}
+                      >
+                        {bundle.category} · {animLabel}
+                      </p>
+                      <h3 className="font-heading mt-0.5 truncate text-base font-semibold group-hover:underline underline-offset-4">
+                        {bundle.name}
+                      </h3>
+                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed opacity-75">
+                        {bundle.tagline}
+                      </p>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Section 3: Editorial Specification Index (4:8 Split) */}
         <section
           id="fitur"
           aria-labelledby="judul-fitur"
           className="border-t"
           style={{
             borderColor:
-              "color-mix(in srgb, var(--color-primary) 14%, transparent)",
+              "color-mix(in srgb, var(--color-primary) 18%, transparent)",
           }}
         >
-          <div className="mx-auto w-full max-w-5xl px-5 py-12 sm:px-8 sm:py-16">
+          <div className="mx-auto w-full max-w-5xl px-5 py-14 sm:px-8 sm:py-20">
             <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-10">
               <div className="md:col-span-4">
                 <p
@@ -177,7 +368,7 @@ export default function FrameaLandingPage() {
                   className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl border px-4 text-sm font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
                   style={{
                     borderColor:
-                      "color-mix(in srgb, var(--color-primary) 34%, transparent)",
+                      "color-mix(in srgb, var(--color-primary) 42%, transparent)",
                     color: "var(--color-text)",
                   }}
                 >
@@ -191,7 +382,7 @@ export default function FrameaLandingPage() {
                     className="border-t pt-4"
                     style={{
                       borderColor:
-                        "color-mix(in srgb, var(--color-primary) 22%, transparent)",
+                        "color-mix(in srgb, var(--color-primary) 26%, transparent)",
                     }}
                   >
                     <span
@@ -207,7 +398,10 @@ export default function FrameaLandingPage() {
                       Menyapa nama tiap tamu lewat tautan{" "}
                       <code
                         className="rounded px-1.5 py-0.5 font-mono text-xs"
-                        style={{ backgroundColor: "var(--color-secondary)" }}
+                        style={{
+                          backgroundColor: "var(--color-primary-surface)",
+                          color: "var(--color-accent)",
+                        }}
                       >
                         ?to=Nama
                       </code>
@@ -220,7 +414,7 @@ export default function FrameaLandingPage() {
                     className="border-t pt-4"
                     style={{
                       borderColor:
-                        "color-mix(in srgb, var(--color-primary) 22%, transparent)",
+                        "color-mix(in srgb, var(--color-primary) 26%, transparent)",
                     }}
                   >
                     <span
@@ -243,7 +437,7 @@ export default function FrameaLandingPage() {
                     className="border-t pt-4"
                     style={{
                       borderColor:
-                        "color-mix(in srgb, var(--color-primary) 22%, transparent)",
+                        "color-mix(in srgb, var(--color-primary) 26%, transparent)",
                     }}
                   >
                     <span
@@ -265,7 +459,7 @@ export default function FrameaLandingPage() {
                     className="border-t pt-4"
                     style={{
                       borderColor:
-                        "color-mix(in srgb, var(--color-primary) 22%, transparent)",
+                        "color-mix(in srgb, var(--color-primary) 26%, transparent)",
                     }}
                   >
                     <span
@@ -290,7 +484,7 @@ export default function FrameaLandingPage() {
                   style={{
                     backgroundColor: "var(--color-secondary)",
                     borderColor:
-                      "color-mix(in srgb, var(--color-primary) 20%, transparent)",
+                      "color-mix(in srgb, var(--color-primary) 28%, transparent)",
                   }}
                 >
                   <p
@@ -299,15 +493,14 @@ export default function FrameaLandingPage() {
                   >
                     Kustomisasi tema di panel pasangan
                   </p>
-                  <p className="mt-2 text-sm leading-relaxed">
-                    Tersedia <strong>5 preset warna</strong> (atau atur 5 warna
-                    sendiri dengan peringatan kontras otomatis),{" "}
-                    <strong>6 pasangan font</strong>,{" "}
-                    <strong>5 gaya sampul</strong>,{" "}
-                    <strong>5 bentuk bingkai foto</strong>, dan{" "}
-                    <strong>7 motif latar</strong> termasuk Tekstur Kertas Halus
-                    dan Motif Kawung Klasik. Urutan section bisa diaktifkan atau
-                    disembunyikan kapan saja.
+                  <p className="mt-2 text-sm leading-relaxed opacity-85">
+                    Tersedia <strong>8 template siap pakai</strong>,{" "}
+                    <strong>9 palet warna</strong> (terang, sogan adat, hingga
+                    malam gelap), <strong>6 pasangan font</strong>,{" "}
+                    <strong>7 gaya sampul</strong> dengan{" "}
+                    <strong>3 animasi buka sampul</strong> (Buka Amplop, Belah
+                    Pintu, Tirai Naik), serta <strong>9 motif latar</strong>{" "}
+                    termasuk Siluet Gunungan, Garis Art Deco, dan Serat Kertas.
                   </p>
                 </div>
               </div>
@@ -315,17 +508,18 @@ export default function FrameaLandingPage() {
           </div>
         </section>
 
-        {/* Section 3: Asymmetric 7:5 Pricing & Ordering Tracks */}
+        {/* Section 4: Asymmetric 7:5 Pricing & Ordering Tracks */}
         <section
           id="cara-pesan"
           aria-labelledby="judul-pesan"
           className="border-t"
           style={{
             borderColor:
-              "color-mix(in srgb, var(--color-primary) 14%, transparent)",
+              "color-mix(in srgb, var(--color-primary) 18%, transparent)",
+            backgroundColor: "var(--color-secondary)",
           }}
         >
-          <div className="mx-auto w-full max-w-5xl px-5 py-12 sm:px-8 sm:py-16">
+          <div className="mx-auto w-full max-w-5xl px-5 py-14 sm:px-8 sm:py-20">
             <div className="max-w-xl">
               <p
                 className="text-xs font-semibold"
@@ -341,13 +535,13 @@ export default function FrameaLandingPage() {
               </h2>
             </div>
 
-            <div className="mt-7 grid grid-cols-1 gap-6 md:grid-cols-12">
+            <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-12">
               <article
-                className="flex flex-col justify-between rounded-2xl border p-6 sm:p-7 md:col-span-7"
+                className="flex flex-col justify-between rounded-2xl border p-6 sm:p-8 md:col-span-7"
                 style={{
                   backgroundColor: "var(--color-background)",
                   borderColor:
-                    "color-mix(in srgb, var(--color-primary) 28%, transparent)",
+                    "color-mix(in srgb, var(--color-primary) 45%, transparent)",
                 }}
               >
                 <div>
@@ -360,11 +554,11 @@ export default function FrameaLandingPage() {
                   </p>
 
                   <div
-                    className="mt-5 rounded-xl border px-4 py-3.5"
+                    className="mt-5 rounded-xl border px-4 py-4"
                     style={{
-                      backgroundColor: "var(--color-secondary)",
+                      backgroundColor: "var(--color-primary-surface)",
                       borderColor:
-                        "color-mix(in srgb, var(--color-primary) 24%, transparent)",
+                        "color-mix(in srgb, var(--color-primary) 34%, transparent)",
                     }}
                   >
                     <p
@@ -374,7 +568,10 @@ export default function FrameaLandingPage() {
                       Harga promo saat ini
                     </p>
                     <div className="mt-1 flex flex-wrap items-baseline gap-2.5">
-                      <span className="font-heading text-3xl font-semibold tracking-tight">
+                      <span
+                        className="font-heading text-3xl font-semibold tracking-tight"
+                        style={{ color: "var(--color-primary)" }}
+                      >
                         {PACKAGE_PRICING.promoFormatted}
                       </span>
                       <del
@@ -400,10 +597,10 @@ export default function FrameaLandingPage() {
                   </div>
 
                   <div
-                    className="mt-5 space-y-3 border-t pt-4 text-sm leading-relaxed"
+                    className="mt-5 space-y-3 border-t pt-4 text-sm leading-relaxed opacity-85"
                     style={{
                       borderColor:
-                        "color-mix(in srgb, var(--color-primary) 16%, transparent)",
+                        "color-mix(in srgb, var(--color-primary) 18%, transparent)",
                     }}
                   >
                     <p>
@@ -437,7 +634,7 @@ export default function FrameaLandingPage() {
                     className="inline-flex min-h-11 items-center justify-center rounded-xl border px-4 text-sm font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
                     style={{
                       borderColor:
-                        "color-mix(in srgb, var(--color-primary) 34%, transparent)",
+                        "color-mix(in srgb, var(--color-primary) 42%, transparent)",
                       color: "var(--color-text)",
                     }}
                   >
@@ -447,11 +644,11 @@ export default function FrameaLandingPage() {
               </article>
 
               <article
-                className="flex flex-col justify-between rounded-2xl border p-6 sm:p-7 md:col-span-5"
+                className="flex flex-col justify-between rounded-2xl border p-6 sm:p-8 md:col-span-5"
                 style={{
-                  backgroundColor: "var(--color-secondary)",
+                  backgroundColor: "var(--color-primary-surface)",
                   borderColor:
-                    "color-mix(in srgb, var(--color-primary) 22%, transparent)",
+                    "color-mix(in srgb, var(--color-primary) 24%, transparent)",
                 }}
               >
                 <div>
@@ -465,10 +662,10 @@ export default function FrameaLandingPage() {
                   </p>
 
                   <ul
-                    className="mt-5 space-y-2.5 border-t pt-4 text-sm leading-relaxed"
+                    className="mt-5 space-y-2.5 border-t pt-4 text-sm leading-relaxed opacity-85"
                     style={{
                       borderColor:
-                        "color-mix(in srgb, var(--color-primary) 18%, transparent)",
+                        "color-mix(in srgb, var(--color-primary) 20%, transparent)",
                     }}
                   >
                     <li>
@@ -484,11 +681,11 @@ export default function FrameaLandingPage() {
                     href={partnerOrderUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border px-5 text-sm font-semibold transition-opacity hover:opacity-90 active:opacity-80"
+                    className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border px-5 text-sm font-semibold transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
                     style={{
                       backgroundColor: "var(--color-background)",
                       borderColor: "var(--color-primary)",
-                      color: "var(--color-primary)",
+                      color: "var(--color-accent)",
                     }}
                   >
                     Ajukan Harga Partner
@@ -499,24 +696,25 @@ export default function FrameaLandingPage() {
           </div>
         </section>
 
-        {/* Section 4: Signature Deep Espresso Owner Login Band */}
+        {/* Section 5: Atelier Owner Portal Band */}
         <section
           aria-labelledby="panel-pemilik-heading"
-          className="mx-auto w-full max-w-5xl px-5 pb-12 sm:px-8 sm:pb-16"
+          className="mx-auto w-full max-w-5xl px-5 py-12 sm:px-8 sm:py-16"
         >
           <div
-            className="relative overflow-hidden rounded-2xl px-6 py-7 sm:px-8 sm:py-8"
+            className="rounded-2xl border px-6 py-7 sm:px-8 sm:py-9"
             style={{
-              backgroundColor: "var(--color-primary)",
-              color: "var(--color-on-primary)",
+              backgroundColor: "var(--color-primary-surface)",
+              borderColor:
+                "color-mix(in srgb, var(--color-primary) 42%, transparent)",
+              color: "var(--color-text)",
             }}
           >
-            <BotanicalCorner className="pointer-events-none absolute -top-3 -right-3 h-24 w-24 rotate-90 opacity-20" />
-            <div className="relative z-10 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+            <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
                 <div
                   className="hidden shrink-0 sm:block"
-                  style={{ color: "var(--color-on-primary-muted)" }}
+                  style={{ color: "var(--color-accent)" }}
                 >
                   <EnvelopeSealIllustration className="h-20 w-28" />
                 </div>
@@ -528,10 +726,7 @@ export default function FrameaLandingPage() {
                   >
                     Sudah punya undangan di Framea?
                   </h2>
-                  <p
-                    className="mt-2 text-sm leading-relaxed"
-                    style={{ color: "var(--color-on-primary-muted)" }}
-                  >
+                  <p className="mt-2 text-sm leading-relaxed opacity-80">
                     Masuk menggunakan slug dan sandi undangan Anda untuk
                     memperbarui teks, foto, tema, daftar tamu, dan rekap RSVP
                     kapan saja.
@@ -541,10 +736,10 @@ export default function FrameaLandingPage() {
 
               <Link
                 href="/login"
-                className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl px-6 text-sm font-semibold transition-colors hover:bg-[var(--color-secondary)] active:opacity-85 focus-visible:outline-[var(--color-on-primary)]"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl px-6 text-sm font-semibold transition-opacity hover:opacity-90 active:opacity-80"
                 style={{
-                  backgroundColor: "var(--color-background)",
-                  color: "var(--color-primary)",
+                  backgroundColor: "var(--color-primary)",
+                  color: "var(--color-on-primary)",
                 }}
               >
                 Masuk Pemilik Undangan

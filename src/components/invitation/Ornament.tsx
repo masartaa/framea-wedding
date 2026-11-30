@@ -15,7 +15,7 @@ export function Ornament({ enabled, className = "" }: OrnamentProps) {
       style={{ color: "var(--color-primary)" }}
     >
       <span
-        className="h-px w-12 opacity-60"
+        className="ornament-line h-px w-12 origin-right opacity-60"
         style={{ backgroundColor: "var(--color-primary)" }}
       />
       <svg
@@ -23,7 +23,7 @@ export function Ornament({ enabled, className = "" }: OrnamentProps) {
         height="20"
         viewBox="0 0 24 24"
         fill="none"
-        className="shrink-0 opacity-85"
+        className="ornament-gem shrink-0 opacity-85"
       >
         <path
           d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"
@@ -33,7 +33,7 @@ export function Ornament({ enabled, className = "" }: OrnamentProps) {
         <circle cx="12" cy="12" r="2.2" fill="currentColor" />
       </svg>
       <span
-        className="h-px w-12 opacity-60"
+        className="ornament-line h-px w-12 origin-left opacity-60"
         style={{ backgroundColor: "var(--color-primary)" }}
       />
     </div>

@@ -27,33 +27,42 @@ export default async function AdminDashboardLayout({
     <div
       className="min-h-dvh w-full"
       style={{
-        backgroundColor:
-          "color-mix(in srgb, var(--color-secondary) 45%, var(--color-background))",
+        backgroundColor: "var(--color-background)",
         color: "var(--color-text)",
       }}
     >
       <header
-        className="border-b"
+        className="sticky top-0 z-30 border-b"
         style={{
-          backgroundColor: "var(--color-background)",
+          backgroundColor: "var(--color-secondary)",
           borderColor:
-            "color-mix(in srgb, var(--color-primary) 35%, transparent)",
+            "color-mix(in srgb, var(--color-primary) 26%, transparent)",
         }}
       >
-        <div className="mx-auto flex w-full max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="font-heading text-lg font-semibold">Framea Admin</p>
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link
+              href={isSuperAdmin ? "/admin" : `/admin/${session.slug}`}
+              className="font-heading inline-flex min-h-11 items-center gap-2 text-lg font-semibold transition-opacity hover:opacity-80"
+            >
               <span
-                className="rounded-md px-2 py-0.5 text-xs font-medium"
-                style={{
-                  backgroundColor: "var(--color-secondary)",
-                  color: "var(--color-accent)",
-                }}
-              >
-                {isSuperAdmin ? "Super Admin" : `/${session.slug}`}
-              </span>
-            </div>
+                aria-hidden="true"
+                className="inline-block h-2 w-2 rotate-45"
+                style={{ backgroundColor: "var(--color-primary)" }}
+              />
+              <span>Framea Studio</span>
+            </Link>
+            <span
+              className="rounded-md border px-2 py-0.5 text-xs font-medium"
+              style={{
+                backgroundColor: "var(--color-primary-surface)",
+                borderColor:
+                  "color-mix(in srgb, var(--color-primary) 30%, transparent)",
+                color: "var(--color-accent)",
+              }}
+            >
+              {isSuperAdmin ? "Super Admin" : `/${session.slug}`}
+            </span>
           </div>
 
           <nav
@@ -63,11 +72,11 @@ export default async function AdminDashboardLayout({
             {isSuperAdmin ? (
               <Link
                 href="/admin"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border px-4 text-sm font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border px-4 text-sm font-medium transition-colors hover:bg-[var(--color-primary-surface)] active:opacity-80"
                 style={{
                   backgroundColor: "var(--color-background)",
                   borderColor:
-                    "color-mix(in srgb, var(--color-primary) 35%, transparent)",
+                    "color-mix(in srgb, var(--color-primary) 32%, transparent)",
                 }}
               >
                 Daftar Undangan
@@ -78,10 +87,12 @@ export default async function AdminDashboardLayout({
               href={publicPreviewHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-medium transition-opacity hover:opacity-85 active:opacity-75"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border px-4 text-sm font-medium transition-colors hover:bg-[var(--color-primary-surface)] active:opacity-80"
               style={{
-                backgroundColor: "var(--color-secondary)",
-                color: "var(--color-text)",
+                backgroundColor: "var(--color-primary-surface)",
+                borderColor:
+                  "color-mix(in srgb, var(--color-primary) 28%, transparent)",
+                color: "var(--color-accent)",
               }}
             >
               {session.role === "couple" ? "Lihat Undangan" : "Beranda"}
@@ -91,7 +102,7 @@ export default async function AdminDashboardLayout({
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6">
+      <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
         {children}
       </main>
     </div>

@@ -478,7 +478,7 @@ export function GallerySection({
           aria-label="Pratinjau foto galeri"
           className="fixed inset-0 z-50 flex flex-col items-center justify-center p-4"
           style={{
-            backgroundColor: "color-mix(in srgb, var(--color-text) 90%, black)",
+            backgroundColor: "rgba(15, 12, 10, 0.86)",
           }}
           onClick={closeLightbox}
         >
@@ -489,7 +489,7 @@ export function GallerySection({
             <div className="mb-3 flex w-full items-center justify-between">
               <span
                 className="text-xs font-medium tracking-wider"
-                style={{ color: "var(--color-background)" }}
+                style={{ color: "#FAF7F2" }}
               >
                 {activeIndex + 1} / {photos.length}
               </span>
