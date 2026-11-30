@@ -166,8 +166,9 @@ export default function OpenGraphImage() {
           >
             <span>Lihat contoh langsung di /contoh</span>
             <span style={{ color: "#E3C88F", fontWeight: 600 }}>
-              Normal {PACKAGE_PRICING.originalFormatted}, hemat{" "}
-              {PACKAGE_PRICING.savingsFormatted}
+              {PACKAGE_PRICING.discountPercentLabel} · Normal{" "}
+              {PACKAGE_PRICING.originalFormatted} (hemat{" "}
+              {PACKAGE_PRICING.savingsFormatted})
             </span>
           </div>
         </div>

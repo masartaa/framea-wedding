@@ -94,7 +94,7 @@ export function SiteFooter() {
                   href="/login"
                   className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
                 >
-                  Masuk Pemilik
+                  Login
                 </Link>
               </li>
             </ul>

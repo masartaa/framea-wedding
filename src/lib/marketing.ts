@@ -47,9 +47,10 @@ export const CONTACT_INFO = {
 } as const;
 
 export const PACKAGE_PRICING = {
-  originalFormatted: "Rp100.000",
-  promoFormatted: "Rp67.000",
-  savingsFormatted: "Rp33.000",
+  originalFormatted: "Rp110.000",
+  promoFormatted: "Rp47.000",
+  savingsFormatted: "Rp63.000",
+  discountPercentLabel: "Diskon 57%",
 } as const;
 
 export function buildWhatsAppOrderUrl(message: string): string {

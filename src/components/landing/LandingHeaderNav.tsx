@@ -87,7 +87,7 @@ export function LandingHeaderNav() {
               color: "var(--color-text)",
             }}
           >
-            Masuk Pemilik
+            Login
           </Link>
         </nav>
 
@@ -160,7 +160,7 @@ export function LandingHeaderNav() {
                 color: "var(--color-on-primary)",
               }}
             >
-              Masuk Pemilik Undangan
+              Login
             </Link>
           </div>
         </nav>

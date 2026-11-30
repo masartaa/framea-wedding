@@ -587,7 +587,8 @@ export default function FrameaLandingPage() {
                           color: "var(--color-accent)",
                         }}
                       >
-                        Hemat {PACKAGE_PRICING.savingsFormatted}
+                        {PACKAGE_PRICING.discountPercentLabel} · Hemat{" "}
+                        {PACKAGE_PRICING.savingsFormatted}
                       </span>
                     </div>
                     <p className="mt-1.5 text-xs opacity-75">
@@ -742,7 +743,7 @@ export default function FrameaLandingPage() {
                   color: "var(--color-on-primary)",
                 }}
               >
-                Masuk Pemilik Undangan
+                Login
               </Link>
             </div>
           </div>

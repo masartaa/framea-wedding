@@ -45,7 +45,7 @@ export default function ClientGuidePage() {
               color: "var(--color-on-primary)",
             }}
           >
-            Masuk Pemilik
+            Login
           </Link>
         </div>
       </header>
