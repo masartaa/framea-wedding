@@ -11,6 +11,10 @@ import {
 } from "@/lib/format";
 import { BackgroundDecoration } from "./BackgroundDecoration";
 import { Ornament } from "./Ornament";
+import {
+  resolveThemeScene,
+  ThemeObjectAnimation,
+} from "./ThemeObjectAnimation";
 
 interface CoverProps {
   config: SiteConfig;
@@ -67,6 +71,7 @@ export function Cover({
   const layout = config.theme.layout.cover;
   const coverAnimation = config.theme.layout.coverAnimation ?? "curtain-lift";
   const backgroundPattern = config.theme.layout.backgroundPattern ?? "none";
+  const isJavaneseScene = resolveThemeScene(backgroundPattern) === "javanese";
   const formattedDate = formatEventDateShort(config.general.eventDate);
   const heroPhoto = config.media.heroPhotoUrl.trim();
   const groomNick = config.couple.groom.nickname;
@@ -77,22 +82,27 @@ export function Cover({
 
   const isSplitGate = !previewMode && coverAnimation === "split-gate";
   const isEnvelopeUnfold = !previewMode && coverAnimation === "envelope-unfold";
+  const isBookFlip = !previewMode && coverAnimation === "book-flip";
 
   const demoTopOffset = demoMode ? "pt-16 lg:pt-36" : "";
 
   const rootPositionClass = previewMode
     ? "relative min-h-[640px] w-full"
     : isSplitGate
-      ? `fixed inset-0 z-50 cover-split-root ${demoTopOffset} ${
+      ? `fixed inset-0 z-50 overflow-hidden cover-split-root ${demoTopOffset} ${
           isOpened ? "cover-split-opened" : ""
         }`
       : isEnvelopeUnfold
-        ? `fixed inset-0 z-50 cover-envelope-root ${demoTopOffset} ${
+        ? `fixed inset-0 z-50 overflow-hidden cover-envelope-root ${demoTopOffset} ${
             isOpened ? "cover-envelope-opened" : ""
           }`
-        : `fixed inset-0 z-50 cover-curtain ${demoTopOffset} ${
-            isOpened ? "cover-curtain-opened" : "translate-y-0 opacity-100"
-          }`;
+        : isBookFlip
+          ? `fixed inset-0 z-50 overflow-hidden cover-book-root ${demoTopOffset} ${
+              isOpened ? "cover-book-opened" : ""
+            }`
+          : `fixed inset-0 z-50 cover-curtain ${demoTopOffset} ${
+              isOpened ? "cover-curtain-opened" : "translate-y-0 opacity-100"
+            }`;
 
   const contentMotionClass = isSplitGate
     ? "cover-gate-content"
@@ -100,13 +110,15 @@ export function Cover({
       ? "envelope-card-rise"
       : "";
 
+  const bookLeafClass = isBookFlip ? "cover-book-leaf" : "";
+
   const splitGateBackdrop = isSplitGate ? (
     <div
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-0 flex overflow-hidden"
     >
       <div
-        className="cover-gate-left relative h-full w-1/2 border-r"
+        className="cover-gate-left relative h-full w-1/2 overflow-hidden border-r"
         style={{
           backgroundColor: "var(--color-background)",
           backgroundImage:
@@ -118,7 +130,7 @@ export function Cover({
         <BackgroundDecoration variant={backgroundPattern} />
       </div>
       <div
-        className="cover-gate-right relative h-full w-1/2 border-l"
+        className="cover-gate-right relative h-full w-1/2 overflow-hidden border-l"
         style={{
           backgroundColor: "var(--color-background)",
           backgroundImage:
@@ -129,9 +141,13 @@ export function Cover({
       >
         <BackgroundDecoration variant={backgroundPattern} />
       </div>
+      <ThemeObjectAnimation pattern={backgroundPattern} placement="cover" />
     </div>
   ) : (
-    <BackgroundDecoration variant={backgroundPattern} />
+    <>
+      <BackgroundDecoration variant={backgroundPattern} />
+      <ThemeObjectAnimation pattern={backgroundPattern} placement="cover" />
+    </>
   );
 
   const openButton = (
@@ -180,7 +196,7 @@ export function Cover({
         {splitGateBackdrop}
 
         <div
-          className={`relative z-10 mx-auto my-auto flex w-full max-w-sm flex-col items-center ${contentMotionClass}`}
+          className={`envelope-3d-stage relative z-10 mx-auto my-auto flex w-full max-w-sm flex-col items-center ${contentMotionClass} ${bookLeafClass}`}
         >
           {/* Letter Card Sliding Inside Envelope */}
           <div
@@ -314,7 +330,7 @@ export function Cover({
         {splitGateBackdrop}
 
         <div
-          className={`relative z-10 mx-auto my-auto flex w-full max-w-sm flex-col justify-between rounded-2xl border p-6 text-left shadow-sm sm:p-7 ${contentMotionClass}`}
+          className={`relative z-10 mx-auto my-auto flex w-full max-w-sm flex-col justify-between rounded-2xl border p-6 text-left shadow-sm sm:p-7 ${contentMotionClass} ${bookLeafClass}`}
           style={{
             backgroundColor: "var(--color-background)",
             borderColor:
@@ -470,7 +486,7 @@ export function Cover({
         ) : null}
 
         <div
-          className={`relative z-10 mx-auto mt-auto flex w-full max-w-sm flex-col items-center pt-28 text-center ${contentMotionClass}`}
+          className={`relative z-10 mx-auto mt-auto flex w-full max-w-sm flex-col items-center pt-28 text-center ${contentMotionClass} ${bookLeafClass}`}
         >
           <p
             className="text-xs font-medium tracking-wider"
@@ -541,7 +557,7 @@ export function Cover({
         {splitGateBackdrop}
 
         <div
-          className={`relative z-10 mx-auto my-auto flex w-full max-w-sm flex-col items-center rounded-2xl border px-6 py-8 text-center shadow-sm ${contentMotionClass}`}
+          className={`relative z-10 mx-auto my-auto flex w-full max-w-sm flex-col items-center rounded-2xl border px-6 py-8 text-center shadow-sm ${contentMotionClass} ${bookLeafClass}`}
           style={{
             backgroundColor:
               "color-mix(in srgb, var(--color-secondary) 60%, var(--color-background))",
@@ -655,7 +671,7 @@ export function Cover({
       {splitGateBackdrop}
 
       <div
-        className={`relative z-10 mx-auto my-auto flex w-full max-w-sm flex-col items-center rounded-2xl text-center ${cardClass} ${contentMotionClass}`}
+        className={`relative z-10 mx-auto my-auto flex w-full max-w-sm flex-col items-center rounded-2xl text-center ${cardClass} ${contentMotionClass} ${bookLeafClass}`}
         style={{
           backgroundColor: isMinimal
             ? "transparent"
@@ -684,6 +700,20 @@ export function Cover({
             className="mb-5 h-10 w-px opacity-70"
             style={{ backgroundColor: "var(--color-primary)" }}
           />
+        ) : null}
+
+        {isJavaneseScene ? (
+          <div className="scene-gunungan-breathe mb-3 flex justify-center">
+            <Image
+              src="/assets/themes/jawa/gunungan-melati.webp"
+              alt=""
+              width={640}
+              height={708}
+              preload
+              sizes="128px"
+              className="h-auto w-28 sm:w-32 object-contain drop-shadow-sm"
+            />
+          </div>
         ) : null}
 
         <p

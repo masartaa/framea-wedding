@@ -1,3 +1,6 @@
+"use client";
+
+import { useState, type PointerEvent as ReactPointerEvent } from "react";
 import Image from "next/image";
 import type { SiteConfig } from "@/lib/config-schema";
 import { getInitials } from "@/lib/format";
@@ -72,11 +75,52 @@ export function HeroPhotoFrame({
 }: HeroPhotoFrameProps) {
   const trimmedPhoto = photoUrl.trim();
   const decoration = layout.heroDecoration ?? "floral-corner";
+  const allowTilt = layout.ambientMotion ?? true;
   const { wrapperClass, radiusClass } = getShapeClasses(layout);
+  const [tilt, setTilt] = useState<{ rx: number; ry: number }>({ rx: 0, ry: 0 });
+
+  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!allowTilt || event.pointerType !== "mouse") {
+      return;
+    }
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) {
+      return;
+    }
+    const normX = (event.clientX - rect.left) / rect.width - 0.5;
+    const normY = (event.clientY - rect.top) / rect.height - 0.5;
+    setTilt({
+      rx: Math.max(-6, Math.min(6, -normY * 12)),
+      ry: Math.max(-6, Math.min(6, normX * 12)),
+    });
+  };
+
+  const handlePointerLeave = () => {
+    if (tilt.rx !== 0 || tilt.ry !== 0) {
+      setTilt({ rx: 0, ry: 0 });
+    }
+  };
 
   return (
     <div className="relative mx-auto flex w-full items-center justify-center py-2">
-      <div className={`relative w-full ${wrapperClass}`}>
+      <div
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
+        className={`relative w-full transition-transform duration-300 ease-out ${wrapperClass}`}
+        style={{
+          transform:
+            tilt.rx !== 0 || tilt.ry !== 0
+              ? `perspective(900px) rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg)`
+              : undefined,
+          transformStyle: "preserve-3d",
+        }}
+      >
         {decoration === "soft-glow" ? (
           <>
             <div

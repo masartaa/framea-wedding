@@ -24,6 +24,10 @@ import { Ornament } from "./Ornament";
 import { Reveal } from "./Reveal";
 import { RsvpSection } from "./RsvpSection";
 import { StorySection } from "./StorySection";
+import {
+  resolveThemeScene,
+  ThemeObjectAnimation,
+} from "./ThemeObjectAnimation";
 import { WishesSection } from "./WishesSection";
 
 interface InvitationShellProps {
@@ -212,7 +216,9 @@ export function InvitationShell({
           />
 
           <main
-            className="relative mx-auto min-h-dvh w-full max-w-lg overflow-hidden shadow-sm"
+            className={`invitation-stage relative mx-auto min-h-dvh w-full max-w-lg overflow-hidden shadow-sm ${
+              isOpened ? "invitation-stage-opened" : "invitation-stage-closed"
+            }`}
             style={{ backgroundColor: "var(--color-background)" }}
           >
             <BackgroundDecoration
@@ -251,18 +257,40 @@ function HeroSection({
   animateEntrance,
 }: HeroSectionProps) {
   const HeadingTag = animateEntrance ? "h1" : "h2";
+  const isJavaneseScene =
+    resolveThemeScene(config.theme.layout.backgroundPattern) === "javanese";
 
   return (
     <section
       id="hero"
       aria-label="Pembuka Undangan"
-      className="px-5 pt-10 pb-14 text-center"
+      className="relative overflow-hidden px-5 pt-10 pb-14 text-center"
       style={{
         backgroundImage:
           "linear-gradient(180deg, color-mix(in srgb, var(--color-secondary) 60%, transparent) 0%, transparent 100%)",
       }}
     >
-      <div className={animateEntrance ? "hero-enter-photo" : "opacity-0"}>
+      <ThemeObjectAnimation
+        pattern={config.theme.layout.backgroundPattern}
+        placement="hero"
+      />
+      {isJavaneseScene ? (
+        <div
+          className={`relative z-10 mb-3 flex justify-center ${
+            animateEntrance ? "hero-enter-title" : "opacity-0"
+          }`}
+        >
+          <Image
+            src="/assets/themes/jawa/gunungan-melati.webp"
+            alt=""
+            width={640}
+            height={708}
+            sizes="112px"
+            className="scene-gunungan-breathe h-auto w-24 sm:w-28 object-contain"
+          />
+        </div>
+      ) : null}
+      <div className={`relative z-10 ${animateEntrance ? "hero-enter-photo" : "opacity-0"}`}>
         <HeroPhotoFrame
           photoUrl={config.media.heroPhotoUrl}
           groomNickname={config.couple.groom.nickname}
@@ -337,7 +365,7 @@ function CoupleSection({ config }: CoupleSectionProps) {
           "color-mix(in srgb, var(--color-secondary) 38%, transparent)",
       }}
     >
-      <Reveal stagger>
+      <Reveal variant="tilt-up" stagger>
         <h2
           id="judul-mempelai"
           className="font-heading text-2xl font-semibold sm:text-3xl"
@@ -492,7 +520,7 @@ function EventSection({ config }: EventSectionProps) {
       aria-labelledby="judul-acara"
       className="px-5 py-14 text-center"
     >
-      <Reveal stagger>
+      <Reveal variant="tilt-up" stagger>
         <p
           className="text-xs font-medium tracking-wider"
           style={{ color: "var(--color-accent)" }}
@@ -635,9 +663,25 @@ interface ClosingSectionProps {
 }
 
 function ClosingSection({ config }: ClosingSectionProps) {
+  const isJavaneseScene =
+    resolveThemeScene(config.theme.layout.backgroundPattern) === "javanese";
+
   return (
     <footer className="px-5 pt-14 pb-16 text-center">
       <Reveal stagger>
+        {isJavaneseScene ? (
+          <div className="mx-auto mb-6 flex justify-center">
+            <Image
+              src="/assets/themes/jawa/pendopo-joglo.webp"
+              alt="Ilustrasi Pendopo Joglo Jawa"
+              width={960}
+              height={670}
+              sizes="(max-width: 640px) 78vw, 320px"
+              className="h-auto w-64 sm:w-72 object-contain"
+            />
+          </div>
+        ) : null}
+
         <Ornament enabled={config.theme.ornaments} className="mb-6" />
 
         {config.general.closingText ? (

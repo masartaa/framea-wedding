@@ -338,6 +338,19 @@ export function GallerySection({
                         opacity: isActive || isPrevious ? 1 : 0,
                         zIndex: isActive ? 20 : isPrevious ? 15 : 10,
                       };
+                    } else if (transition === "flip-3d") {
+                      const angleY = isActive
+                        ? 0
+                        : index < safeSlideIndex
+                          ? -78
+                          : 78;
+                      wrapperClass =
+                        "gallery-3d-slide absolute inset-0 transition-[transform,opacity] duration-700 ease-out";
+                      wrapperStyle = {
+                        opacity: isActive ? 1 : 0,
+                        transform: `perspective(1200px) rotateY(${angleY}deg) scale(${isActive ? 1 : 0.92})`,
+                        zIndex: isActive ? 20 : isPrevious ? 15 : 10,
+                      };
                     }
 
                     return (

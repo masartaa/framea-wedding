@@ -183,14 +183,32 @@ export function BackgroundDecoration({
         className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
         style={{ color: "var(--color-primary)" }}
       >
+        {/* Subtle Batik Sogan Sekar Jagad Tiled Overlay */}
+        <div
+          className="absolute inset-0 opacity-[0.11]"
+          style={{
+            backgroundImage:
+              "url('/assets/themes/jawa/batik-sogan-overlay.webp')",
+            backgroundRepeat: "repeat",
+            backgroundSize: "300px 300px",
+          }}
+        />
+        {/* Soft center veil so text & cards stay crisp while edges show rich batik */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse at center, color-mix(in srgb, var(--color-background) 62%, transparent) 0%, transparent 78%)",
+          }}
+        />
         <GununganCrestSvg className="absolute top-2 left-1/2 w-64 -translate-x-1/2 opacity-[0.14]" />
         <GununganCrestSvg className="absolute bottom-2 left-1/2 w-64 -translate-x-1/2 -scale-y-100 opacity-[0.14]" />
         <div
-          className="absolute inset-3.5 rounded-2xl border opacity-[0.18]"
+          className="absolute inset-3.5 rounded-2xl border opacity-[0.2]"
           style={{ borderColor: "currentColor" }}
         />
         <div
-          className="absolute inset-5 rounded-xl border border-dashed opacity-[0.12]"
+          className="absolute inset-5 rounded-xl border border-dashed opacity-[0.14]"
           style={{ borderColor: "currentColor" }}
         />
       </div>

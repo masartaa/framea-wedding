@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 interface RevealProps {
   children: ReactNode;
   className?: string;
-  variant?: "fade-up" | "zoom-soft";
+  variant?: "fade-up" | "zoom-soft" | "tilt-up";
   stagger?: boolean;
 }
 
@@ -45,7 +45,12 @@ export function Reveal({
     return () => observer.disconnect();
   }, []);
 
-  const variantClass = variant === "zoom-soft" ? "reveal-zoom" : "";
+  const variantClass =
+    variant === "zoom-soft"
+      ? "reveal-zoom"
+      : variant === "tilt-up"
+        ? "reveal-tilt-up"
+        : "";
   const staggerClass = stagger ? "reveal-stagger" : "";
 
   return (

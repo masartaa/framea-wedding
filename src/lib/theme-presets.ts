@@ -264,7 +264,7 @@ export const TEMPLATE_BUNDLES: ReadonlyArray<TemplateBundleDefinition> = [
     id: "majalah-editorial",
     name: "Editorial Majalah",
     category: "Modern Bersih",
-    tagline: "Tata letak asimetris rata kiri bergaya majalah cetak modern.",
+    tagline: "Tata letak asimetris rata kiri dengan bukaan buku 3D modern.",
     theme: {
       preset: "terracotta",
       colors: getPresetColors("terracotta"),
@@ -274,13 +274,13 @@ export const TEMPLATE_BUNDLES: ReadonlyArray<TemplateBundleDefinition> = [
       },
       layout: {
         cover: "editorial-magazine",
-        coverAnimation: "curtain-lift",
+        coverAnimation: "book-flip",
         hero: "split",
         heroShape: "square",
         heroDecoration: "soft-glow",
-        galleryTransition: "slide",
+        galleryTransition: "flip-3d",
         backgroundPattern: "editorial-frame",
-        ambientMotion: false,
+        ambientMotion: true,
       },
       ornaments: false,
     },
@@ -289,7 +289,7 @@ export const TEMPLATE_BUNDLES: ReadonlyArray<TemplateBundleDefinition> = [
     id: "taman-sage",
     name: "Taman Botani",
     category: "Floral & Alam",
-    tagline: "Hijau sage segar dengan ranting daun sudut yang mengayun halus.",
+    tagline: "Hijau sage segar dengan bunga mekar, kelopak jatuh, dan buku 3D.",
     theme: {
       preset: "sage-green",
       colors: getPresetColors("sage-green"),
@@ -299,7 +299,7 @@ export const TEMPLATE_BUNDLES: ReadonlyArray<TemplateBundleDefinition> = [
       },
       layout: {
         cover: "arch-photo",
-        coverAnimation: "curtain-lift",
+        coverAnimation: "book-flip",
         hero: "full-photo",
         heroShape: "arch",
         heroDecoration: "floral-corner",
@@ -498,13 +498,21 @@ export const COVER_ANIMATION_OPTIONS: ReadonlyArray<{
 }> = [
   {
     id: "envelope-unfold",
-    label: "Buka Amplop",
-    description: "Segel terangkat lalu kartu meluncur halus saat dibuka.",
+    label: "Amplop 3D",
+    description:
+      "Segel terangkat, tutup amplop melipat ke belakang 3D, lalu kartu meluncur keluar.",
   },
   {
     id: "split-gate",
-    label: "Belah Pintu",
-    description: "Sampul terbelah ke kiri dan kanan seperti pintu gebyok.",
+    label: "Pintu Gebyok 3D",
+    description:
+      "Dua daun pintu sampul berputar terbuka pada engsel kiri dan kanan secara 3D.",
+  },
+  {
+    id: "book-flip",
+    label: "Buka Buku 3D",
+    description:
+      "Lembar sampul berputar terbuka dari tepi kiri seperti membuka kartu cetak fisik.",
   },
   {
     id: "curtain-lift",
@@ -624,6 +632,11 @@ export const GALLERY_TRANSITION_OPTIONS: ReadonlyArray<{
     id: "curtain",
     label: "Reveal Tirai Lembut",
     description: "Foto baru tersingkap perlahan seperti membalik lembar album.",
+  },
+  {
+    id: "flip-3d",
+    label: "Balik Kartu 3D",
+    description: "Foto berputar halus dalam ruang perspektif 3D saat berpindah.",
   },
 ];
 

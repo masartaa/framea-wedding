@@ -97,6 +97,7 @@ export const coverAnimationSchema = z.enum([
   "curtain-lift",
   "split-gate",
   "envelope-unfold",
+  "book-flip",
 ]);
 export const heroLayoutSchema = z.enum(["full-photo", "split", "centered"]);
 export const heroShapeSchema = z.enum([
@@ -118,6 +119,7 @@ export const galleryTransitionSchema = z.enum([
   "ken-burns",
   "card-depth",
   "curtain",
+  "flip-3d",
 ]);
 export const backgroundPatternSchema = z.enum([
   "none",

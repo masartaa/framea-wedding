@@ -29,10 +29,13 @@ export const metadata: Metadata = {
 
 function getAnimationLabel(coverAnimation: string | undefined): string {
   if (coverAnimation === "envelope-unfold") {
-    return "Buka Amplop";
+    return "Amplop 3D";
   }
   if (coverAnimation === "split-gate") {
-    return "Belah Pintu";
+    return "Pintu Gebyok 3D";
+  }
+  if (coverAnimation === "book-flip") {
+    return "Buka Buku 3D";
   }
   return "Tirai Naik";
 }
@@ -499,9 +502,10 @@ export default async function FrameaLandingPage() {
                     <strong>9 palet warna</strong> (terang, sogan adat, hingga
                     malam gelap), <strong>6 pasangan font</strong>,{" "}
                     <strong>7 gaya sampul</strong> dengan{" "}
-                    <strong>3 animasi buka sampul</strong> (Buka Amplop, Belah
-                    Pintu, Tirai Naik), serta <strong>9 motif latar</strong>{" "}
-                    termasuk Siluet Gunungan, Garis Art Deco, dan Serat Kertas.
+                    <strong>4 animasi buka 3D</strong> (Amplop 3D, Pintu Gebyok
+                    3D, Buka Buku 3D, Tirai Naik), objek animasi sesuai tema
+                    (Gunungan &amp; Joglo Jawa, bunga &amp; kelopak, kilau Art
+                    Deco), serta <strong>9 motif latar</strong>.
                   </p>
                 </div>
               </div>

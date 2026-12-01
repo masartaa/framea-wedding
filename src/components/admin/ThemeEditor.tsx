@@ -611,7 +611,7 @@ export function ThemeEditor({
               Gerakan transisi saat tamu menekan tombol Buka Undangan pada
               halaman asli.
             </p>
-            <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {COVER_ANIMATION_OPTIONS.map((option) => {
                 const currentAnim =
                   theme.layout.coverAnimation ?? "curtain-lift";
