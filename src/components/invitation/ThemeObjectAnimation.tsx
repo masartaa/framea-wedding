@@ -13,7 +13,6 @@ export function resolveThemeScene(
 ): ThemeSceneKind {
   switch (pattern) {
     case "gunungan-sogan":
-    case "kawung-classic":
       return "javanese";
     case "botanical-corners":
     case "layered-arch":

@@ -663,25 +663,9 @@ interface ClosingSectionProps {
 }
 
 function ClosingSection({ config }: ClosingSectionProps) {
-  const isJavaneseScene =
-    resolveThemeScene(config.theme.layout.backgroundPattern) === "javanese";
-
   return (
     <footer className="px-5 pt-14 pb-16 text-center">
       <Reveal stagger>
-        {isJavaneseScene ? (
-          <div className="mx-auto mb-6 flex justify-center">
-            <Image
-              src="/assets/themes/jawa/pendopo-joglo.webp"
-              alt="Ilustrasi Pendopo Joglo Jawa"
-              width={960}
-              height={670}
-              sizes="(max-width: 640px) 78vw, 320px"
-              className="h-auto w-64 sm:w-72 object-contain"
-            />
-          </div>
-        ) : null}
-
         <Ornament enabled={config.theme.ornaments} className="mb-6" />
 
         {config.general.closingText ? (
