@@ -134,6 +134,30 @@ export const THEME_PRESETS: ReadonlyArray<ThemePresetDefinition> = [
       accent: "#823D23",
     },
   },
+  {
+    id: "islami-zamrud",
+    name: "Islami Zamrud",
+    description: "Krem gading hangat dengan hijau zamrud dan emas antik.",
+    colors: {
+      primary: "#1B4332",
+      secondary: "#F3EFE4",
+      background: "#FAF6EE",
+      text: "#1E2420",
+      accent: "#8C6223",
+    },
+  },
+  {
+    id: "minimalis-monokrom",
+    name: "Monokrom Editorial",
+    description: "Putih bersih dan arang hangat untuk fokus foto prewedding.",
+    colors: {
+      primary: "#1C1917",
+      secondary: "#F4F2EE",
+      background: "#FFFFFF",
+      text: "#1C1917",
+      accent: "#57534E",
+    },
+  },
 ];
 
 export type TemplateBundleId =
@@ -144,7 +168,9 @@ export type TemplateBundleId =
   | "majalah-editorial"
   | "taman-sage"
   | "gardenia-romantis"
-  | "royal-navy";
+  | "royal-navy"
+  | "islami-zamrud"
+  | "minimalis-monokrom";
 
 export interface TemplateBundleDefinition {
   id: TemplateBundleId;
@@ -355,6 +381,56 @@ export const TEMPLATE_BUNDLES: ReadonlyArray<TemplateBundleDefinition> = [
         heroDecoration: "double-frame",
         galleryTransition: "curtain",
         backgroundPattern: "kawung-classic",
+        ambientMotion: true,
+      },
+      ornaments: true,
+    },
+  },
+  {
+    id: "islami-zamrud",
+    name: "Islami Zamrud",
+    category: "Islami",
+    tagline: "Kubah mihrab gading, aksen hijau zamrud, dan kilau emas antik.",
+    theme: {
+      preset: "islami-zamrud",
+      colors: getPresetColors("islami-zamrud"),
+      fonts: {
+        heading: "Cormorant Garamond",
+        body: "Lora",
+      },
+      layout: {
+        cover: "arch-photo",
+        coverAnimation: "split-gate",
+        hero: "centered",
+        heroShape: "arch",
+        heroDecoration: "double-frame",
+        galleryTransition: "fade",
+        backgroundPattern: "layered-arch",
+        ambientMotion: true,
+      },
+      ornaments: true,
+    },
+  },
+  {
+    id: "minimalis-monokrom",
+    name: "Editorial Monokrom",
+    category: "Minimalis",
+    tagline: "Fokus foto prewedding layar penuh dengan tipografi editorial bersih.",
+    theme: {
+      preset: "minimalis-monokrom",
+      colors: getPresetColors("minimalis-monokrom"),
+      fonts: {
+        heading: "Playfair Display",
+        body: "Inter",
+      },
+      layout: {
+        cover: "full-bleed",
+        coverAnimation: "curtain-lift",
+        hero: "full-photo",
+        heroShape: "square",
+        heroDecoration: "none",
+        galleryTransition: "ken-burns",
+        backgroundPattern: "editorial-frame",
         ambientMotion: true,
       },
       ornaments: true,

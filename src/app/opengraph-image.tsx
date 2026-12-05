@@ -148,7 +148,7 @@ export default async function OpenGraphImage() {
                 fontFamily: "sans-serif",
               }}
             >
-              8 template siap pakai, tautan nama tamu personal, rangkaian acara
+              10 template siap pakai, tautan nama tamu personal, rangkaian acara
               dengan Google Maps, RSVP, ucapan, dan panel edit mandiri.
             </div>
           </div>

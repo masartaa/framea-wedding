@@ -682,6 +682,29 @@ function ClosingSection({ config }: ClosingSectionProps) {
           <span style={{ color: "var(--color-primary)" }}>&amp;</span>{" "}
           {config.couple.bride.nickname}
         </p>
+
+        <div
+          className="mt-10 border-t pt-6"
+          style={{
+            borderColor:
+              "color-mix(in srgb, var(--color-primary) 18%, transparent)",
+          }}
+        >
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center gap-1.5 text-xs opacity-70 transition-opacity hover:opacity-100"
+          >
+            <span>Undangan digital oleh</span>
+            <span
+              className="font-heading font-semibold underline underline-offset-4"
+              style={{ color: "var(--color-primary)" }}
+            >
+              Framea
+            </span>
+          </a>
+        </div>
       </Reveal>
     </footer>
   );

@@ -63,6 +63,8 @@ export const themePresetIdSchema = z.enum([
   "noir-champagne",
   "jawa-sogan",
   "blush-botanical",
+  "islami-zamrud",
+  "minimalis-monokrom",
   "custom",
 ]);
 

@@ -178,7 +178,7 @@ export function ThemeEditor({
           Template Siap Pakai (1 Klik)
         </h2>
         <p className="mt-0.5 text-sm opacity-75">
-          Pilih 1 dari 8 kombinasi utuh (warna, font, sampul, animasi buka, dan
+          Pilih 1 dari {TEMPLATE_BUNDLES.length} kombinasi utuh (warna, font, sampul, animasi buka, dan
           motif latar). Setelah dipilih, setiap bagian di bawah tetap bisa
           diubah sesuai selera.
         </p>

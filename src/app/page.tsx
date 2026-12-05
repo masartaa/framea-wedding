@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { EnvelopeSealIllustration } from "@/components/landing/EditorialArtwork";
 import { LandingHeaderNav } from "@/components/landing/LandingHeaderNav";
@@ -13,7 +14,7 @@ import { TEMPLATE_BUNDLES } from "@/lib/theme-presets";
 export const metadata: Metadata = {
   title: "Framea Wedding Invitation | Undangan Pernikahan Digital",
   description:
-    "Undangan pernikahan digital bergaya kartu cetak yang ringan dibuka dari WhatsApp, lengkap dengan 8 template siap pakai, animasi buka amplop & belah pintu, tautan nama tamu personal, RSVP, ucapan, dan panel edit mandiri.",
+    "Undangan pernikahan digital bergaya kartu cetak yang ringan dibuka dari WhatsApp, lengkap dengan 10 template siap pakai, animasi buka amplop & belah pintu, tautan nama tamu personal, RSVP, ucapan, dan panel edit mandiri.",
   robots: {
     index: true,
     follow: true,
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Framea Wedding Invitation | Undangan Pernikahan Digital",
     description:
-      "Koleksi 8 template undangan digital (Amplop Segel, Jawa Sogan, Midnight Emerald, hingga Editorial Modern) dengan tautan tamu personal, RSVP, dan panel pasangan sendiri.",
+      "Koleksi 10 template undangan digital (Amplop Segel, Islami Zamrud, Jawa Sogan, hingga Editorial Monokrom) dengan tautan tamu personal, RSVP, dan panel pasangan sendiri.",
     type: "website",
     locale: "id_ID",
   },
@@ -176,7 +177,7 @@ export default async function FrameaLandingPage() {
                   className="text-xs font-semibold"
                   style={{ color: "var(--color-accent)" }}
                 >
-                  Koleksi 8 template siap pakai
+                  Koleksi {TEMPLATE_BUNDLES.length} template siap pakai
                 </p>
                 <h2
                   id="judul-katalog-template"
@@ -210,45 +211,59 @@ export default async function FrameaLandingPage() {
                 );
 
                 return (
-                  <Link
+                  <article
                     key={bundle.id}
-                    href={`/contoh?template=${bundle.id}`}
-                    className="group grid grid-cols-1 gap-4 rounded-2xl border p-5 shadow-[0_1px_2px_rgba(28,25,23,0.04)] transition-colors hover:border-[var(--color-primary)] sm:grid-cols-12 sm:items-center"
+                    className="grid grid-cols-1 gap-4 rounded-2xl border p-5 shadow-[0_1px_2px_rgba(28,25,23,0.04)] transition-colors hover:border-[var(--color-primary)] sm:grid-cols-12 sm:items-center"
                     style={{
                       backgroundColor: "var(--color-primary-surface)",
                       borderColor: "var(--color-primary-border)",
                     }}
                   >
-                    <div
-                      className="flex h-36 flex-col items-center justify-center rounded-xl border px-4 text-center sm:col-span-5"
+                    <Link
+                      href={`/contoh?template=${bundle.id}`}
+                      aria-label={`Lihat demo template ${bundle.name}`}
+                      className="relative flex h-44 flex-col items-center justify-end overflow-hidden rounded-xl border p-3.5 text-center sm:col-span-5"
                       style={{
                         backgroundColor: bundle.theme.colors.background,
                         borderColor: bundle.theme.colors.primary,
                         color: bundle.theme.colors.text,
                       }}
                     >
-                      <span
-                        className="text-[11px] font-semibold"
-                        style={{ color: bundle.theme.colors.accent }}
-                      >
-                        {bundle.category}
-                      </span>
-                      <span className="font-heading mt-1 text-xl font-semibold">
-                        P &amp; W
-                      </span>
-                      <span className="mt-0.5 text-[11px] opacity-75">
-                        Contoh Undangan
-                      </span>
-                      <span
-                        className="mt-2.5 inline-block rounded-md px-2.5 py-0.5 text-[10px] font-semibold"
+                      <Image
+                        src="/demo/hero-couple.jpg"
+                        alt={`Pratinjau ${bundle.name}`}
+                        fill
+                        sizes="(max-width: 640px) 100vw, 220px"
+                        className="object-cover object-top opacity-35"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0"
                         style={{
-                          backgroundColor: bundle.theme.colors.primary,
-                          color: bundle.theme.colors.background,
+                          background: `linear-gradient(to top, ${bundle.theme.colors.background} 26%, transparent 100%)`,
                         }}
-                      >
-                        {animLabel}
-                      </span>
-                    </div>
+                      />
+                      <div className="relative z-10 flex flex-col items-center">
+                        <span
+                          className="text-[10px] font-semibold"
+                          style={{ color: bundle.theme.colors.accent }}
+                        >
+                          {bundle.category}
+                        </span>
+                        <span className="font-heading mt-0.5 text-lg font-semibold">
+                          Raka &amp; Nadya
+                        </span>
+                        <span
+                          className="mt-2 inline-block rounded-md px-2.5 py-0.5 text-[10px] font-semibold"
+                          style={{
+                            backgroundColor: bundle.theme.colors.primary,
+                            color: bundle.theme.colors.background,
+                          }}
+                        >
+                          {animLabel}
+                        </span>
+                      </div>
+                    </Link>
 
                     <div className="flex flex-col justify-between sm:col-span-7">
                       <div>
@@ -269,19 +284,35 @@ export default async function FrameaLandingPage() {
                         </p>
                       </div>
 
-                      <span
-                        className="mt-4 inline-flex items-center text-xs font-semibold underline-offset-4 group-hover:underline"
-                        style={{ color: "var(--color-accent)" }}
-                      >
-                        Coba Template Ini
-                      </span>
+                      <div className="mt-4 flex flex-wrap items-center gap-2">
+                        <Link
+                          href={`/contoh?template=${bundle.id}`}
+                          className="inline-flex min-h-11 items-center justify-center rounded-xl border px-3.5 text-xs font-semibold transition-colors hover:bg-[var(--color-secondary)]"
+                          style={{
+                            borderColor: "var(--color-primary-border)",
+                            color: "var(--color-text)",
+                          }}
+                        >
+                          Coba Demo
+                        </Link>
+                        <Link
+                          href={`/pesan?template=${bundle.id}`}
+                          className="inline-flex min-h-11 items-center justify-center rounded-xl px-3.5 text-xs font-semibold transition-opacity hover:opacity-90"
+                          style={{
+                            backgroundColor: "var(--color-primary)",
+                            color: "var(--color-on-primary)",
+                          }}
+                        >
+                          Pilih &amp; Pesan
+                        </Link>
+                      </div>
                     </div>
-                  </Link>
+                  </article>
                 );
               })}
             </div>
 
-            {/* 6 Supporting Catalog Templates */}
+            {/* Supporting Catalog Templates */}
             <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {catalogTemplates.map((bundle) => {
                 const animLabel = getAnimationLabel(
@@ -289,47 +320,80 @@ export default async function FrameaLandingPage() {
                 );
 
                 return (
-                  <Link
+                  <article
                     key={bundle.id}
-                    href={`/contoh?template=${bundle.id}`}
-                    className="group flex items-center gap-4 rounded-2xl border p-4 shadow-[0_1px_2px_rgba(28,25,23,0.04)] transition-colors hover:border-[var(--color-primary)]"
+                    className="flex flex-col justify-between gap-3 rounded-2xl border p-4 shadow-[0_1px_2px_rgba(28,25,23,0.04)] transition-colors hover:border-[var(--color-primary)]"
                     style={{
                       backgroundColor: "var(--color-primary-surface)",
                       borderColor: "var(--color-primary-border)",
                     }}
                   >
-                    <div
-                      className="flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-xl border px-2 text-center"
-                      style={{
-                        backgroundColor: bundle.theme.colors.background,
-                        borderColor: bundle.theme.colors.primary,
-                        color: bundle.theme.colors.text,
-                      }}
+                    <Link
+                      href={`/contoh?template=${bundle.id}`}
+                      className="group flex items-center gap-3.5"
                     >
-                      <span className="font-heading text-base font-semibold">
-                        P &amp; W
-                      </span>
-                      <span
-                        className="mt-1 h-1 w-6 rounded-full"
-                        style={{ backgroundColor: bundle.theme.colors.primary }}
-                      />
-                    </div>
+                      <div
+                        className="relative flex h-20 w-20 shrink-0 flex-col items-center justify-end overflow-hidden rounded-xl border p-1.5 text-center"
+                        style={{
+                          backgroundColor: bundle.theme.colors.background,
+                          borderColor: bundle.theme.colors.primary,
+                          color: bundle.theme.colors.text,
+                        }}
+                      >
+                        <Image
+                          src="/demo/hero-couple.jpg"
+                          alt={`Pratinjau ${bundle.name}`}
+                          fill
+                          sizes="80px"
+                          className="object-cover object-top opacity-35"
+                        />
+                        <div
+                          aria-hidden="true"
+                          className="absolute inset-0"
+                          style={{
+                            background: `linear-gradient(to top, ${bundle.theme.colors.background} 30%, transparent 100%)`,
+                          }}
+                        />
+                        <span className="font-heading relative z-10 text-xs font-semibold">
+                          R &amp; N
+                        </span>
+                      </div>
 
-                    <div className="min-w-0 flex-1">
-                      <p
-                        className="text-[11px] font-medium"
+                      <div className="min-w-0 flex-1">
+                        <p
+                          className="text-[11px] font-medium"
+                          style={{ color: "var(--color-accent)" }}
+                        >
+                          {bundle.category} · {animLabel}
+                        </p>
+                        <h3 className="font-heading mt-0.5 truncate text-base font-semibold underline-offset-4 group-hover:underline">
+                          {bundle.name}
+                        </h3>
+                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed opacity-75">
+                          {bundle.tagline}
+                        </p>
+                      </div>
+                    </Link>
+
+                    <div
+                      className="flex items-center justify-between gap-2 border-t pt-2.5 text-xs"
+                      style={{ borderColor: "var(--color-primary-border)" }}
+                    >
+                      <Link
+                        href={`/contoh?template=${bundle.id}`}
+                        className="inline-flex min-h-11 items-center font-medium opacity-80 underline-offset-4 hover:underline hover:opacity-100"
+                      >
+                        Lihat Demo
+                      </Link>
+                      <Link
+                        href={`/pesan?template=${bundle.id}`}
+                        className="inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:underline"
                         style={{ color: "var(--color-accent)" }}
                       >
-                        {bundle.category} · {animLabel}
-                      </p>
-                      <h3 className="font-heading mt-0.5 truncate text-base font-semibold group-hover:underline underline-offset-4">
-                        {bundle.name}
-                      </h3>
-                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed opacity-75">
-                        {bundle.tagline}
-                      </p>
+                        Pilih Template &rarr;
+                      </Link>
                     </div>
-                  </Link>
+                  </article>
                 );
               })}
             </div>
@@ -496,7 +560,7 @@ export default async function FrameaLandingPage() {
                     Kustomisasi tema di panel pasangan
                   </p>
                   <p className="mt-2 text-sm leading-relaxed opacity-85">
-                    Tersedia <strong>8 template siap pakai</strong>,{" "}
+                    Tersedia <strong>10 template siap pakai</strong>,{" "}
                     <strong>9 palet warna</strong> (terang, sogan adat, hingga
                     malam gelap), <strong>6 pasangan font</strong>,{" "}
                     <strong>7 gaya sampul</strong> dengan{" "}
@@ -598,8 +662,8 @@ export default async function FrameaLandingPage() {
                       ) : null}
                     </div>
                     <p className="mt-1.5 text-xs opacity-75">
-                      Bayar langsung via Midtrans (QRIS, E-Wallet, atau Virtual
-                      Account) dan panel edit undangan langsung aktif otomatis.
+                      Aktif otomatis &lt; 1 menit via QRIS/Midtrans · Edit
+                      sepuasnya dari HP · Tanpa biaya perpanjangan.
                     </p>
                   </div>
 

@@ -20,19 +20,23 @@ function isValidTemplateId(value: string | null): value is TemplateBundleId {
 export function DemoInvitationExperience() {
   const [templateId, setTemplateId] =
     useState<TemplateBundleId>("amplop-klasik");
+  const [guestNameInput, setGuestNameInput] = useState("");
   const [isCoverOpened, setIsCoverOpened] = useState(false);
   const [coverResetSignal, setCoverResetSignal] = useState(0);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const fromQuery = params.get("template");
-    if (isValidTemplateId(fromQuery)) {
-      const frame = requestAnimationFrame(() => {
+    const fromTo = params.get("to") ?? "";
+    const frame = requestAnimationFrame(() => {
+      if (isValidTemplateId(fromQuery)) {
         setTemplateId(fromQuery);
-      });
-      return () => cancelAnimationFrame(frame);
-    }
-    return undefined;
+      }
+      if (fromTo) {
+        setGuestNameInput(fromTo);
+      }
+    });
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   const activeBundle =
@@ -59,6 +63,20 @@ export function DemoInvitationExperience() {
       const url = new URL(window.location.href);
       url.searchParams.set("template", nextId);
       window.history.replaceState(null, "", url.toString());
+    }
+  };
+
+  const handleGuestNameChange = (value: string) => {
+    setGuestNameInput(value);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      if (value.trim()) {
+        url.searchParams.set("to", value.trim().slice(0, 60));
+      } else {
+        url.searchParams.delete("to");
+      }
+      window.history.replaceState(null, "", url.toString());
+      window.dispatchEvent(new PopStateEvent("popstate"));
     }
   };
 
@@ -151,7 +169,27 @@ export function DemoInvitationExperience() {
                 <span className="sm:hidden">Sampul</span>
                 <span className="hidden sm:inline">Ulangi Sampul</span>
               </button>
-            ) : null}
+            ) : (
+              <div className="hidden sm:block">
+                <label htmlFor="demo-guest-name" className="sr-only">
+                  Coba nama tamu di sampul
+                </label>
+                <input
+                  id="demo-guest-name"
+                  type="text"
+                  maxLength={60}
+                  value={guestNameInput}
+                  onChange={(event) => handleGuestNameChange(event.target.value)}
+                  placeholder="Tes nama tamu..."
+                  className="h-11 w-40 rounded-xl border px-3 text-xs transition-colors"
+                  style={{
+                    backgroundColor: "var(--color-secondary)",
+                    borderColor: "var(--color-primary-border)",
+                    color: "var(--color-text)",
+                  }}
+                />
+              </div>
+            )}
 
             <Link
               href={checkoutHref}

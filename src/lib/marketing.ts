@@ -65,8 +65,8 @@ export const DEMO_INVITATION_CONFIG: SiteConfig = {
     eventTimeStart: "11.00",
     eventTimeEnd: "14.00",
     eventTimezone: "WIB",
-    venueName: "Pendopo Taman Contoh",
-    venueAddress: "Jl. Contoh Acara No. 12, Semarang, Jawa Tengah",
+    venueName: "Pendopo Taman Asri",
+    venueAddress: "Jl. Taman Diponegoro No. 12, Semarang, Jawa Tengah",
     mapsUrl: "https://maps.google.com/?q=Semarang+Jawa+Tengah",
     openingText:
       "Dengan memohon rahmat dan ridho Tuhan Yang Maha Esa, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan kami.",
@@ -81,8 +81,8 @@ export const DEMO_INVITATION_CONFIG: SiteConfig = {
       timeStart: "08.00",
       timeEnd: "09.30",
       timezone: "WIB",
-      venueName: "Pendopo Taman Contoh",
-      venueAddress: "Jl. Contoh Acara No. 12, Semarang, Jawa Tengah",
+      venueName: "Pendopo Taman Asri",
+      venueAddress: "Jl. Taman Diponegoro No. 12, Semarang, Jawa Tengah",
       mapsUrl: "https://maps.google.com/?q=Semarang+Jawa+Tengah",
       isPrimary: false,
     },
@@ -93,30 +93,30 @@ export const DEMO_INVITATION_CONFIG: SiteConfig = {
       timeStart: "11.00",
       timeEnd: "14.00",
       timezone: "WIB",
-      venueName: "Pendopo Taman Contoh",
-      venueAddress: "Jl. Contoh Acara No. 12, Semarang, Jawa Tengah",
+      venueName: "Pendopo Taman Asri",
+      venueAddress: "Jl. Taman Diponegoro No. 12, Semarang, Jawa Tengah",
       mapsUrl: "https://maps.google.com/?q=Semarang+Jawa+Tengah",
       isPrimary: true,
     },
   ],
   couple: {
     introText:
-      "Segala puji bagi Tuhan yang telah mempertemukan dan mempersatukan kami dalam ikatan suci pernikahan. (Data contoh)",
+      "Segala puji bagi Tuhan yang telah mempertemukan dan mempersatukan kami dalam ikatan suci pernikahan.",
     groom: {
       nickname: "Raka",
-      fullName: "Raka Pratama (Contoh)",
+      fullName: "Raka Pratama, S.T.",
       fatherName: "Bapak Hendra Wijaya",
       motherName: "Ibu Sri Rahayu",
-      photoUrl: "",
+      photoUrl: "/demo/groom.jpg",
       showInstagram: false,
       instagram: "",
     },
     bride: {
       nickname: "Nadya",
-      fullName: "Nadya Lestari (Contoh)",
+      fullName: "Nadya Lestari, S.Ds.",
       fatherName: "Bapak Bambang Santoso",
       motherName: "Ibu Ratna Dewi",
-      photoUrl: "",
+      photoUrl: "/demo/bride.jpg",
       showInstagram: false,
       instagram: "",
     },
@@ -124,7 +124,7 @@ export const DEMO_INVITATION_CONFIG: SiteConfig = {
   story: {
     title: "Kisah Kami",
     introText:
-      "Runtutan singkat perjalanan kami menuju hari bahagia. (Contoh konten linimasa)",
+      "Runtutan singkat perjalanan kami menuju hari bahagia.",
     items: [
       {
         id: "contoh-kisah-1",
@@ -132,7 +132,7 @@ export const DEMO_INVITATION_CONFIG: SiteConfig = {
         title: "Awal Pertemuan",
         description:
           "Pertemuan sederhana di sebuah kegiatan komunitas membawa obrolan panjang yang tidak terasa waktunya.",
-        photoUrl: "",
+        photoUrl: "/demo/gallery-rings.jpg",
       },
       {
         id: "contoh-kisah-2",
@@ -140,7 +140,7 @@ export const DEMO_INVITATION_CONFIG: SiteConfig = {
         title: "Menjalani Bersama",
         description:
           "Kami belajar saling mendengarkan, mendukung rencana masing-masing, dan mulai mengenalkan kedua keluarga.",
-        photoUrl: "",
+        photoUrl: "/demo/gallery-garden.jpg",
       },
       {
         id: "contoh-kisah-3",
@@ -148,33 +148,33 @@ export const DEMO_INVITATION_CONFIG: SiteConfig = {
         title: "Menuju Pernikahan",
         description:
           "Dengan doa restu orang tua dan keluarga besar, kami memantapkan langkah menuju hari pernikahan.",
-        photoUrl: "",
+        photoUrl: "/demo/hero-couple.jpg",
       },
     ],
   },
   rsvp: {
     title: "Konfirmasi Kehadiran",
     introText:
-      "Coba kirim konfirmasi kehadiran di formulir ini. Data pada halaman contoh hanya tampil sebagai simulasi di browser Anda.",
+      "Kehadiran dan doa restu Bapak/Ibu/Saudara/i merupakan kebahagiaan tersendiri bagi kami.",
     maxGuests: 5,
   },
   gift: {
     title: "Tanda Kasih",
     introText:
-      "Doa restu Bapak/Ibu/Saudara/i merupakan karunia terindah bagi kami. Namun jika berkenan memberikan tanda kasih, dapat melalui rekening atau alamat contoh di bawah ini.",
+      "Doa restu Bapak/Ibu/Saudara/i merupakan karunia terindah bagi kami. Namun jika berkenan memberikan tanda kasih, dapat melalui tautan di bawah ini.",
     buttonLabel: "Kirim Tanda Kasih",
     accounts: [
       {
         id: "contoh-bca",
-        bankName: "Bank BCA (Contoh)",
+        bankName: "Bank BCA",
         accountNumber: "1234567890",
-        accountHolder: "Raka Pratama (Contoh)",
+        accountHolder: "Raka Pratama",
       },
       {
         id: "contoh-ewallet",
-        bankName: "GoPay / DANA (Contoh)",
+        bankName: "GoPay / DANA",
         accountNumber: "081200000000",
-        accountHolder: "Nadya Lestari (Contoh)",
+        accountHolder: "Nadya Lestari",
       },
     ],
     qris: {
@@ -182,15 +182,19 @@ export const DEMO_INVITATION_CONFIG: SiteConfig = {
       label: "",
     },
     shipping: {
-      recipientName: "Raka & Nadya (Contoh)",
+      recipientName: "Raka & Nadya",
       phone: "0812-0000-0000",
-      address: "Jl. Contoh Pengiriman Kado No. 12, Semarang, Jawa Tengah",
-      note: "Data alamat ini hanya contoh tampilan fitur kirim kado.",
+      address: "Jl. Taman Diponegoro No. 12, Semarang, Jawa Tengah",
+      note: "Simulasi alamat pengiriman kado.",
     },
   },
   media: {
-    heroPhotoUrl: "",
-    galleryPhotoUrls: [],
+    heroPhotoUrl: "/demo/hero-couple.jpg",
+    galleryPhotoUrls: [
+      "/demo/hero-couple.jpg",
+      "/demo/gallery-garden.jpg",
+      "/demo/gallery-rings.jpg",
+    ],
     musicUrl: "",
     musicPreset: "piano-lembut",
   },
