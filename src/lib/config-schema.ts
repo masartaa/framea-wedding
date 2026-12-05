@@ -133,49 +133,6 @@ export const backgroundPatternSchema = z.enum([
   "art-deco-gold",
 ]);
 
-export const customAssetMotionSchema = z.enum([
-  "none",
-  "float",
-  "sway",
-  "pulse",
-]);
-
-export const customThemeAssetsSchema = z.object({
-  ornamentUrl: optionalMediaUrlSchema.optional().default(""),
-  backgroundUrl: optionalMediaUrlSchema.optional().default(""),
-  objectUrl: optionalMediaUrlSchema.optional().default(""),
-  objectMotion: customAssetMotionSchema.optional().default("float"),
-});
-
-export const siteThemeSchema = z.object({
-  preset: themePresetIdSchema,
-  colors: z.object({
-    primary: z.string().regex(hexColorRegex, "Format warna hex tidak valid."),
-    secondary: z.string().regex(hexColorRegex, "Format warna hex tidak valid."),
-    background: z
-      .string()
-      .regex(hexColorRegex, "Format warna hex tidak valid."),
-    text: z.string().regex(hexColorRegex, "Format warna hex tidak valid."),
-    accent: z.string().regex(hexColorRegex, "Format warna hex tidak valid."),
-  }),
-  fonts: z.object({
-    heading: headingFontSchema,
-    body: bodyFontSchema,
-  }),
-  layout: z.object({
-    cover: coverLayoutSchema,
-    coverAnimation: coverAnimationSchema.optional().default("curtain-lift"),
-    hero: heroLayoutSchema,
-    heroShape: heroShapeSchema.optional().default("rounded"),
-    heroDecoration: heroDecorationSchema.optional().default("floral-corner"),
-    galleryTransition: galleryTransitionSchema.optional().default("fade"),
-    backgroundPattern: backgroundPatternSchema.optional().default("none"),
-    ambientMotion: z.boolean().optional().default(true),
-  }),
-  ornaments: z.boolean(),
-  customAssets: customThemeAssetsSchema.optional(),
-});
-
 export const sectionIdSchema = z.enum([
   "hero",
   "mempelai",
@@ -537,7 +494,35 @@ export const siteConfigSchema = z.object({
     musicUrl: optionalMediaUrlSchema,
     musicPreset: z.string().trim().max(60),
   }),
-  theme: siteThemeSchema,
+  theme: z.object({
+    preset: themePresetIdSchema,
+    colors: z.object({
+      primary: z.string().regex(hexColorRegex, "Format warna hex tidak valid."),
+      secondary: z
+        .string()
+        .regex(hexColorRegex, "Format warna hex tidak valid."),
+      background: z
+        .string()
+        .regex(hexColorRegex, "Format warna hex tidak valid."),
+      text: z.string().regex(hexColorRegex, "Format warna hex tidak valid."),
+      accent: z.string().regex(hexColorRegex, "Format warna hex tidak valid."),
+    }),
+    fonts: z.object({
+      heading: headingFontSchema,
+      body: bodyFontSchema,
+    }),
+    layout: z.object({
+      cover: coverLayoutSchema,
+      coverAnimation: coverAnimationSchema.optional().default("curtain-lift"),
+      hero: heroLayoutSchema,
+      heroShape: heroShapeSchema.optional().default("rounded"),
+      heroDecoration: heroDecorationSchema.optional().default("floral-corner"),
+      galleryTransition: galleryTransitionSchema.optional().default("fade"),
+      backgroundPattern: backgroundPatternSchema.optional().default("none"),
+      ambientMotion: z.boolean().optional().default(true),
+    }),
+    ornaments: z.boolean(),
+  }),
   sections: z
     .array(
       z.object({
@@ -557,9 +542,6 @@ export const siteConfigSchema = z.object({
 });
 
 export type SiteConfig = z.infer<typeof siteConfigSchema>;
-export type SiteThemeConfig = z.infer<typeof siteThemeSchema>;
-export type CustomThemeAssets = z.infer<typeof customThemeAssetsSchema>;
-export type CustomAssetMotion = z.infer<typeof customAssetMotionSchema>;
 export type EventItem = z.infer<typeof eventItemSchema>;
 export type StoryItem = z.infer<typeof storyItemSchema>;
 export type GiftAccountItem = z.infer<typeof giftAccountSchema>;

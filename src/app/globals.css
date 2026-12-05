@@ -759,55 +759,8 @@ body {
   .gallery-curtain-next-a,
   .gallery-curtain-next-b,
   .gallery-curtain-prev-a,
-  .gallery-curtain-prev-b,
-  .custom-asset-float,
-  .custom-asset-sway,
-  .custom-asset-pulse {
+  .gallery-curtain-prev-b {
     animation: none !important;
     clip-path: none;
   }
-}
-
-@keyframes customAssetFloat {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-6px);
-  }
-}
-
-@keyframes customAssetSway {
-  0%,
-  100% {
-    transform: rotate(-2.5deg);
-  }
-  50% {
-    transform: rotate(2.5deg);
-  }
-}
-
-@keyframes customAssetPulse {
-  0%,
-  100% {
-    opacity: 0.72;
-    transform: scale(0.98);
-  }
-  50% {
-    opacity: 0.96;
-    transform: scale(1.03);
-  }
-}
-
-.ambient-motion-on .custom-asset-float {
-  animation: customAssetFloat 5.5s ease-in-out infinite;
-}
-
-.ambient-motion-on .custom-asset-sway {
-  animation: customAssetSway 6.5s ease-in-out infinite;
-}
-
-.ambient-motion-on .custom-asset-pulse {
-  animation: customAssetPulse 4.5s ease-in-out infinite;
 }

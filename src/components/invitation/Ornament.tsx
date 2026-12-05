@@ -1,36 +1,11 @@
-"use client";
-
-import Image from "next/image";
-import { useCustomThemeAssets } from "@/components/invitation/ThemeAssetsContext";
-
 interface OrnamentProps {
   enabled: boolean;
   className?: string;
 }
 
 export function Ornament({ enabled, className = "" }: OrnamentProps) {
-  const customAssets = useCustomThemeAssets();
-
   if (!enabled) {
     return null;
-  }
-
-  if (customAssets?.ornamentUrl) {
-    return (
-      <div
-        aria-hidden="true"
-        className={`flex items-center justify-center ${className}`}
-      >
-        <Image
-          src={customAssets.ornamentUrl}
-          alt=""
-          width={160}
-          height={48}
-          unoptimized
-          className="max-h-10 w-auto object-contain opacity-90"
-        />
-      </div>
-    );
   }
 
   return (

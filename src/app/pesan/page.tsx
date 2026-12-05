@@ -3,7 +3,6 @@ import Link from "next/link";
 import { CheckoutForm } from "@/components/checkout/CheckoutForm";
 import { LandingHeaderNav } from "@/components/landing/LandingHeaderNav";
 import { SiteFooter } from "@/components/landing/SiteFooter";
-import { getAllTemplateBundles } from "@/lib/custom-themes";
 import {
   isMidtransConfigured,
   isMidtransProduction,
@@ -21,10 +20,7 @@ export const metadata: Metadata = {
 };
 
 export default async function CheckoutPage() {
-  const [pricing, templateBundles] = await Promise.all([
-    getPlatformPricingView(),
-    getAllTemplateBundles(),
-  ]);
+  const pricing = await getPlatformPricingView();
   const midtransReady = isMidtransConfigured();
   const isProdMidtrans = isMidtransProduction();
 
@@ -75,7 +71,6 @@ export default async function CheckoutPage() {
 
         <CheckoutForm
           pricing={pricing}
-          templateBundles={templateBundles}
           midtransReady={midtransReady}
           isMidtransProduction={isProdMidtrans}
         />

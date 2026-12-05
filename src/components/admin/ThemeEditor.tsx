@@ -37,7 +37,6 @@ import {
 
 interface ThemeEditorProps {
   theme: SiteConfig["theme"];
-  templateBundles?: ReadonlyArray<TemplateBundleDefinition>;
   fieldErrors: Record<string, string>;
   onChange: (nextTheme: SiteConfig["theme"]) => void;
   onClearError: (key: string) => void;
@@ -49,15 +48,12 @@ function normalizeColorForPicker(value: string): string {
 
 export function ThemeEditor({
   theme,
-  templateBundles = TEMPLATE_BUNDLES,
   fieldErrors,
   onChange,
   onClearError,
 }: ThemeEditorProps) {
-  const bundles =
-    templateBundles.length > 0 ? templateBundles : TEMPLATE_BUNDLES;
   const contrastWarnings = getThemeContrastWarnings(theme.colors);
-  const activeBundleId = detectMatchingTemplateBundle(theme, bundles);
+  const activeBundleId = detectMatchingTemplateBundle(theme);
   const ambientMotionEnabled = theme.layout.ambientMotion ?? true;
 
   const applyTemplateBundle = (bundle: TemplateBundleDefinition) => {
@@ -67,9 +63,6 @@ export function ThemeEditor({
       fonts: { ...bundle.theme.fonts },
       layout: { ...bundle.theme.layout },
       ornaments: bundle.theme.ornaments,
-      customAssets: bundle.theme.customAssets
-        ? { ...bundle.theme.customAssets }
-        : undefined,
     });
     for (const meta of COLOR_FIELD_META) {
       onClearError(`theme.colors.${meta.key}`);
@@ -191,7 +184,7 @@ export function ThemeEditor({
         </p>
 
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {bundles.map((bundle) => {
+          {TEMPLATE_BUNDLES.map((bundle) => {
             const isSelected = activeBundleId === bundle.id;
             return (
               <button

@@ -22,7 +22,6 @@ import {
 } from "@/lib/config-schema";
 import { formatEventDateFull } from "@/lib/format";
 import { isManagedMediaUrl } from "@/lib/media-utils";
-import type { TemplateBundleDefinition } from "@/lib/theme-presets";
 import { ClientGuide } from "./ClientGuide";
 import { EventsManager } from "./EventsManager";
 import { GiftManager } from "./GiftManager";
@@ -55,7 +54,6 @@ interface ContentManagerProps {
   initialConfig: SiteConfig;
   initialSource: "database" | "default";
   initialUpdatedAt: string | null;
-  templateBundles?: ReadonlyArray<TemplateBundleDefinition>;
 }
 
 interface SaveResponseBody {
@@ -187,7 +185,6 @@ export function ContentManager({
   initialConfig,
   initialSource,
   initialUpdatedAt,
-  templateBundles,
 }: ContentManagerProps) {
   const encodedSlug = encodeURIComponent(invitationSlug);
   const configEndpoint = `/api/admin/invitations/${encodedSlug}/config`;
@@ -1620,7 +1617,6 @@ export function ContentManager({
       {effectiveActiveTab === "tema" ? (
         <ThemeEditor
           theme={draft.theme}
-          templateBundles={templateBundles}
           fieldErrors={fieldErrors}
           onChange={(nextTheme) =>
             setDraft((prev) => ({ ...prev, theme: nextTheme }))

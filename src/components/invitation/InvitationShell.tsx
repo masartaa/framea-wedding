@@ -23,7 +23,6 @@ import { MusicPlayer, type MusicPlayerHandle } from "./MusicPlayer";
 import { Ornament } from "./Ornament";
 import { Reveal } from "./Reveal";
 import { RsvpSection } from "./RsvpSection";
-import { ThemeAssetsProvider } from "./ThemeAssetsContext";
 import { StorySection } from "./StorySection";
 import {
   resolveThemeScene,
@@ -175,7 +174,6 @@ export function InvitationShell({
     (config.theme.layout.ambientMotion ?? true) ? "ambient-motion-on" : "";
 
   return (
-    <ThemeAssetsProvider assets={config.theme.customAssets}>
     <div
       className={`${previewMode ? "w-full" : "min-h-dvh w-full"} ${ambientMotionClass}`.trim()}
       style={{
@@ -242,7 +240,6 @@ export function InvitationShell({
         </>
       )}
     </div>
-    </ThemeAssetsProvider>
   );
 }
 

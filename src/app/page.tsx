@@ -4,11 +4,11 @@ import { EnvelopeSealIllustration } from "@/components/landing/EditorialArtwork"
 import { LandingHeaderNav } from "@/components/landing/LandingHeaderNav";
 import { LandingShowcase } from "@/components/landing/LandingShowcase";
 import { SiteFooter } from "@/components/landing/SiteFooter";
-import { getAllTemplateBundles } from "@/lib/custom-themes";
 import {
   buildWhatsAppLinkWithNumber,
   getPlatformPricingView,
 } from "@/lib/platform-settings";
+import { TEMPLATE_BUNDLES } from "@/lib/theme-presets";
 
 export const metadata: Metadata = {
   title: "Framea Wedding Invitation | Undangan Pernikahan Digital",
@@ -41,10 +41,7 @@ function getAnimationLabel(coverAnimation: string | undefined): string {
 }
 
 export default async function FrameaLandingPage() {
-  const [pricing, allTemplates] = await Promise.all([
-    getPlatformPricingView(),
-    getAllTemplateBundles(),
-  ]);
+  const pricing = await getPlatformPricingView();
   const coupleOrderWaUrl = buildWhatsAppLinkWithNumber(
     pricing.whatsappNumber,
     `Halo Framea, saya ingin menanyakan pemesanan paket undangan pernikahan digital (${pricing.promoFormatted}).`
@@ -54,8 +51,8 @@ export default async function FrameaLandingPage() {
     "Halo Framea, saya dari vendor pernikahan (WO/fotografer/percetakan) ingin menanyakan skema kerja sama partner undangan digital."
   );
 
-  const featuredTemplates = allTemplates.slice(0, 2);
-  const catalogTemplates = allTemplates.slice(2);
+  const featuredTemplates = TEMPLATE_BUNDLES.slice(0, 2);
+  const catalogTemplates = TEMPLATE_BUNDLES.slice(2);
 
   return (
     <div

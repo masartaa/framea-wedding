@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { SuperAdminWorkspace } from "@/components/admin/SuperAdminWorkspace";
 import { getAdminSession } from "@/lib/auth";
-import { listAllCustomThemes } from "@/lib/custom-themes";
 import { listInvitations } from "@/lib/invitations";
 import {
   isMidtransConfigured,
@@ -28,14 +27,12 @@ export default async function AdminDashboardPage() {
     redirect(`/admin/${session.slug}`);
   }
 
-  const [invitations, ordersData, settings, referrals, customThemes] =
-    await Promise.all([
-      listInvitations(),
-      listOrdersWithSummary(),
-      getPlatformSettings(),
-      listReferralCodesWithStats(),
-      listAllCustomThemes(),
-    ]);
+  const [invitations, ordersData, settings, referrals] = await Promise.all([
+    listInvitations(),
+    listOrdersWithSummary(),
+    getPlatformSettings(),
+    listReferralCodesWithStats(),
+  ]);
 
   return (
     <SuperAdminWorkspace
@@ -44,7 +41,6 @@ export default async function AdminDashboardPage() {
       initialOrdersSummary={ordersData.summary}
       initialSettings={settings}
       initialReferrals={referrals}
-      initialCustomThemes={customThemes}
       midtransConfigured={isMidtransConfigured()}
       midtransIsProduction={isMidtransProduction()}
     />

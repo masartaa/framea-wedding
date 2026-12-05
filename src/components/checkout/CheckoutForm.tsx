@@ -10,13 +10,11 @@ import {
 } from "@/lib/platform-settings";
 import {
   TEMPLATE_BUNDLES,
-  type TemplateBundleDefinition,
   type TemplateBundleId,
 } from "@/lib/theme-presets";
 
 interface CheckoutFormProps {
   pricing: PlatformPricingView;
-  templateBundles?: ReadonlyArray<TemplateBundleDefinition>;
   midtransReady: boolean;
   isMidtransProduction: boolean;
 }
@@ -29,14 +27,18 @@ interface AppliedReferral {
   summaryLabel: string;
 }
 
+function isValidTemplateId(value: string | null): value is TemplateBundleId {
+  if (!value) {
+    return false;
+  }
+  return TEMPLATE_BUNDLES.some((bundle) => bundle.id === value);
+}
+
 export function CheckoutForm({
   pricing,
-  templateBundles = TEMPLATE_BUNDLES,
   midtransReady,
   isMidtransProduction,
 }: CheckoutFormProps) {
-  const bundles =
-    templateBundles.length > 0 ? templateBundles : TEMPLATE_BUNDLES;
   const [templateId, setTemplateId] =
     useState<TemplateBundleId>("amplop-klasik");
   const [groomNickname, setGroomNickname] = useState("");
@@ -69,7 +71,7 @@ export function CheckoutForm({
     const params = new URLSearchParams(window.location.search);
     const fromTemplate = params.get("template");
     const fromRef = params.get("ref") ?? params.get("kode");
-    if (fromTemplate && bundles.some((bundle) => bundle.id === fromTemplate)) {
+    if (isValidTemplateId(fromTemplate)) {
       const frame = requestAnimationFrame(() => {
         setTemplateId(fromTemplate);
       });
@@ -82,10 +84,11 @@ export function CheckoutForm({
       return () => cancelAnimationFrame(frame);
     }
     return undefined;
-  }, [bundles]);
+  }, []);
 
   const selectedTemplate =
-    bundles.find((item) => item.id === templateId) ?? bundles[0];
+    TEMPLATE_BUNDLES.find((item) => item.id === templateId) ??
+    TEMPLATE_BUNDLES[0];
 
   const handleNicknameChange = (which: "groom" | "bride", nextValue: string) => {
     const nextGroom = which === "groom" ? nextValue : groomNickname;
@@ -399,7 +402,7 @@ export function CheckoutForm({
             aria-label="Pilihan template undangan"
             className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2"
           >
-            {bundles.map((bundle) => {
+            {TEMPLATE_BUNDLES.map((bundle) => {
               const isSelected = bundle.id === templateId;
               return (
                 <button
