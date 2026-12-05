@@ -257,8 +257,9 @@ function HeroSection({
   animateEntrance,
 }: HeroSectionProps) {
   const HeadingTag = animateEntrance ? "h1" : "h2";
-  const isJavaneseScene =
-    resolveThemeScene(config.theme.layout.backgroundPattern) === "javanese";
+  const sceneKind = resolveThemeScene(config.theme.layout.backgroundPattern);
+  const isJavaneseScene = sceneKind === "javanese";
+  const isIslamicScene = sceneKind === "islamic";
 
   return (
     <section
@@ -290,6 +291,22 @@ function HeroSection({
           />
         </div>
       ) : null}
+      {isIslamicScene ? (
+        <div
+          className={`relative z-10 mb-3 flex justify-center ${
+            animateEntrance ? "hero-enter-title" : "opacity-0"
+          }`}
+        >
+          <Image
+            src="/assets/themes/islami/rub-el-hizb-ornament.png"
+            alt=""
+            width={480}
+            height={268}
+            sizes="192px"
+            className="h-auto w-40 object-contain sm:w-48"
+          />
+        </div>
+      ) : null}
       <div className={`relative z-10 ${animateEntrance ? "hero-enter-photo" : "opacity-0"}`}>
         <HeroPhotoFrame
           photoUrl={config.media.heroPhotoUrl}
@@ -300,7 +317,7 @@ function HeroSection({
         />
       </div>
 
-      <div className={animateEntrance ? "hero-enter-title" : "opacity-0"}>
+      <div className={`relative z-10 ${animateEntrance ? "hero-enter-title" : "opacity-0"}`}>
         <p
           className="mt-8 text-xs font-medium tracking-wider"
           style={{ color: "var(--color-accent)" }}
@@ -320,7 +337,7 @@ function HeroSection({
         </HeadingTag>
       </div>
 
-      <div className={animateEntrance ? "hero-enter-meta" : "opacity-0"}>
+      <div className={`relative z-10 ${animateEntrance ? "hero-enter-meta" : "opacity-0"}`}>
         <p className="mt-2 text-sm tracking-wide opacity-80">{shortDate}</p>
 
         <Ornament enabled={config.theme.ornaments} className="my-5" />
@@ -332,7 +349,7 @@ function HeroSection({
         ) : null}
       </div>
 
-      <div className={animateEntrance ? "hero-enter-countdown" : "opacity-0"}>
+      <div className={`relative z-10 ${animateEntrance ? "hero-enter-countdown" : "opacity-0"}`}>
         <Countdown targetTimestamp={targetTimestamp} />
       </div>
     </section>

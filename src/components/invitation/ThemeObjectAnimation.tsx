@@ -61,11 +61,11 @@ export function ThemeObjectAnimation({
           alt=""
           width={256}
           height={256}
-          sizes="112px"
+          sizes="96px"
           className={`scene-wayang-left absolute -top-2 left-1 h-auto object-contain ${
             isCover
-              ? "w-20 opacity-90 sm:w-24"
-              : "w-16 opacity-80 sm:w-20"
+              ? "w-16 opacity-85 sm:w-20"
+              : "w-14 opacity-70 sm:w-16"
           }`}
         />
         <Image
@@ -73,29 +73,13 @@ export function ThemeObjectAnimation({
           alt=""
           width={256}
           height={256}
-          sizes="112px"
+          sizes="96px"
           className={`scene-wayang-right absolute -top-2 right-1 h-auto -scale-x-100 object-contain ${
             isCover
-              ? "w-20 opacity-90 sm:w-24"
-              : "w-16 opacity-80 sm:w-20"
+              ? "w-16 opacity-85 sm:w-20"
+              : "w-14 opacity-70 sm:w-16"
           }`}
         />
-
-        {/* Centered Rub el Hizb Arabesque Crest */}
-        <div
-          className={`absolute right-0 bottom-3 left-0 flex justify-center ${
-            isCover ? "opacity-85" : "opacity-65"
-          }`}
-        >
-          <Image
-            src="/assets/themes/islami/rub-el-hizb-ornament.png"
-            alt=""
-            width={480}
-            height={268}
-            sizes="220px"
-            className="h-auto w-44 object-contain sm:w-52"
-          />
-        </div>
       </div>
     );
   }
