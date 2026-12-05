@@ -133,6 +133,7 @@ export const backgroundPatternSchema = z.enum([
   "celestial-dots",
   "gunungan-sogan",
   "art-deco-gold",
+  "islamic-mihrab",
 ]);
 
 export const sectionIdSchema = z.enum([

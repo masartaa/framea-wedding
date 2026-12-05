@@ -6,7 +6,14 @@ interface ThemeObjectAnimationProps {
   placement: "cover" | "hero";
 }
 
-type ThemeSceneKind = "javanese" | "floral" | "night-gold" | "olive" | "editorial" | "none";
+type ThemeSceneKind =
+  | "javanese"
+  | "islamic"
+  | "floral"
+  | "night-gold"
+  | "olive"
+  | "editorial"
+  | "none";
 
 export function resolveThemeScene(
   pattern?: BackgroundPatternOption
@@ -14,6 +21,8 @@ export function resolveThemeScene(
   switch (pattern) {
     case "gunungan-sogan":
       return "javanese";
+    case "islamic-mihrab":
+      return "islamic";
     case "botanical-corners":
     case "layered-arch":
       return "floral";
@@ -39,6 +48,57 @@ export function ThemeObjectAnimation({
   }
 
   const isCover = placement === "cover";
+
+  if (scene === "islamic") {
+    return (
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[1] overflow-hidden"
+      >
+        {/* Hanging Left & Right Islamic Fanoos Lanterns */}
+        <Image
+          src="/assets/themes/islami/fanoos-lantern.png"
+          alt=""
+          width={256}
+          height={256}
+          sizes="112px"
+          className={`scene-wayang-left absolute -top-2 left-1 h-auto object-contain ${
+            isCover
+              ? "w-20 opacity-90 sm:w-24"
+              : "w-16 opacity-80 sm:w-20"
+          }`}
+        />
+        <Image
+          src="/assets/themes/islami/fanoos-lantern.png"
+          alt=""
+          width={256}
+          height={256}
+          sizes="112px"
+          className={`scene-wayang-right absolute -top-2 right-1 h-auto -scale-x-100 object-contain ${
+            isCover
+              ? "w-20 opacity-90 sm:w-24"
+              : "w-16 opacity-80 sm:w-20"
+          }`}
+        />
+
+        {/* Centered Rub el Hizb Arabesque Crest */}
+        <div
+          className={`absolute right-0 bottom-3 left-0 flex justify-center ${
+            isCover ? "opacity-85" : "opacity-65"
+          }`}
+        >
+          <Image
+            src="/assets/themes/islami/rub-el-hizb-ornament.png"
+            alt=""
+            width={480}
+            height={268}
+            sizes="220px"
+            className="h-auto w-44 object-contain sm:w-52"
+          />
+        </div>
+      </div>
+    );
+  }
 
   if (scene === "javanese") {
     return (

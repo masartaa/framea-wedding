@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { useId } from "react";
 import type { SiteConfig } from "@/lib/config-schema";
 
@@ -172,6 +173,35 @@ export function BackgroundDecoration({
         <div className="absolute right-0 bottom-0">
           <BotanicalCornerSpray className="h-44 w-44 -scale-x-100 -scale-y-100 opacity-[0.18]" />
         </div>
+      </div>
+    );
+  }
+
+  if (variant === "islamic-mihrab") {
+    return (
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+        style={{ color: "var(--color-primary)" }}
+      >
+        <Image
+          src="/assets/themes/islami/mihrab-frame.png"
+          alt=""
+          fill
+          sizes="(max-width: 640px) 100vw, 512px"
+          className="object-cover opacity-[0.42]"
+        />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse at center, color-mix(in srgb, var(--color-background) 68%, transparent) 0%, transparent 80%)",
+          }}
+        />
+        <div
+          className="absolute inset-3.5 rounded-2xl border opacity-[0.22]"
+          style={{ borderColor: "currentColor" }}
+        />
       </div>
     );
   }

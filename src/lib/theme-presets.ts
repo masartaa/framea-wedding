@@ -405,7 +405,7 @@ export const TEMPLATE_BUNDLES: ReadonlyArray<TemplateBundleDefinition> = [
         heroShape: "arch",
         heroDecoration: "double-frame",
         galleryTransition: "fade",
-        backgroundPattern: "layered-arch",
+        backgroundPattern: "islamic-mihrab",
         ambientMotion: true,
       },
       ornaments: true,
@@ -735,6 +735,11 @@ export const BACKGROUND_PATTERN_OPTIONS: ReadonlyArray<{
     id: "gunungan-sogan",
     label: "Gunungan & Gebyok",
     description: "Siluet kubah gunungan Nusantara dan ukiran sudut tradisional.",
+  },
+  {
+    id: "islamic-mihrab",
+    label: "Mihrab & Lentera Islami",
+    description: "Bingkai kubah mihrab, bintang delapan sudut, dan lentera fanoos.",
   },
   {
     id: "art-deco-gold",
