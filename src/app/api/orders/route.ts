@@ -24,11 +24,7 @@ import {
   getClientIp,
   recordOrderSubmission,
 } from "@/lib/rate-limit";
-import { TEMPLATE_BUNDLES } from "@/lib/theme-presets";
-
-const VALID_TEMPLATE_IDS = new Set<string>(
-  TEMPLATE_BUNDLES.map((bundle) => bundle.id)
-);
+import { findTemplateBundleById } from "@/lib/custom-themes";
 
 const createOrderSchema = z.object({
   groomNickname: z
@@ -206,9 +202,8 @@ export async function POST(request: NextRequest) {
 
   await recordOrderSubmission(ip);
 
-  const templateId = VALID_TEMPLATE_IDS.has(parsed.data.templateId)
-    ? parsed.data.templateId
-    : "amplop-klasik";
+  const matchedBundle = await findTemplateBundleById(parsed.data.templateId);
+  const templateId = matchedBundle ? matchedBundle.id : "amplop-klasik";
   const orderId = generateOrderId();
   const label = `${parsed.data.groomNickname} & ${parsed.data.brideNickname}`;
   const passwordHash = hashPassword(parsed.data.password);

@@ -7,17 +7,19 @@ import type { SiteConfig } from "@/lib/config-schema";
 import { DEMO_INVITATION_CONFIG } from "@/lib/marketing";
 import {
   TEMPLATE_BUNDLES,
+  type TemplateBundleDefinition,
   type TemplateBundleId,
 } from "@/lib/theme-presets";
 
-function isValidTemplateId(value: string | null): value is TemplateBundleId {
-  if (!value) {
-    return false;
-  }
-  return TEMPLATE_BUNDLES.some((bundle) => bundle.id === value);
+interface DemoInvitationExperienceProps {
+  templateBundles?: ReadonlyArray<TemplateBundleDefinition>;
 }
 
-export function DemoInvitationExperience() {
+export function DemoInvitationExperience({
+  templateBundles = TEMPLATE_BUNDLES,
+}: DemoInvitationExperienceProps) {
+  const bundles =
+    templateBundles.length > 0 ? templateBundles : TEMPLATE_BUNDLES;
   const [templateId, setTemplateId] =
     useState<TemplateBundleId>("amplop-klasik");
   const [isCoverOpened, setIsCoverOpened] = useState(false);
@@ -26,18 +28,17 @@ export function DemoInvitationExperience() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const fromQuery = params.get("template");
-    if (isValidTemplateId(fromQuery)) {
+    if (fromQuery && bundles.some((bundle) => bundle.id === fromQuery)) {
       const frame = requestAnimationFrame(() => {
         setTemplateId(fromQuery);
       });
       return () => cancelAnimationFrame(frame);
     }
     return undefined;
-  }, []);
+  }, [bundles]);
 
   const activeBundle =
-    TEMPLATE_BUNDLES.find((item) => item.id === templateId) ??
-    TEMPLATE_BUNDLES[0];
+    bundles.find((item) => item.id === templateId) ?? bundles[0];
 
   const activeConfig = useMemo<SiteConfig>(
     () => ({
@@ -48,6 +49,9 @@ export function DemoInvitationExperience() {
         fonts: { ...activeBundle.theme.fonts },
         layout: { ...activeBundle.theme.layout },
         ornaments: activeBundle.theme.ornaments,
+        customAssets: activeBundle.theme.customAssets
+          ? { ...activeBundle.theme.customAssets }
+          : undefined,
       },
     }),
     [activeBundle]
@@ -127,7 +131,7 @@ export function DemoInvitationExperience() {
                   color: "var(--color-text)",
                 }}
               >
-                {TEMPLATE_BUNDLES.map((bundle) => (
+                {bundles.map((bundle) => (
                   <option key={bundle.id} value={bundle.id}>
                     {bundle.name}
                   </option>
@@ -182,7 +186,7 @@ export function DemoInvitationExperience() {
             aria-label="Pilih katalog template undangan"
             className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-1.5 px-5 py-2"
           >
-            {TEMPLATE_BUNDLES.map((bundle) => {
+            {bundles.map((bundle) => {
               const isSelected = bundle.id === activeBundle.id;
               return (
                 <button

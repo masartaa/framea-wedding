@@ -25,12 +25,11 @@ export function LandingHeaderNav() {
 
   return (
     <header
-      className="sticky top-0 z-40 border-b"
+      className="sticky top-0 z-40 border-b backdrop-blur-md"
       style={{
         backgroundColor:
-          "color-mix(in srgb, var(--color-background) 94%, transparent)",
-        borderColor:
-          "color-mix(in srgb, var(--color-primary) 22%, transparent)",
+          "color-mix(in srgb, var(--color-background) 88%, transparent)",
+        borderColor: "var(--color-primary-border)",
       }}
     >
       <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-5 py-3.5 sm:px-8">
@@ -66,12 +65,6 @@ export function LandingHeaderNav() {
             Fitur
           </Link>
           <Link
-            href="/pesan"
-            className="inline-flex min-h-11 items-center rounded-xl px-3.5 text-sm font-medium transition-colors hover:bg-[var(--color-secondary)]"
-          >
-            Pesan
-          </Link>
-          <Link
             href="/contoh"
             className="inline-flex min-h-11 items-center rounded-xl px-3.5 text-sm font-semibold transition-colors hover:bg-[var(--color-secondary)]"
             style={{ color: "var(--color-accent)" }}
@@ -80,14 +73,24 @@ export function LandingHeaderNav() {
           </Link>
           <Link
             href="/login"
-            className="ml-1.5 inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border px-4 text-sm font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
+            className="ml-1 inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border px-4 text-sm font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
             style={{
-              borderColor:
-                "color-mix(in srgb, var(--color-primary) 42%, transparent)",
+              borderColor: "var(--color-primary-border)",
+              backgroundColor: "var(--color-primary-surface)",
               color: "var(--color-text)",
             }}
           >
             Login
+          </Link>
+          <Link
+            href="/pesan"
+            className="ml-1.5 inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl px-4 text-sm font-semibold transition-opacity hover:opacity-90 active:opacity-80"
+            style={{
+              backgroundColor: "var(--color-primary)",
+              color: "var(--color-on-primary)",
+            }}
+          >
+            Pesan Sekarang
           </Link>
         </nav>
 

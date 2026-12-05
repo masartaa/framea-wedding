@@ -36,11 +36,10 @@ export function LandingShowcase() {
   return (
     <div className="flex w-full flex-col items-center">
       <div
-        className="w-full max-w-[360px] rounded-2xl border p-4 sm:p-5"
+        className="w-full max-w-[360px] rounded-2xl border p-4 shadow-[0_1px_2px_rgba(28,25,23,0.04)] sm:p-5"
         style={{
           backgroundColor: "var(--color-secondary)",
-          borderColor:
-            "color-mix(in srgb, var(--color-primary) 28%, transparent)",
+          borderColor: "var(--color-primary-border)",
         }}
       >
         <div className="mb-3.5 flex items-center justify-between gap-2">
@@ -63,7 +62,7 @@ export function LandingShowcase() {
         {/* Contrasting Stationery Card Stage */}
         <div
           style={stageVars}
-          className="overflow-hidden rounded-2xl border shadow-lg"
+          className="overflow-hidden rounded-2xl border shadow-[0_12px_32px_rgba(28,25,23,0.10)]"
         >
           <div
             className="flex min-h-[390px] flex-col justify-between p-5 text-center transition-colors duration-200"

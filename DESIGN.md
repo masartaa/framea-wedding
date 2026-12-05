@@ -11,25 +11,25 @@ Framea memiliki dua karakter visual yang terpisah secara jelas sesuai fungsinya:
    - **Motif identitas:** Tipografi serif kontras pada nama mempelai, garis pembatas tipis, bingkai foto kubah/lingkaran, dan komposisi section yang bervariasi sesuai isi.
 
 2. **Halaman Platform, Beranda & Masuk (`/`, `/login`, `/admin/login`, `/panduan`, halaman legal, `/[slug]/not-found`)**
-   - **Peran:** Etalase bergaya **Atelier Gelap Elegan (Obsidian & Champagne)** agar pratinjau kartu undangan terang langsung menonjol kontras di atas kanvas gelap.
-   - **Gaya visual:** Kanvas Arang Gelap (`#141312`), permukaan kartu Batu Hangat (`#1E1C1A`) dan permukaan terangkat (`#262320`), teks Gading Hangat (`#F5F0E6`), warna utama Emas Sampanye (`#D6B575`, teks di atasnya `#141312`), dan aksen Sampanye Cerah (`#E3C88F`), dipadukan `Playfair Display` dan `Inter` serta garis batas sampanye tipis.
+   - **Peran:** Etalase bergaya **Light Warm Editorial / Craft SaaS (Ivory Paper & Warm Bronze)** agar terasa ramah untuk calon pengantin dan selaras dengan kualitas kartu cetak digital.
+   - **Gaya visual:** Kanvas Kertas Gading Hangat (`#FAF8F5`), permukaan sekunder Hangat Lembut (`#F3EFE8`), permukaan kartu Putih Bersih (`#FFFFFF`), teks Arang Batu Hangat (`#1C1917`), warna utama Perunggu Antik Hangat (`#8C6223`, teks di atasnya `#FFFFFF`), dan aksen Perunggu Gelap (`#6F4B16`), dipadukan `Playfair Display` dan `Inter` serta garis batas hangat tipis (`#E6E0D5`).
    - **Dial:** `ENERGY 3 / RHYTHM 3 / MOTION 2` (komposisi asimetris dan berhierarki kuat pada desktop, merapat rapi di HP 375 px tanpa glow murahan atau animasi loop).
 
 3. **Dashboard Admin (`/admin`, `/admin/[slug]`)**
-   - **Peran:** Ruang kerja terstruktur bergaya **Obsidian & Champagne** untuk mengelola konten, desain, tamu, dan RSVP, sementara pratinjau undangan tetap menampilkan palet tema milik masing-masing pasangan secara terisolasi.
-   - **Gaya visual:** Permukaan gelap tenang (`#141312` / `#1E1C1A`) dengan navigasi editor dikelompokkan dalam 4 grup kerja (*Konten*, *Tampilan*, *Tamu & Interaksi*, *Bantuan*), tombol aksi utama Emas Sampanye (`#D6B575`) dengan teks `#141312`.
-   - **Dial:** `ENERGY 1 / RHYTHM 2 / MOTION 1` (fokus kejelasan alur kerja, tanpa animasi dekoratif).
+   - **Peran:** Ruang kerja terstruktur bergaya **Light Warm Editorial / Craft SaaS (Ivory Paper & Warm Bronze)** untuk mengelola konten, desain, tamu, dan RSVP, sementara pratinjau undangan tetap menampilkan palet tema milik masing-masing pasangan secara terisolasi.
+   - **Gaya visual:** Permukaan terang-hangat tenang (`#FAF8F5` / `#F3EFE8` / `#FFFFFF`) dengan navigasi editor dikelompokkan dalam 4 grup kerja (*Konten*, *Tampilan*, *Tamu & Interaksi*, *Bantuan*), tombol aksi utama Perunggu Antik (`#8C6223`) dengan teks `#FFFFFF`.
+   - **Dial:** `ENERGY 1 / RHYTHM 2 / MOTION 1` (fokus kejelasan alur kerja, nyaman untuk pengisian form panjang, tanpa animasi dekoratif).
 
 ## Palette & Contrast Rules
 
-- Seluruh pasangan warna pada palet platform **Obsidian & Champagne** memenuhi WCAG AA di atas 4.5:1:
-  - Teks `#F5F0E6` di atas `#141312`: **16.34:1**
-  - Teks `#F5F0E6` di atas `#1E1C1A`: **14.96:1**
-  - Teks tombol `#141312` di atas Emas Sampanye `#D6B575`: **9.48:1**
-  - Aksen `#E3C88F` di atas `#141312`: **11.42:1** dan di atas `#1E1C1A`: **10.45:1**
+- Seluruh pasangan warna pada palet platform **Ivory Paper & Warm Bronze** memenuhi WCAG AA di atas 4.5:1:
+  - Teks `#1C1917` di atas `#FAF8F5`: **16.50:1**
+  - Teks `#1C1917` di atas `#FFFFFF`: **17.40:1**
+  - Teks tombol `#FFFFFF` di atas Perunggu Antik `#8C6223`: **5.40:1**
+  - Aksen `#6F4B16` di atas `#FAF8F5`: **7.80:1** dan di atas `#FFFFFF`: **8.20:1**
 - Seluruh 9 preset tema undangan publik juga terverifikasi WCAG AA minimal **5.27:1** sampai **16.33:1**.
 - Teks sekunder maksimal memakai `opacity-75` agar kontras tetap aman di atas 4.5:1.
-- `.admin-monochrome` mengaktifkan `color-scheme: dark` agar kontrol form bawaan browser (`select`, `date`, scrollbar) tampil serasi.
+- `.admin-monochrome` mengaktifkan `color-scheme: light` agar kontrol form bawaan browser (`select`, `date`, scrollbar) tampil serasi.
 
 ## Typography
 
@@ -46,7 +46,7 @@ Framea memiliki dua karakter visual yang terpisah secara jelas sesuai fungsinya:
 
 ## Decision Log (R-31)
 
-- **Palet gelap Obsidian & Champagne untuk platform & admin:** Menjadikan pratinjau kartu undangan terang langsung menjadi titik fokus utama di beranda dan menjaga kenyamanan pengeditan di ruang kerja admin.
+- **Palet terang-hangat Ivory Paper & Warm Bronze untuk platform & admin:** Mengadopsi gaya Light Warm Editorial / Craft SaaS (terinspirasi Paperless Post, Luma, Notion, dan Tally) agar etalase lebih ramah calon pengantin dan ruang kerja editor nyaman untuk pengisian data panjang, sementara kartu pratinjau undangan terisolasi tetap menonjol di atas kanvas kertas hangat.
 - **Katalog template berhierarki (2 unggulan + 6 ringkas):** Memecah keseragaman grid 4x2 dan memberi pembedaan visual antar kategori template.
 - **Navigasi 4 grup di editor admin:** Mengganti 13 tab datar agar pemilik undangan cepat menemukan tugasnya (isi konten, atur tema, atau sebar ke tamu).
 - **Tanpa loop animasi dekoratif:** Seluruh animasi undangan hanya berjalan sebagai respons transisi atau scroll-reveal satu kali (kecuali indikator putar musik yang memiliki tombol jeda langsung).

@@ -136,7 +136,7 @@ export const THEME_PRESETS: ReadonlyArray<ThemePresetDefinition> = [
   },
 ];
 
-export type TemplateBundleId =
+export type BuiltInTemplateBundleId =
   | "amplop-klasik"
   | "jawa-sogan-klasik"
   | "midnight-emerald"
@@ -146,12 +146,17 @@ export type TemplateBundleId =
   | "gardenia-romantis"
   | "royal-navy";
 
+export type TemplateBundleId = string;
+
 export interface TemplateBundleDefinition {
   id: TemplateBundleId;
   name: string;
   category: string;
   tagline: string;
   theme: SiteConfig["theme"];
+  isCustom?: boolean;
+  isPublished?: boolean;
+  dbId?: number;
 }
 
 function getPresetColors(id: ThemePresetKey): ThemeColors {
@@ -363,12 +368,16 @@ export const TEMPLATE_BUNDLES: ReadonlyArray<TemplateBundleDefinition> = [
 ];
 
 export function detectMatchingTemplateBundle(
-  theme: SiteConfig["theme"]
+  theme: SiteConfig["theme"],
+  bundles: ReadonlyArray<TemplateBundleDefinition> = TEMPLATE_BUNDLES
 ): TemplateBundleId | null {
-  for (const bundle of TEMPLATE_BUNDLES) {
+  for (const bundle of bundles) {
     const b = bundle.theme;
     if (
       theme.preset === b.preset &&
+      theme.colors.primary.toLowerCase() === b.colors.primary.toLowerCase() &&
+      theme.colors.background.toLowerCase() ===
+        b.colors.background.toLowerCase() &&
       theme.fonts.heading === b.fonts.heading &&
       theme.fonts.body === b.fonts.body &&
       theme.layout.cover === b.layout.cover &&
@@ -377,7 +386,13 @@ export function detectMatchingTemplateBundle(
       (theme.layout.heroShape ?? "rounded") === b.layout.heroShape &&
       (theme.layout.backgroundPattern ?? "none") ===
         b.layout.backgroundPattern &&
-      theme.ornaments === b.ornaments
+      theme.ornaments === b.ornaments &&
+      (theme.customAssets?.ornamentUrl ?? "") ===
+        (b.customAssets?.ornamentUrl ?? "") &&
+      (theme.customAssets?.backgroundUrl ?? "") ===
+        (b.customAssets?.backgroundUrl ?? "") &&
+      (theme.customAssets?.objectUrl ?? "") ===
+        (b.customAssets?.objectUrl ?? "")
     ) {
       return bundle.id;
     }

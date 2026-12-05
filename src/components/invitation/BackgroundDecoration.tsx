@@ -1,4 +1,8 @@
+"use client";
+
+import Image from "next/image";
 import { useId } from "react";
+import { useCustomThemeAssets } from "@/components/invitation/ThemeAssetsContext";
 import type { SiteConfig } from "@/lib/config-schema";
 
 export type BackgroundPatternVariant =
@@ -146,6 +150,25 @@ export function BackgroundDecoration({
   variant = "none",
 }: BackgroundDecorationProps) {
   const patternId = useId();
+  const customAssets = useCustomThemeAssets();
+
+  if (customAssets?.backgroundUrl) {
+    return (
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+      >
+        <Image
+          src={customAssets.backgroundUrl}
+          alt=""
+          fill
+          unoptimized
+          sizes="100vw"
+          className="object-cover opacity-[0.22]"
+        />
+      </div>
+    );
+  }
 
   if (variant === "none") {
     return null;

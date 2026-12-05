@@ -220,3 +220,23 @@ export const orders = pgTable(
     index("orders_referral_idx").on(table.referralCodeId),
   ]
 );
+
+export const customThemes = pgTable(
+  "custom_themes",
+  {
+    id: serial("id").primaryKey(),
+    slug: varchar("slug", { length: 60 }).notNull().unique(),
+    name: varchar("name", { length: 80 }).notNull(),
+    category: varchar("category", { length: 60 }).default("Tema Kustom").notNull(),
+    tagline: varchar("tagline", { length: 180 }).default("").notNull(),
+    isPublished: boolean("is_published").default(false).notNull(),
+    themeConfig: jsonb("theme_config").$type<SiteConfig["theme"]>().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => [index("custom_themes_published_idx").on(table.isPublished)]
+);

@@ -1,4 +1,7 @@
+"use client";
+
 import Image from "next/image";
+import { useCustomThemeAssets } from "@/components/invitation/ThemeAssetsContext";
 import type { BackgroundPatternOption } from "@/lib/theme-presets";
 
 interface ThemeObjectAnimationProps {
@@ -33,6 +36,38 @@ export function ThemeObjectAnimation({
   pattern,
   placement,
 }: ThemeObjectAnimationProps) {
+  const customAssets = useCustomThemeAssets();
+
+  if (customAssets?.objectUrl) {
+    const motion = customAssets.objectMotion ?? "float";
+    const motionClass =
+      motion === "none" ? "" : `custom-asset-${motion}`;
+    const sizeClass = placement === "cover" ? "w-24 sm:w-28" : "w-20 sm:w-24";
+    return (
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[1] overflow-hidden"
+      >
+        <Image
+          src={customAssets.objectUrl}
+          alt=""
+          width={140}
+          height={140}
+          unoptimized
+          className={`${motionClass} absolute top-3 left-3 h-auto ${sizeClass} object-contain opacity-85`}
+        />
+        <Image
+          src={customAssets.objectUrl}
+          alt=""
+          width={140}
+          height={140}
+          unoptimized
+          className={`${motionClass} absolute right-3 bottom-3 h-auto ${sizeClass} -scale-x-100 object-contain opacity-85`}
+        />
+      </div>
+    );
+  }
+
   const scene = resolveThemeScene(pattern);
   if (scene === "none") {
     return null;

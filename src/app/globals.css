@@ -78,16 +78,16 @@ body {
 }
 
 .admin-monochrome {
-  color-scheme: dark;
-  --color-primary: #d6b575;
-  --color-secondary: #1e1c1a;
-  --color-background: #141312;
-  --color-text: #f5f0e6;
-  --color-accent: #e3c88f;
-  --color-on-primary: #141312;
-  --color-on-primary-muted: #2d261a;
-  --color-primary-surface: #262320;
-  --color-primary-border: #4a4033;
+  color-scheme: light;
+  --color-primary: #8c6223;
+  --color-secondary: #f3efe8;
+  --color-background: #faf8f5;
+  --color-text: #1c1917;
+  --color-accent: #6f4b16;
+  --color-on-primary: #ffffff;
+  --color-on-primary-muted: #f5efe6;
+  --color-primary-surface: #ffffff;
+  --color-primary-border: #e6e0d5;
   color: var(--color-text);
   background-color: var(--color-background);
 }
@@ -759,8 +759,55 @@ body {
   .gallery-curtain-next-a,
   .gallery-curtain-next-b,
   .gallery-curtain-prev-a,
-  .gallery-curtain-prev-b {
+  .gallery-curtain-prev-b,
+  .custom-asset-float,
+  .custom-asset-sway,
+  .custom-asset-pulse {
     animation: none !important;
     clip-path: none;
   }
+}
+
+@keyframes customAssetFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes customAssetSway {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+
+@keyframes customAssetPulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.96;
+    transform: scale(1.03);
+  }
+}
+
+.ambient-motion-on .custom-asset-float {
+  animation: customAssetFloat 5.5s ease-in-out infinite;
+}
+
+.ambient-motion-on .custom-asset-sway {
+  animation: customAssetSway 6.5s ease-in-out infinite;
+}
+
+.ambient-motion-on .custom-asset-pulse {
+  animation: customAssetPulse 4.5s ease-in-out infinite;
 }

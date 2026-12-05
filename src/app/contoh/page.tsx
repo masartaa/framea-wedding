@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { DemoInvitationExperience } from "@/components/invitation/DemoInvitationExperience";
+import { getAllTemplateBundles } from "@/lib/custom-themes";
 
 export const metadata: Metadata = {
   title: "Contoh Undangan Pernikahan Digital | Framea",
@@ -18,6 +19,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function DemoInvitationPage() {
-  return <DemoInvitationExperience />;
+export default async function DemoInvitationPage() {
+  const templateBundles = await getAllTemplateBundles();
+  return <DemoInvitationExperience templateBundles={templateBundles} />;
 }

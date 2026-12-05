@@ -4,11 +4,11 @@ import { EnvelopeSealIllustration } from "@/components/landing/EditorialArtwork"
 import { LandingHeaderNav } from "@/components/landing/LandingHeaderNav";
 import { LandingShowcase } from "@/components/landing/LandingShowcase";
 import { SiteFooter } from "@/components/landing/SiteFooter";
+import { getAllTemplateBundles } from "@/lib/custom-themes";
 import {
   buildWhatsAppLinkWithNumber,
   getPlatformPricingView,
 } from "@/lib/platform-settings";
-import { TEMPLATE_BUNDLES } from "@/lib/theme-presets";
 
 export const metadata: Metadata = {
   title: "Framea Wedding Invitation | Undangan Pernikahan Digital",
@@ -41,7 +41,10 @@ function getAnimationLabel(coverAnimation: string | undefined): string {
 }
 
 export default async function FrameaLandingPage() {
-  const pricing = await getPlatformPricingView();
+  const [pricing, allTemplates] = await Promise.all([
+    getPlatformPricingView(),
+    getAllTemplateBundles(),
+  ]);
   const coupleOrderWaUrl = buildWhatsAppLinkWithNumber(
     pricing.whatsappNumber,
     `Halo Framea, saya ingin menanyakan pemesanan paket undangan pernikahan digital (${pricing.promoFormatted}).`
@@ -51,8 +54,8 @@ export default async function FrameaLandingPage() {
     "Halo Framea, saya dari vendor pernikahan (WO/fotografer/percetakan) ingin menanyakan skema kerja sama partner undangan digital."
   );
 
-  const featuredTemplates = TEMPLATE_BUNDLES.slice(0, 2);
-  const catalogTemplates = TEMPLATE_BUNDLES.slice(2);
+  const featuredTemplates = allTemplates.slice(0, 2);
+  const catalogTemplates = allTemplates.slice(2);
 
   return (
     <div
@@ -213,11 +216,10 @@ export default async function FrameaLandingPage() {
                   <Link
                     key={bundle.id}
                     href={`/contoh?template=${bundle.id}`}
-                    className="group grid grid-cols-1 gap-4 rounded-2xl border p-5 transition-colors hover:border-[var(--color-primary)] sm:grid-cols-12 sm:items-center"
+                    className="group grid grid-cols-1 gap-4 rounded-2xl border p-5 shadow-[0_1px_2px_rgba(28,25,23,0.04)] transition-colors hover:border-[var(--color-primary)] sm:grid-cols-12 sm:items-center"
                     style={{
-                      backgroundColor: "var(--color-background)",
-                      borderColor:
-                        "color-mix(in srgb, var(--color-primary) 30%, transparent)",
+                      backgroundColor: "var(--color-primary-surface)",
+                      borderColor: "var(--color-primary-border)",
                     }}
                   >
                     <div
@@ -256,7 +258,7 @@ export default async function FrameaLandingPage() {
                         <span
                           className="inline-block rounded-md px-2 py-0.5 text-[11px] font-semibold"
                           style={{
-                            backgroundColor: "var(--color-primary-surface)",
+                            backgroundColor: "var(--color-secondary)",
                             color: "var(--color-accent)",
                           }}
                         >
@@ -293,11 +295,10 @@ export default async function FrameaLandingPage() {
                   <Link
                     key={bundle.id}
                     href={`/contoh?template=${bundle.id}`}
-                    className="group flex items-center gap-4 rounded-2xl border p-4 transition-colors hover:border-[var(--color-primary)]"
+                    className="group flex items-center gap-4 rounded-2xl border p-4 shadow-[0_1px_2px_rgba(28,25,23,0.04)] transition-colors hover:border-[var(--color-primary)]"
                     style={{
-                      backgroundColor: "var(--color-background)",
-                      borderColor:
-                        "color-mix(in srgb, var(--color-primary) 22%, transparent)",
+                      backgroundColor: "var(--color-primary-surface)",
+                      borderColor: "var(--color-primary-border)",
                     }}
                   >
                     <div
@@ -542,9 +543,9 @@ export default async function FrameaLandingPage() {
 
             <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-12">
               <article
-                className="flex flex-col justify-between rounded-2xl border p-6 sm:p-8 md:col-span-7"
+                className="flex flex-col justify-between rounded-2xl border p-6 shadow-[0_2px_8px_rgba(28,25,23,0.05)] sm:p-8 md:col-span-7"
                 style={{
-                  backgroundColor: "var(--color-background)",
+                  backgroundColor: "var(--color-primary-surface)",
                   borderColor:
                     "color-mix(in srgb, var(--color-primary) 45%, transparent)",
                 }}
@@ -561,9 +562,8 @@ export default async function FrameaLandingPage() {
                   <div
                     className="mt-5 rounded-xl border px-4 py-4"
                     style={{
-                      backgroundColor: "var(--color-primary-surface)",
-                      borderColor:
-                        "color-mix(in srgb, var(--color-primary) 34%, transparent)",
+                      backgroundColor: "var(--color-secondary)",
+                      borderColor: "var(--color-primary-border)",
                     }}
                   >
                     <p

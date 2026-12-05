@@ -2,14 +2,16 @@
 
 import { useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import type { StoredPlatformSettings } from "@/db/schema";
+import type { CustomThemeRecordView } from "@/lib/custom-themes";
 import type { InvitationSummary } from "@/lib/invitations";
 import type { OrderRecordView, ReferralCodeAdminView } from "@/lib/orders";
 import { InvitationsHub } from "./InvitationsHub";
 import { OrdersManager } from "./OrdersManager";
 import { PricingSettingsManager } from "./PricingSettingsManager";
 import { ReferralsManager } from "./ReferralsManager";
+import { ThemesManager } from "./ThemesManager";
 
-type SuperAdminTab = "undangan" | "pesanan" | "harga" | "referal";
+type SuperAdminTab = "undangan" | "pesanan" | "tema" | "harga" | "referal";
 
 interface SuperAdminWorkspaceProps {
   initialInvitations: InvitationSummary[];
@@ -22,6 +24,7 @@ interface SuperAdminWorkspaceProps {
   };
   initialSettings: StoredPlatformSettings;
   initialReferrals: ReferralCodeAdminView[];
+  initialCustomThemes: CustomThemeRecordView[];
   midtransConfigured: boolean;
   midtransIsProduction: boolean;
 }
@@ -32,6 +35,7 @@ const WORKSPACE_TABS: ReadonlyArray<{
 }> = [
   { id: "undangan", label: "Undangan" },
   { id: "pesanan", label: "Pesanan Masuk" },
+  { id: "tema", label: "Tema & Asset" },
   { id: "harga", label: "Pengaturan Toko" },
   { id: "referal", label: "Kode Referal" },
 ];
@@ -42,6 +46,7 @@ export function SuperAdminWorkspace({
   initialOrdersSummary,
   initialSettings,
   initialReferrals,
+  initialCustomThemes,
   midtransConfigured,
   midtransIsProduction,
 }: SuperAdminWorkspaceProps) {
@@ -80,8 +85,7 @@ export function SuperAdminWorkspace({
         className="flex flex-wrap gap-2 rounded-2xl border p-2"
         style={{
           backgroundColor: "var(--color-secondary)",
-          borderColor:
-            "color-mix(in srgb, var(--color-primary) 26%, transparent)",
+          borderColor: "var(--color-primary-border)",
         }}
       >
         {WORKSPACE_TABS.map((tab, index) => {
@@ -93,9 +97,11 @@ export function SuperAdminWorkspace({
                 ? initialOrdersSummary.pendingCount > 0
                   ? `${initialOrdersSummary.pendingCount} baru`
                   : String(initialOrders.length)
-                : tab.id === "referal"
-                  ? String(initialReferrals.length)
-                  : null;
+                : tab.id === "tema"
+                  ? String(initialCustomThemes.length)
+                  : tab.id === "referal"
+                    ? String(initialReferrals.length)
+                    : null;
 
           return (
             <button
@@ -112,10 +118,10 @@ export function SuperAdminWorkspace({
               style={{
                 backgroundColor: isActive
                   ? "var(--color-primary)"
-                  : "var(--color-background)",
+                  : "var(--color-primary-surface)",
                 borderColor: isActive
                   ? "var(--color-primary)"
-                  : "color-mix(in srgb, var(--color-primary) 24%, transparent)",
+                  : "var(--color-primary-border)",
                 color: isActive
                   ? "var(--color-on-primary)"
                   : "var(--color-text)",
@@ -154,6 +160,8 @@ export function SuperAdminWorkspace({
             initialOrders={initialOrders}
             initialSummary={initialOrdersSummary}
           />
+        ) : activeTab === "tema" ? (
+          <ThemesManager initialThemes={initialCustomThemes} />
         ) : activeTab === "harga" ? (
           <PricingSettingsManager
             initialSettings={initialSettings}

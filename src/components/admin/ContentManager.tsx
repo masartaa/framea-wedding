@@ -22,6 +22,7 @@ import {
 } from "@/lib/config-schema";
 import { formatEventDateFull } from "@/lib/format";
 import { isManagedMediaUrl } from "@/lib/media-utils";
+import type { TemplateBundleDefinition } from "@/lib/theme-presets";
 import { ClientGuide } from "./ClientGuide";
 import { EventsManager } from "./EventsManager";
 import { GiftManager } from "./GiftManager";
@@ -54,6 +55,7 @@ interface ContentManagerProps {
   initialConfig: SiteConfig;
   initialSource: "database" | "default";
   initialUpdatedAt: string | null;
+  templateBundles?: ReadonlyArray<TemplateBundleDefinition>;
 }
 
 interface SaveResponseBody {
@@ -185,6 +187,7 @@ export function ContentManager({
   initialConfig,
   initialSource,
   initialUpdatedAt,
+  templateBundles,
 }: ContentManagerProps) {
   const encodedSlug = encodeURIComponent(invitationSlug);
   const configEndpoint = `/api/admin/invitations/${encodedSlug}/config`;
@@ -823,11 +826,10 @@ export function ContentManager({
             role="tablist"
             aria-label="Menu pengaturan undangan"
             aria-orientation="vertical"
-            className="space-y-5 rounded-2xl border p-4"
+            className="space-y-5 rounded-2xl border p-4 shadow-[0_1px_2px_rgba(28,25,23,0.04)]"
             style={{
               backgroundColor: "var(--color-secondary)",
-              borderColor:
-                "color-mix(in srgb, var(--color-primary) 26%, transparent)",
+              borderColor: "var(--color-primary-border)",
             }}
           >
             {TAB_GROUPS.map((group, groupIndex) => {
@@ -925,11 +927,10 @@ export function ContentManager({
       {effectiveActiveTab === "umum" ? (
         <section
           aria-label="Pengaturan Umum"
-          className="space-y-5 rounded-2xl border px-5 py-6 sm:px-6"
+          className="space-y-5 rounded-2xl border px-5 py-6 shadow-[0_1px_2px_rgba(28,25,23,0.04)] sm:px-6"
           style={{
-            backgroundColor: "var(--color-background)",
-            borderColor:
-              "color-mix(in srgb, var(--color-primary) 35%, transparent)",
+            backgroundColor: "var(--color-primary-surface)",
+            borderColor: "var(--color-primary-border)",
           }}
         >
           <div>
@@ -1619,6 +1620,7 @@ export function ContentManager({
       {effectiveActiveTab === "tema" ? (
         <ThemeEditor
           theme={draft.theme}
+          templateBundles={templateBundles}
           fieldErrors={fieldErrors}
           onChange={(nextTheme) =>
             setDraft((prev) => ({ ...prev, theme: nextTheme }))
@@ -1880,12 +1882,12 @@ export function ContentManager({
 
           {!isDirectActionTab || isDirty ? (
             <div
-              className="pointer-events-auto flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-2.5 shadow-lg sm:px-5"
+              className="pointer-events-auto flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-2.5 shadow-[0_8px_24px_rgba(28,25,23,0.08)] sm:px-5"
               style={{
-                backgroundColor: "var(--color-secondary)",
+                backgroundColor: "var(--color-primary-surface)",
                 borderColor: isDirty
                   ? "var(--color-primary)"
-                  : "color-mix(in srgb, var(--color-primary) 30%, transparent)",
+                  : "var(--color-primary-border)",
               }}
             >
               <div className="min-w-0 text-xs sm:text-sm">

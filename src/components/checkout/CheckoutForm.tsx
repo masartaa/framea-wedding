@@ -10,11 +10,13 @@ import {
 } from "@/lib/platform-settings";
 import {
   TEMPLATE_BUNDLES,
+  type TemplateBundleDefinition,
   type TemplateBundleId,
 } from "@/lib/theme-presets";
 
 interface CheckoutFormProps {
   pricing: PlatformPricingView;
+  templateBundles?: ReadonlyArray<TemplateBundleDefinition>;
   midtransReady: boolean;
   isMidtransProduction: boolean;
 }
@@ -27,18 +29,14 @@ interface AppliedReferral {
   summaryLabel: string;
 }
 
-function isValidTemplateId(value: string | null): value is TemplateBundleId {
-  if (!value) {
-    return false;
-  }
-  return TEMPLATE_BUNDLES.some((bundle) => bundle.id === value);
-}
-
 export function CheckoutForm({
   pricing,
+  templateBundles = TEMPLATE_BUNDLES,
   midtransReady,
   isMidtransProduction,
 }: CheckoutFormProps) {
+  const bundles =
+    templateBundles.length > 0 ? templateBundles : TEMPLATE_BUNDLES;
   const [templateId, setTemplateId] =
     useState<TemplateBundleId>("amplop-klasik");
   const [groomNickname, setGroomNickname] = useState("");
@@ -71,7 +69,7 @@ export function CheckoutForm({
     const params = new URLSearchParams(window.location.search);
     const fromTemplate = params.get("template");
     const fromRef = params.get("ref") ?? params.get("kode");
-    if (isValidTemplateId(fromTemplate)) {
+    if (fromTemplate && bundles.some((bundle) => bundle.id === fromTemplate)) {
       const frame = requestAnimationFrame(() => {
         setTemplateId(fromTemplate);
       });
@@ -84,11 +82,10 @@ export function CheckoutForm({
       return () => cancelAnimationFrame(frame);
     }
     return undefined;
-  }, []);
+  }, [bundles]);
 
   const selectedTemplate =
-    TEMPLATE_BUNDLES.find((item) => item.id === templateId) ??
-    TEMPLATE_BUNDLES[0];
+    bundles.find((item) => item.id === templateId) ?? bundles[0];
 
   const handleNicknameChange = (which: "groom" | "bride", nextValue: string) => {
     const nextGroom = which === "groom" ? nextValue : groomNickname;
@@ -374,11 +371,10 @@ export function CheckoutForm({
         {/* Step 1: Choose Template */}
         <section
           aria-labelledby="checkout-step-template"
-          className="rounded-2xl border p-5 sm:p-6"
+          className="rounded-2xl border p-5 shadow-[0_1px_2px_rgba(28,25,23,0.04)] sm:p-6"
           style={{
-            backgroundColor: "var(--color-secondary)",
-            borderColor:
-              "color-mix(in srgb, var(--color-primary) 26%, transparent)",
+            backgroundColor: "var(--color-primary-surface)",
+            borderColor: "var(--color-primary-border)",
           }}
         >
           <p
@@ -403,7 +399,7 @@ export function CheckoutForm({
             aria-label="Pilihan template undangan"
             className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2"
           >
-            {TEMPLATE_BUNDLES.map((bundle) => {
+            {bundles.map((bundle) => {
               const isSelected = bundle.id === templateId;
               return (
                 <button
@@ -412,14 +408,14 @@ export function CheckoutForm({
                   role="radio"
                   aria-checked={isSelected}
                   onClick={() => setTemplateId(bundle.id)}
-                  className="flex min-h-11 items-center gap-3 rounded-xl border p-3 text-left transition-colors hover:bg-[var(--color-primary-surface)]"
+                  className="flex min-h-11 items-center gap-3 rounded-xl border p-3 text-left transition-colors hover:bg-[var(--color-secondary)]"
                   style={{
                     backgroundColor: isSelected
-                      ? "var(--color-primary-surface)"
+                      ? "var(--color-secondary)"
                       : "var(--color-background)",
                     borderColor: isSelected
                       ? "var(--color-primary)"
-                      : "color-mix(in srgb, var(--color-primary) 22%, transparent)",
+                      : "var(--color-primary-border)",
                     borderWidth: isSelected ? "2px" : "1px",
                   }}
                 >
@@ -451,11 +447,10 @@ export function CheckoutForm({
         {/* Step 2: Couple & Access */}
         <section
           aria-labelledby="checkout-step-access"
-          className="rounded-2xl border p-5 sm:p-6"
+          className="rounded-2xl border p-5 shadow-[0_1px_2px_rgba(28,25,23,0.04)] sm:p-6"
           style={{
-            backgroundColor: "var(--color-secondary)",
-            borderColor:
-              "color-mix(in srgb, var(--color-primary) 26%, transparent)",
+            backgroundColor: "var(--color-primary-surface)",
+            borderColor: "var(--color-primary-border)",
           }}
         >
           <p
@@ -657,11 +652,10 @@ export function CheckoutForm({
         {/* Step 3: Contact Info */}
         <section
           aria-labelledby="checkout-step-contact"
-          className="rounded-2xl border p-5 sm:p-6"
+          className="rounded-2xl border p-5 shadow-[0_1px_2px_rgba(28,25,23,0.04)] sm:p-6"
           style={{
-            backgroundColor: "var(--color-secondary)",
-            borderColor:
-              "color-mix(in srgb, var(--color-primary) 26%, transparent)",
+            backgroundColor: "var(--color-primary-surface)",
+            borderColor: "var(--color-primary-border)",
           }}
         >
           <p
@@ -780,9 +774,9 @@ export function CheckoutForm({
       {/* Sticky Order Summary & Referral Box */}
       <aside className="space-y-4 lg:sticky lg:top-24 lg:col-span-5">
         <div
-          className="rounded-2xl border p-5 sm:p-6"
+          className="rounded-2xl border p-5 shadow-[0_2px_8px_rgba(28,25,23,0.05)] sm:p-6"
           style={{
-            backgroundColor: "var(--color-secondary)",
+            backgroundColor: "var(--color-primary-surface)",
             borderColor:
               "color-mix(in srgb, var(--color-primary) 38%, transparent)",
           }}

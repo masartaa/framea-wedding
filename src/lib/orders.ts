@@ -15,10 +15,8 @@ import {
   mapMidtransStatusToOrderStatus,
 } from "@/lib/midtrans";
 import { formatRupiah } from "@/lib/platform-settings";
-import {
-  TEMPLATE_BUNDLES,
-  type TemplateBundleId,
-} from "@/lib/theme-presets";
+import { findTemplateBundleById } from "@/lib/custom-themes";
+import { TEMPLATE_BUNDLES } from "@/lib/theme-presets";
 
 export type OrderStatus = "pending" | "paid" | "expired" | "failed";
 
@@ -249,15 +247,13 @@ export async function validateReferralCodeForCheckout(
   };
 }
 
-function buildInitialConfigForOrder(params: {
+async function buildInitialConfigForOrder(params: {
   groomNickname: string;
   brideNickname: string;
   templateId: string;
-}): SiteConfig {
+}): Promise<SiteConfig> {
   const bundle =
-    TEMPLATE_BUNDLES.find(
-      (item) => item.id === (params.templateId as TemplateBundleId)
-    ) ?? TEMPLATE_BUNDLES[0];
+    (await findTemplateBundleById(params.templateId)) ?? TEMPLATE_BUNDLES[0];
 
   return {
     ...DEFAULT_SITE_CONFIG,
@@ -280,6 +276,9 @@ function buildInitialConfigForOrder(params: {
       fonts: { ...bundle.theme.fonts },
       layout: { ...bundle.theme.layout },
       ornaments: bundle.theme.ornaments,
+      customAssets: bundle.theme.customAssets
+        ? { ...bundle.theme.customAssets }
+        : undefined,
     },
   };
 }
@@ -375,7 +374,7 @@ export async function fulfillPaidOrder(
     if (existingBySlug) {
       invitationId = existingBySlug.id;
     } else {
-      const initialConfig = buildInitialConfigForOrder({
+      const initialConfig = await buildInitialConfigForOrder({
         groomNickname: orderRow.groomNickname,
         brideNickname: orderRow.brideNickname,
         templateId: orderRow.templateId,

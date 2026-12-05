@@ -32,11 +32,11 @@ export default async function AdminDashboardLayout({
       }}
     >
       <header
-        className="sticky top-0 z-30 border-b"
+        className="sticky top-0 z-30 border-b backdrop-blur-md"
         style={{
-          backgroundColor: "var(--color-secondary)",
-          borderColor:
-            "color-mix(in srgb, var(--color-primary) 26%, transparent)",
+          backgroundColor:
+            "color-mix(in srgb, var(--color-primary-surface) 92%, transparent)",
+          borderColor: "var(--color-primary-border)",
         }}
       >
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
@@ -55,9 +55,8 @@ export default async function AdminDashboardLayout({
             <span
               className="rounded-md border px-2 py-0.5 text-xs font-medium"
               style={{
-                backgroundColor: "var(--color-primary-surface)",
-                borderColor:
-                  "color-mix(in srgb, var(--color-primary) 30%, transparent)",
+                backgroundColor: "var(--color-secondary)",
+                borderColor: "var(--color-primary-border)",
                 color: "var(--color-accent)",
               }}
             >
