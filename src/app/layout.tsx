@@ -7,6 +7,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_ORIGIN),
   title: "Framea Wedding Invitation",
   description: "Undangan pernikahan digital Framea Wedding Invitation.",
+  verification: {
+    google: "1NjcyAep8-rif9iO1ABuQpB4wbUfwqm6yt8ZT27mYvg",
+  },
   robots: {
     index: false,
     follow: false,
