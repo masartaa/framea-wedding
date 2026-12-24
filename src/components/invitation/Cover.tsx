@@ -84,7 +84,7 @@ export function Cover({
   const brideNick = config.couple.bride.nickname;
   const monogram = `${getInitials(groomNick)}&${getInitials(brideNick)}`;
   const isHidden = !previewMode && isOpened;
-  const CoupleHeading = isHidden ? "p" : "h1";
+  const CoupleHeading = isHidden || demoMode ? "p" : "h1";
 
   const isSplitGate = !previewMode && coverAnimation === "split-gate";
   const isEnvelopeUnfold = !previewMode && coverAnimation === "envelope-unfold";

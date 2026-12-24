@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ALL_FONT_VARIABLES } from "@/lib/fonts";
+import { BASE_FONT_VARIABLES } from "@/lib/fonts";
 import { SITE_ORIGIN } from "@/lib/marketing";
 import "./globals.css";
 
@@ -19,7 +19,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={ALL_FONT_VARIABLES}>
+    <html lang="id" className={BASE_FONT_VARIABLES}>
       <body className="min-h-dvh antialiased">{children}</body>
     </html>
   );

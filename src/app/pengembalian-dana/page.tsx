@@ -7,9 +7,21 @@ export const metadata: Metadata = {
   title: "Kebijakan Pengembalian Dana | Framea Wedding Invitation",
   description:
     "Ketentuan pembatalan pesanan, syarat kelayakan pengembalian dana (refund), prosedur pengajuan, dan estimasi waktu proses di Framea Wedding Invitation.",
+  alternates: {
+    canonical: "/pengembalian-dana",
+  },
   robots: {
     index: true,
     follow: true,
+  },
+  openGraph: {
+    title: "Kebijakan Pengembalian Dana | Framea Wedding Invitation",
+    description:
+      "Ketentuan pembatalan pesanan dan pengembalian dana (refund) layanan Framea Wedding Invitation.",
+    url: "/pengembalian-dana",
+    type: "website",
+    locale: "id_ID",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
   },
 };
 

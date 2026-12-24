@@ -10,10 +10,22 @@ import {
 export const metadata: Metadata = {
   title: "Syarat & Ketentuan | Framea Wedding Invitation",
   description:
-    "Syarat dan ketentuan penggunaan layanan undangan pernikahan digital Framea Wedding Invitation, mencakup lisensi, pembayaran, hak kekayaan intelektual, dan kewajiban pengguna.",
+    "Syarat dan ketentuan layanan undangan pernikahan digital Framea, mencakup lisensi, pembayaran online, hak kekayaan intelektual, dan kewajiban pengguna.",
+  alternates: {
+    canonical: "/syarat-ketentuan",
+  },
   robots: {
     index: true,
     follow: true,
+  },
+  openGraph: {
+    title: "Syarat & Ketentuan | Framea Wedding Invitation",
+    description:
+      "Syarat dan ketentuan layanan undangan pernikahan digital Framea Wedding Invitation.",
+    url: "/syarat-ketentuan",
+    type: "website",
+    locale: "id_ID",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
   },
 };
 

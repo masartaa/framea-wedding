@@ -5,6 +5,7 @@ import { EnvelopeSealIllustration } from "@/components/landing/EditorialArtwork"
 import { LandingHeaderNav } from "@/components/landing/LandingHeaderNav";
 import { LandingShowcase } from "@/components/landing/LandingShowcase";
 import { SiteFooter } from "@/components/landing/SiteFooter";
+import { CONTACT_INFO, SITE_ORIGIN } from "@/lib/marketing";
 import {
   buildWhatsAppLinkWithNumber,
   getPlatformPricingView,
@@ -14,7 +15,10 @@ import { TEMPLATE_BUNDLES } from "@/lib/theme-presets";
 export const metadata: Metadata = {
   title: "Framea Wedding Invitation | Undangan Pernikahan Digital",
   description:
-    "Undangan pernikahan digital bergaya kartu cetak yang ringan dibuka dari WhatsApp, lengkap dengan 10 template siap pakai, animasi buka amplop & belah pintu, tautan nama tamu personal, RSVP, ucapan, dan panel edit mandiri.",
+    "Undangan pernikahan digital ringan untuk WhatsApp mulai Rp47.000. 10 template siap pakai, animasi buka 3D, tautan tamu personal, RSVP, dan panel edit HP.",
+  alternates: {
+    canonical: "/",
+  },
   robots: {
     index: true,
     follow: true,
@@ -22,11 +26,55 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Framea Wedding Invitation | Undangan Pernikahan Digital",
     description:
-      "Koleksi 10 template undangan digital (Amplop Segel, Islami Zamrud, Jawa Sogan, hingga Editorial Monokrom) dengan tautan tamu personal, RSVP, dan panel pasangan sendiri.",
+      "Koleksi 10 template undangan digital (Amplop Segel, Islami Zamrud, Jawa Sogan, hingga Editorial Monokrom) dengan tautan tamu personal, RSVP, dan panel edit mandiri.",
+    url: "/",
     type: "website",
     locale: "id_ID",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "Framea Wedding Invitation - Undangan Pernikahan Digital",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Framea Wedding Invitation | Undangan Pernikahan Digital",
+    description:
+      "Undangan pernikahan digital ringan untuk WhatsApp mulai Rp47.000 dengan 10 template siap pakai dan panel edit mandiri.",
+    images: ["/opengraph-image"],
   },
 };
+
+const BUYER_FAQS: ReadonlyArray<{ question: string; answer: string }> = [
+  {
+    question: "Apakah harga sudah termasuk semua template dan fitur tanpa biaya perpanjangan?",
+    answer:
+      "Ya. Satu kali pembayaran sudah mencakup akses penuh ke seluruh 10 template siap pakai, 9 palet warna, animasi buka 3D, daftar tamu WhatsApp personal, RSVP, buku ucapan, dan amplop digital tanpa biaya langganan bulanan.",
+  },
+  {
+    question: "Berapa lama undangan aktif setelah pembayaran?",
+    answer:
+      "Kurang dari 1 menit. Setelah pembayaran via QRIS atau metode online Midtrans terkonfirmasi otomatis, tautan undangan dan panel pemilik langsung aktif dan bisa segera Anda isi dari HP.",
+  },
+  {
+    question: "Apakah mempelai bisa mengedit teks, foto, dan nama tamu sendiri?",
+    answer:
+      "Bisa. Setiap pasangan mendapat panel pemilik tersendiri yang ramah layar HP untuk mengubah jadwal acara, foto galeri, tema warna, musik latar, serta membuat pesan WhatsApp personal untuk setiap tamu kapan saja.",
+  },
+  {
+    question: "Apakah undangan pernikahan saya bisa muncul di pencarian Google?",
+    answer:
+      "Tidak. Demi privasi keluarga, setiap tautan undangan klien dipasang pengaturan tidak terindeks dan tidak ditampilkan di hasil pencarian Google, serta mendukung kode akses unik per tamu.",
+  },
+  {
+    question: "Bagaimana jika saya ingin mengganti lagu latar atau jadwal acara setelah disebar?",
+    answer:
+      "Anda cukup masuk ke panel pemilik dan menyimpan perubahannya. Tautan undangan yang sudah terlanjur dibagikan ke tamu akan otomatis menampilkan data dan musik terbaru tanpa perlu mengirim link ulang.",
+  },
+];
 
 function getAnimationLabel(coverAnimation: string | undefined): string {
   if (coverAnimation === "envelope-unfold") {
@@ -55,6 +103,52 @@ export default async function FrameaLandingPage() {
   const featuredTemplates = TEMPLATE_BUNDLES.slice(0, 2);
   const catalogTemplates = TEMPLATE_BUNDLES.slice(2);
 
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${SITE_ORIGIN}/#organization`,
+        name: CONTACT_INFO.brandName,
+        url: `${SITE_ORIGIN}/`,
+        logo: `${SITE_ORIGIN}/icon.svg`,
+        email: CONTACT_INFO.email,
+        contactPoint: {
+          "@type": "ContactPoint",
+          telephone: CONTACT_INFO.whatsappDisplay,
+          contactType: "customer service",
+          areaServed: "ID",
+          availableLanguage: ["Indonesian"],
+        },
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_ORIGIN}/#website`,
+        name: CONTACT_INFO.brandName,
+        url: `${SITE_ORIGIN}/`,
+        inLanguage: "id-ID",
+        publisher: { "@id": `${SITE_ORIGIN}/#organization` },
+      },
+      {
+        "@type": "Product",
+        "@id": `${SITE_ORIGIN}/#product`,
+        name: "Paket Undangan Pernikahan Digital Framea",
+        description:
+          "Undangan pernikahan digital mobile-first dengan 10 template siap pakai, animasi buka 3D, tautan nama tamu personal, RSVP, buku ucapan, amplop digital, dan panel edit mandiri.",
+        image: `${SITE_ORIGIN}/opengraph-image`,
+        brand: { "@id": `${SITE_ORIGIN}/#organization` },
+        offers: {
+          "@type": "Offer",
+          url: `${SITE_ORIGIN}/pesan`,
+          priceCurrency: "IDR",
+          price: String(pricing.promoPrice),
+          availability: "https://schema.org/InStock",
+          seller: { "@id": `${SITE_ORIGIN}/#organization` },
+        },
+      },
+    ],
+  };
+
   return (
     <div
       className="admin-monochrome flex min-h-dvh w-full flex-col"
@@ -63,6 +157,9 @@ export default async function FrameaLandingPage() {
         color: "var(--color-text)",
       }}
     >
+      <script type="application/ld+json">
+        {JSON.stringify(structuredData).replace(/</g, "\\u003c")}
+      </script>
       <LandingHeaderNav />
 
       <main className="flex-1">
@@ -761,7 +858,62 @@ export default async function FrameaLandingPage() {
           </div>
         </section>
 
-        {/* Section 5: Atelier Owner Portal Band */}
+        {/* Section 5: FAQ Calon Pengantin */}
+        <section
+          id="faq"
+          aria-labelledby="judul-faq"
+          className="border-t"
+          style={{
+            borderColor:
+              "color-mix(in srgb, var(--color-primary) 18%, transparent)",
+          }}
+        >
+          <div className="mx-auto w-full max-w-5xl px-5 py-14 sm:px-8 sm:py-20">
+            <div className="max-w-xl">
+              <p
+                className="text-xs font-semibold"
+                style={{ color: "var(--color-accent)" }}
+              >
+                Pertanyaan umum calon pengantin
+              </p>
+              <h2
+                id="judul-faq"
+                className="font-heading mt-2 text-2xl leading-snug font-semibold sm:text-3xl"
+              >
+                Hal yang sering ditanyakan sebelum memesan.
+              </h2>
+            </div>
+
+            <div className="mt-8 space-y-3">
+              {BUYER_FAQS.map((item) => (
+                <details
+                  key={item.question}
+                  className="group rounded-2xl border p-5"
+                  style={{
+                    backgroundColor: "var(--color-primary-surface)",
+                    borderColor: "var(--color-primary-border)",
+                  }}
+                >
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold sm:text-base">
+                    <span>{item.question}</span>
+                    <span
+                      aria-hidden="true"
+                      className="shrink-0 text-lg leading-none transition-transform group-open:rotate-45"
+                      style={{ color: "var(--color-accent)" }}
+                    >
+                      +
+                    </span>
+                  </summary>
+                  <p className="mt-3 text-sm leading-relaxed opacity-80">
+                    {item.answer}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Section 6: Atelier Owner Portal Band */}
         <section
           aria-labelledby="panel-pemilik-heading"
           className="mx-auto w-full max-w-5xl px-5 py-12 sm:px-8 sm:py-16"

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { EXTRA_THEME_FONT_VARIABLES } from "@/lib/fonts";
 
 export const metadata: Metadata = {
   title: "Admin | Framea Wedding Invitation",
@@ -14,5 +15,9 @@ export default function AdminRootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return <div className="admin-monochrome min-h-dvh">{children}</div>;
+  return (
+    <div className={`admin-monochrome min-h-dvh ${EXTRA_THEME_FONT_VARIABLES}`}>
+      {children}
+    </div>
+  );
 }

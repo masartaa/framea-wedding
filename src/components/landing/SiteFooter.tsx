@@ -75,6 +75,14 @@ export function SiteFooter() {
             <ul className="mt-2.5 space-y-0.5 text-sm">
               <li>
                 <Link
+                  href="/pesan"
+                  className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
+                >
+                  Pesan Undangan
+                </Link>
+              </li>
+              <li>
+                <Link
                   href="/contoh"
                   className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
                 >

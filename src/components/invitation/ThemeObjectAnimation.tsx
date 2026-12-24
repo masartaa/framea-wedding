@@ -57,7 +57,7 @@ export function ThemeObjectAnimation({
       >
         {/* Hanging Left & Right Islamic Fanoos Lanterns */}
         <Image
-          src="/assets/themes/islami/fanoos-lantern.png"
+          src="/assets/themes/islami/fanoos-lantern.webp"
           alt=""
           width={256}
           height={256}
@@ -69,7 +69,7 @@ export function ThemeObjectAnimation({
           }`}
         />
         <Image
-          src="/assets/themes/islami/fanoos-lantern.png"
+          src="/assets/themes/islami/fanoos-lantern.webp"
           alt=""
           width={256}
           height={256}

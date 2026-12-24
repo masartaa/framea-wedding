@@ -88,6 +88,9 @@ export function DemoInvitationExperience() {
 
   return (
     <div className="min-h-dvh w-full">
+      <h1 className="sr-only">
+        Contoh Undangan Pernikahan Digital Framea
+      </h1>
       <div
         role="region"
         aria-label="Kontrol halaman contoh undangan"

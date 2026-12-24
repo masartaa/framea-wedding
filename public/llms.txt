@@ -1,0 +1,36 @@
+# Framea Wedding Invitation
+
+> Layanan undangan pernikahan digital bergaya kartu cetak yang ringan dibuka dari WhatsApp, dengan 10 template siap pakai, animasi buka 3D, tautan nama tamu personal, RSVP, ucapan, amplop digital, dan panel edit mandiri dari HP.
+
+## Ringkasan Produk
+- **Nama Layanan:** Framea Wedding Invitation
+- **Situs Resmi:** https://frameainvitation.my.id
+- **Target Pengguna:** Calon pengantin di Indonesia
+- **Harga:** Promo Rp47.000 (harga normal Rp110.000, hemat Rp63.000 / diskon 57%), bayar sekali tanpa biaya perpanjangan.
+- **Aktivasi:** Otomatis kurang dari 1 menit setelah pembayaran online via QRIS / Midtrans.
+- **Privasi:** Setiap undangan klien memiliki tautan privat tersendiri dan tidak diindeks oleh mesin pencari.
+
+## Koleksi Template & Kustomisasi
+- **10 Template Siap Pakai:** Amplop Segel Klasik, Islami Zamrud, Jawa Sogan, Editorial Monokrom, dan koleksi tema lainnya.
+- **Kustomisasi:** 9 palet warna, 6 pasangan font, 7 gaya sampul dengan 4 animasi buka 3D (Amplop 3D, Pintu Gebyok 3D, Buka Buku 3D, Tirai Naik), serta 9 motif latar.
+
+## Fitur Utama
+- Sampul personal menyapa nama tamu dengan tautan berkode unik dan template pesan WhatsApp.
+- Rangkaian hingga 6 acara (Akad, Resepsi, Ngunduh Mantu) lengkap dengan jadwal, zona waktu, alamat, dan tombol Google Maps.
+- Profil mempelai, linimasa Kisah Kami (hingga 8 momen), dan galeri foto slideshow (hingga 6 foto) dengan pemotong gambar bawaan.
+- Musik latar (preset atau unggah lagu sendiri) yang mulai diputar saat tamu membuka undangan.
+- Amplop digital / Tanda Kasih (nomor rekening, QRIS, alamat pengiriman kado dengan salin cepat).
+- Konfirmasi kehadiran (RSVP) dan buku ucapan dengan moderasi dari panel pemilik di HP.
+
+## Halaman Publik
+- [Beranda & Katalog Template](https://frameainvitation.my.id/): Ringkasan fitur, katalog 10 template, pratinjau interaktif, harga, dan FAQ calon pengantin.
+- [Contoh Undangan Interaktif](https://frameainvitation.my.id/contoh): Demo langsung seluruh 10 template, animasi buka sampul, dan simulasi nama tamu.
+- [Pesan Undangan Mandiri](https://frameainvitation.my.id/pesan): Form pemesanan langsung dengan pemilihan template, slug tautan, dan pembayaran online.
+- [Syarat & Ketentuan](https://frameainvitation.my.id/syarat-ketentuan): Ketentuan penggunaan layanan dan lisensi.
+- [Kebijakan Privasi](https://frameainvitation.my.id/privasi): Kebijakan pengelolaan dan perlindungan data mempelai serta tamu.
+- [Kebijakan Pengembalian Dana](https://frameainvitation.my.id/pengembalian-dana): Syarat dan prosedur pembatalan serta refund.
+
+## Kontak Resmi
+- **Email:** frameavisual.id@gmail.com
+- **WhatsApp:** +62858-3322-3244
+- **Wilayah Layanan:** Indonesia

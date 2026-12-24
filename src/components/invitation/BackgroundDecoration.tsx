@@ -185,7 +185,7 @@ export function BackgroundDecoration({
         style={{ color: "var(--color-primary)" }}
       >
         <Image
-          src="/assets/themes/islami/mihrab-frame.png"
+          src="/assets/themes/islami/mihrab-frame.webp"
           alt=""
           fill
           sizes="(max-width: 640px) 100vw, 512px"

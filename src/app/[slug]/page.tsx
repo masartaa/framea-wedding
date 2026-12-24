@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { InvitationShell } from "@/components/invitation/InvitationShell";
+import { EXTRA_THEME_FONT_VARIABLES } from "@/lib/fonts";
 import { formatEventDateFull, isSafeExternalUrl } from "@/lib/format";
 import {
   extractFirstQueryValue,
@@ -111,11 +112,13 @@ export default async function InvitationBySlugPage({
   }
 
   return (
-    <InvitationShell
-      config={invitation.config}
-      invitationSlug={invitation.slug}
-      guestName={access.guestName}
-      guestCredential={guestCredential}
-    />
+    <div className={EXTRA_THEME_FONT_VARIABLES}>
+      <InvitationShell
+        config={invitation.config}
+        invitationSlug={invitation.slug}
+        guestName={access.guestName}
+        guestCredential={guestCredential}
+      />
+    </div>
   );
 }

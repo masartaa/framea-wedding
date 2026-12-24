@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CheckoutForm } from "@/components/checkout/CheckoutForm";
 import { LandingHeaderNav } from "@/components/landing/LandingHeaderNav";
 import { SiteFooter } from "@/components/landing/SiteFooter";
+import { SITE_ORIGIN } from "@/lib/marketing";
 import {
   isMidtransConfigured,
   isMidtransProduction,
@@ -12,10 +13,36 @@ import { getPlatformPricingView } from "@/lib/platform-settings";
 export const metadata: Metadata = {
   title: "Pesan Undangan Digital | Framea Wedding Invitation",
   description:
-    "Pesan dan aktifkan undangan pernikahan digital Framea secara mandiri dengan pembayaran online Midtrans.",
+    "Pesan undangan pernikahan digital Framea mulai Rp47.000. Pilih dari 10 template siap pakai, bayar via QRIS/Midtrans, dan panel edit langsung aktif.",
+  alternates: {
+    canonical: "/pesan",
+  },
   robots: {
     index: true,
     follow: true,
+  },
+  openGraph: {
+    title: "Pesan Undangan Digital | Framea Wedding Invitation",
+    description:
+      "Pesan undangan pernikahan digital Framea secara mandiri. Pilih template, tentukan tautan sendiri, bayar via QRIS/Midtrans, langsung aktif.",
+    url: "/pesan",
+    type: "website",
+    locale: "id_ID",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "Pesan Undangan Pernikahan Digital Framea",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Pesan Undangan Digital | Framea Wedding Invitation",
+    description:
+      "Pesan undangan pernikahan digital Framea mulai Rp47.000, aktif otomatis < 1 menit.",
+    images: ["/opengraph-image"],
   },
 };
 
@@ -23,6 +50,25 @@ export default async function CheckoutPage() {
   const pricing = await getPlatformPricingView();
   const midtransReady = isMidtransConfigured();
   const isProdMidtrans = isMidtransProduction();
+
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Beranda",
+        item: `${SITE_ORIGIN}/`,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Pesan Undangan",
+        item: `${SITE_ORIGIN}/pesan`,
+      },
+    ],
+  };
 
   return (
     <div
@@ -32,6 +78,9 @@ export default async function CheckoutPage() {
         color: "var(--color-text)",
       }}
     >
+      <script type="application/ld+json">
+        {JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c")}
+      </script>
       <LandingHeaderNav />
 
       <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-8 sm:px-8 sm:py-12">
@@ -74,6 +123,79 @@ export default async function CheckoutPage() {
           midtransReady={midtransReady}
           isMidtransProduction={isProdMidtrans}
         />
+
+        <section
+          aria-labelledby="ringkasan-paket-heading"
+          className="mt-12 border-t pt-8"
+          style={{
+            borderColor:
+              "color-mix(in srgb, var(--color-primary) 20%, transparent)",
+          }}
+        >
+          <h2
+            id="ringkasan-paket-heading"
+            className="font-heading text-xl font-semibold sm:text-2xl"
+          >
+            Yang Anda Dapatkan Setelah Pembayaran
+          </h2>
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div
+              className="rounded-2xl border p-4"
+              style={{
+                backgroundColor: "var(--color-primary-surface)",
+                borderColor: "var(--color-primary-border)",
+              }}
+            >
+              <h3 className="text-sm font-semibold">Aktif Otomatis &lt; 1 Menit</h3>
+              <p className="mt-1.5 text-xs leading-relaxed opacity-80">
+                Begitu pembayaran QRIS atau transfer virtual account Midtrans
+                terkonfirmasi, tautan undangan dan akses panel pemilik langsung
+                aktif tanpa menunggu antrean admin.
+              </p>
+            </div>
+            <div
+              className="rounded-2xl border p-4"
+              style={{
+                backgroundColor: "var(--color-primary-surface)",
+                borderColor: "var(--color-primary-border)",
+              }}
+            >
+              <h3 className="text-sm font-semibold">Edit Sepuasnya dari HP</h3>
+              <p className="mt-1.5 text-xs leading-relaxed opacity-80">
+                Ganti template di antara 10 koleksi, atur hingga 6 jadwal acara
+                dengan Google Maps, unggah foto galeri, rekening/QRIS tanda
+                kasih, dan buat pesan WhatsApp personal per tamu kapan saja.
+              </p>
+            </div>
+            <div
+              className="rounded-2xl border p-4"
+              style={{
+                backgroundColor: "var(--color-primary-surface)",
+                borderColor: "var(--color-primary-border)",
+              }}
+            >
+              <h3 className="text-sm font-semibold">Privat &amp; Transparan</h3>
+              <p className="mt-1.5 text-xs leading-relaxed opacity-80">
+                Tautan undangan klien tidak diindeks Google. Pembayaran satu
+                kali tanpa biaya perpanjangan, dilindungi{" "}
+                <Link
+                  href="/pengembalian-dana"
+                  className="font-medium underline underline-offset-4"
+                >
+                  kebijakan pengembalian dana
+                </Link>{" "}
+                dan{" "}
+                <Link
+                  href="/privasi"
+                  className="font-medium underline underline-offset-4"
+                >
+                  kebijakan privasi
+                </Link>
+                .
+              </p>
+            </div>
+          </div>
+        </section>
       </main>
 
       <SiteFooter />

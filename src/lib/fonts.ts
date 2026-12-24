@@ -89,15 +89,23 @@ const nunitoSans = Nunito_Sans({
   preload: false,
 });
 
-export const ALL_FONT_VARIABLES = [
+export const BASE_FONT_VARIABLES = [
   playfairDisplay.variable,
+  inter.variable,
+].join(" ");
+
+export const EXTRA_THEME_FONT_VARIABLES = [
   cormorantGaramond.variable,
   lora.variable,
   dmSerifDisplay.variable,
   cinzel.variable,
   plusJakartaSans.variable,
-  inter.variable,
   lato.variable,
   sourceSans3.variable,
   nunitoSans.variable,
+].join(" ");
+
+export const ALL_FONT_VARIABLES = [
+  BASE_FONT_VARIABLES,
+  EXTRA_THEME_FONT_VARIABLES,
 ].join(" ");

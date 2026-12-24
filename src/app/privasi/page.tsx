@@ -6,10 +6,22 @@ import { buildWhatsAppOrderUrl, CONTACT_INFO } from "@/lib/marketing";
 export const metadata: Metadata = {
   title: "Kebijakan Privasi | Framea Wedding Invitation",
   description:
-    "Penjelasan bagaimana Framea Wedding Invitation mengumpulkan, menyimpan, melindungi, dan menghapus data mempelai, media undangan, RSVP, serta informasi transaksi.",
+    "Cara Framea Wedding Invitation mengumpulkan, menyimpan, melindungi, dan menghapus data mempelai, media undangan, RSVP, serta informasi transaksi.",
+  alternates: {
+    canonical: "/privasi",
+  },
   robots: {
     index: true,
     follow: true,
+  },
+  openGraph: {
+    title: "Kebijakan Privasi | Framea Wedding Invitation",
+    description:
+      "Kebijakan privasi dan perlindungan data mempelai serta tamu di Framea Wedding Invitation.",
+    url: "/privasi",
+    type: "website",
+    locale: "id_ID",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
   },
 };
 

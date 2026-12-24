@@ -117,6 +117,7 @@ export function InvitationShell({
             shortDate={shortDate}
             targetTimestamp={targetTimestamp}
             animateEntrance={previewMode || isOpened}
+            demoMode={demoMode}
           />
         );
       case "mempelai":
@@ -257,6 +258,7 @@ interface HeroSectionProps {
   shortDate: string;
   targetTimestamp: number;
   animateEntrance: boolean;
+  demoMode?: boolean;
 }
 
 function HeroSection({
@@ -264,8 +266,9 @@ function HeroSection({
   shortDate,
   targetTimestamp,
   animateEntrance,
+  demoMode = false,
 }: HeroSectionProps) {
-  const HeadingTag = animateEntrance ? "h1" : "h2";
+  const HeadingTag = !demoMode && animateEntrance ? "h1" : "h2";
   const sceneKind = resolveThemeScene(config.theme.layout.backgroundPattern);
   const isJavaneseScene = sceneKind === "javanese";
   const isIslamicScene = sceneKind === "islamic";
@@ -307,7 +310,7 @@ function HeroSection({
           }`}
         >
           <Image
-            src="/assets/themes/islami/rub-el-hizb-ornament.png"
+            src="/assets/themes/islami/rub-el-hizb-ornament.webp"
             alt=""
             width={480}
             height={268}

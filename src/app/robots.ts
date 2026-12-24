@@ -8,15 +8,17 @@ export default function robots(): MetadataRoute.Robots {
       allow: [
         "/$",
         "/contoh",
+        "/pesan",
         "/syarat-ketentuan",
         "/privasi",
         "/pengembalian-dana",
+        "/llms.txt",
         "/opengraph-image",
         "/sitemap.xml",
         "/icon.svg",
         "/apple-icon",
       ],
-      disallow: "/",
+      disallow: ["/pesan/status", "/"],
     },
     sitemap: `${SITE_ORIGIN}/sitemap.xml`,
   };
