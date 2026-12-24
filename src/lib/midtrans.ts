@@ -202,14 +202,16 @@ export function verifyMidtransSignature(params: {
   grossAmount: string;
   signatureKey: string;
 }): boolean {
-  const serverKey = process.env.MIDTRANS_SERVER_KEY?.trim();
-  if (!serverKey) {
+  const signingKey =
+    process.env.MIDTRANS_SIGNATURE_SECRET_KEY?.trim() ||
+    process.env.MIDTRANS_SERVER_KEY?.trim();
+  if (!signingKey) {
     return false;
   }
 
   const expectedHex = createHash("sha512")
     .update(
-      `${params.orderId}${params.statusCode}${params.grossAmount}${serverKey}`,
+      `${params.orderId}${params.statusCode}${params.grossAmount}${signingKey}`,
       "utf8"
     )
     .digest("hex");

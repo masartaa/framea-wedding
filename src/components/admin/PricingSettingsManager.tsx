@@ -146,7 +146,8 @@ export function PricingSettingsManager({
               Status Koneksi Midtrans
             </h2>
             <p className="mt-0.5 text-xs opacity-75">
-              Atur kunci <code className="font-mono">MIDTRANS_SERVER_KEY</code>{" "}
+              Atur <code className="font-mono">MIDTRANS_SERVER_KEY</code>,{" "}
+              <code className="font-mono">MIDTRANS_SIGNATURE_SECRET_KEY</code>,
               dan <code className="font-mono">MIDTRANS_IS_PRODUCTION</code> di
               Vercel Environment Variables.
             </p>
