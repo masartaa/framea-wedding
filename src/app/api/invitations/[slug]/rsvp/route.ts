@@ -4,6 +4,7 @@ import { z } from "zod";
 import { getDb } from "@/db";
 import { invitations, rsvps } from "@/db/schema";
 import { siteConfigSchema } from "@/lib/config-schema";
+import { resolveInvitationGuestAccess } from "@/lib/guest-access";
 import {
   isValidInvitationSlug,
   normalizeInvitationSlug,
@@ -35,6 +36,8 @@ const createRsvpSchema = z.object({
     .optional()
     .default(""),
   website: z.string().optional().default(""),
+  guestCode: z.string().trim().max(24).optional(),
+  guestTo: z.string().trim().max(120).optional(),
 });
 
 function sanitizePlainText(input: string): string {
@@ -136,6 +139,25 @@ export async function POST(request: NextRequest, context: RouteContext) {
   }
 
   const parsedConfig = siteConfigSchema.safeParse(invitationRow.data);
+  const requireRegisteredGuest = parsedConfig.success
+    ? parsedConfig.data.guestAccess.requireRegisteredGuest
+    : true;
+
+  const guestAccess = await resolveInvitationGuestAccess({
+    invitationId: invitationRow.id,
+    invitationSlug: normalized,
+    requireRegisteredGuest,
+    codeParam: parsed.data.guestCode,
+    toParam: parsed.data.guestTo,
+    allowAdminSession: true,
+  });
+  if (!guestAccess.allowed) {
+    return NextResponse.json(
+      { error: "Tautan undangan tidak valid atau khusus untuk tamu terdaftar." },
+      { status: 403, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
   const maxGuests = parsedConfig.success
     ? parsedConfig.data.rsvp.maxGuests
     : 5;

@@ -1626,7 +1626,14 @@ export function ContentManager({
       ) : null}
 
       {effectiveActiveTab === "tamu" ? (
-        <GuestsManager invitationSlug={invitationSlug} config={savedConfig} />
+        <GuestsManager
+          invitationSlug={invitationSlug}
+          config={savedConfig}
+          guestAccess={draft.guestAccess}
+          onChangeGuestAccess={(nextGuestAccess) =>
+            setDraft((prev) => ({ ...prev, guestAccess: nextGuestAccess }))
+          }
+        />
       ) : null}
 
       {effectiveActiveTab === "rsvp" ? (

@@ -2,28 +2,49 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { InvitationShell } from "@/components/invitation/InvitationShell";
 import { formatEventDateFull, isSafeExternalUrl } from "@/lib/format";
+import {
+  extractFirstQueryValue,
+  resolveInvitationGuestAccess,
+  type GuestCredential,
+} from "@/lib/guest-access";
 import { getInvitationBySlug } from "@/lib/invitations";
-
-export const revalidate = 300;
 
 interface InvitationPageProps {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
+
+const NOT_FOUND_METADATA: Metadata = {
+  title: "Undangan Tidak Ditemukan | Framea",
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: InvitationPageProps): Promise<Metadata> {
-  const { slug } = await params;
+  const [{ slug }, query] = await Promise.all([params, searchParams]);
   const invitation = await getInvitationBySlug(slug);
 
   if (!invitation) {
-    return {
-      title: "Undangan Tidak Ditemukan | Framea",
-      robots: {
-        index: false,
-        follow: false,
-      },
-    };
+    return NOT_FOUND_METADATA;
+  }
+
+  const access = await resolveInvitationGuestAccess({
+    invitationId: invitation.id,
+    invitationSlug: invitation.slug,
+    requireRegisteredGuest:
+      invitation.config.guestAccess?.requireRegisteredGuest ?? true,
+    codeParam: extractFirstQueryValue(query.k),
+    toParam: extractFirstQueryValue(query.to),
+    allowAdminSession: true,
+  });
+
+  if (!access.allowed) {
+    return NOT_FOUND_METADATA;
   }
 
   const { config } = invitation;
@@ -59,18 +80,42 @@ export async function generateMetadata({
 
 export default async function InvitationBySlugPage({
   params,
+  searchParams,
 }: InvitationPageProps) {
-  const { slug } = await params;
+  const [{ slug }, query] = await Promise.all([params, searchParams]);
   const invitation = await getInvitationBySlug(slug);
 
   if (!invitation) {
     notFound();
   }
 
+  const access = await resolveInvitationGuestAccess({
+    invitationId: invitation.id,
+    invitationSlug: invitation.slug,
+    requireRegisteredGuest:
+      invitation.config.guestAccess?.requireRegisteredGuest ?? true,
+    codeParam: extractFirstQueryValue(query.k),
+    toParam: extractFirstQueryValue(query.to),
+    allowAdminSession: true,
+  });
+
+  if (!access.allowed) {
+    notFound();
+  }
+
+  let guestCredential: GuestCredential | undefined;
+  if (access.source === "code" && access.guestCode) {
+    guestCredential = { k: access.guestCode };
+  } else if (access.source === "legacy_to") {
+    guestCredential = { to: access.guestName };
+  }
+
   return (
     <InvitationShell
       config={invitation.config}
       invitationSlug={invitation.slug}
+      guestName={access.guestName}
+      guestCredential={guestCredential}
     />
   );
 }

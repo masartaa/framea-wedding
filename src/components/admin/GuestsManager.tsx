@@ -14,6 +14,7 @@ interface GuestItem {
   id: number;
   name: string;
   slug: string;
+  code: string;
   createdAt: string;
 }
 
@@ -33,6 +34,8 @@ interface GuestsPostResponse {
 interface GuestsManagerProps {
   invitationSlug: string;
   config: SiteConfig;
+  guestAccess: SiteConfig["guestAccess"];
+  onChangeGuestAccess: (next: SiteConfig["guestAccess"]) => void;
 }
 
 async function copyTextToClipboard(text: string): Promise<boolean> {
@@ -60,7 +63,13 @@ async function copyTextToClipboard(text: string): Promise<boolean> {
   }
 }
 
-export function GuestsManager({ invitationSlug, config }: GuestsManagerProps) {
+export function GuestsManager({
+  invitationSlug,
+  config,
+  guestAccess,
+  onChangeGuestAccess,
+}: GuestsManagerProps) {
+  const requireRegisteredGuest = guestAccess?.requireRegisteredGuest ?? true;
   const apiEndpoint = `/api/admin/invitations/${encodeURIComponent(invitationSlug)}/guests`;
   const [guests, setGuests] = useState<GuestItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -251,8 +260,58 @@ export function GuestsManager({ invitationSlug, config }: GuestsManagerProps) {
         </h2>
         <p className="mt-0.5 text-sm opacity-75">
           Masukkan satu nama atau tempel banyak nama (satu nama per baris) untuk
-          membuat tautan personal dan pesan WhatsApp siap kirim.
+          membuat tautan personal berkode unik dan pesan WhatsApp siap kirim.
         </p>
+      </div>
+
+      <div
+        className="rounded-2xl border p-4"
+        style={{
+          backgroundColor:
+            "color-mix(in srgb, var(--color-secondary) 28%, var(--color-background))",
+          borderColor:
+            "color-mix(in srgb, var(--color-primary) 30%, transparent)",
+        }}
+      >
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <p className="text-sm font-semibold">
+              Batasi Khusus Tamu Terdaftar
+            </p>
+            <p className="text-xs leading-relaxed opacity-80">
+              {requireRegisteredGuest
+                ? `Hanya tautan berkode unik tamu terdaftar (atau tautan lama yang namanya terdaftar) yang dapat membuka /${invitationSlug}. Tautan yang diubah atau tanpa kode akan menampilkan halaman 404.`
+                : `Tautan utama /${invitationSlug} tanpa kode dapat dibuka umum dengan sapaan "Bapak/Ibu/Saudara/i". Tautan dengan kode atau nama tidak terdaftar tetap diblokir.`}
+            </p>
+            <p className="text-[11px] opacity-70">
+              Klik tombol Simpan di bawah halaman setelah mengubah pengaturan
+              akses ini.
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={requireRegisteredGuest}
+            aria-label="Batasi undangan khusus untuk tamu terdaftar"
+            onClick={() =>
+              onChangeGuestAccess({
+                requireRegisteredGuest: !requireRegisteredGuest,
+              })
+            }
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border px-4 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80"
+            style={{
+              backgroundColor: requireRegisteredGuest
+                ? "var(--color-primary)"
+                : "var(--color-background)",
+              borderColor: "var(--color-primary)",
+              color: requireRegisteredGuest
+                ? "var(--color-background)"
+                : "var(--color-text)",
+            }}
+          >
+            <span>{requireRegisteredGuest ? "Aktif (Privat)" : "Nonaktif (Umum)"}</span>
+          </button>
+        </div>
       </div>
 
       {notice ? (
@@ -416,7 +475,7 @@ export function GuestsManager({ invitationSlug, config }: GuestsManagerProps) {
             {filteredGuests.map((guest) => {
               const personalUrl = buildPersonalInvitationUrl(
                 origin,
-                guest.name,
+                guest.code,
                 invitationSlug
               );
               const waMessage = renderWhatsAppMessage(

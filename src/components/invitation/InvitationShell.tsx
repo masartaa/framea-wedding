@@ -33,6 +33,8 @@ import { WishesSection } from "./WishesSection";
 interface InvitationShellProps {
   config: SiteConfig;
   invitationSlug?: string;
+  guestName?: string;
+  guestCredential?: { k?: string; to?: string };
   previewMode?: boolean;
   demoMode?: boolean;
   previewView?: "cover" | "content";
@@ -44,6 +46,8 @@ interface InvitationShellProps {
 export function InvitationShell({
   config,
   invitationSlug,
+  guestName,
+  guestCredential,
   previewMode = false,
   demoMode = false,
   previewView = "content",
@@ -154,6 +158,8 @@ export function InvitationShell({
             previewMode={previewMode}
             demoMode={demoMode}
             invitationSlug={invitationSlug}
+            guestName={guestName}
+            guestCredential={guestCredential}
           />
         );
       case "ucapan":
@@ -164,6 +170,8 @@ export function InvitationShell({
             previewMode={previewMode}
             demoMode={demoMode}
             invitationSlug={invitationSlug}
+            guestName={guestName}
+            guestCredential={guestCredential}
           />
         );
     }
@@ -213,6 +221,7 @@ export function InvitationShell({
             isOpened={isOpened}
             onOpen={handleOpen}
             demoMode={demoMode}
+            guestName={guestName}
           />
 
           <main

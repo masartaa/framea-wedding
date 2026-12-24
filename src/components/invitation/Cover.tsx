@@ -22,6 +22,7 @@ interface CoverProps {
   onOpen: () => void;
   previewMode?: boolean;
   demoMode?: boolean;
+  guestName?: string;
 }
 
 function subscribeToLocation(callback: () => void): () => void {
@@ -60,13 +61,18 @@ export function Cover({
   onOpen,
   previewMode = false,
   demoMode = false,
+  guestName: verifiedGuestName,
 }: CoverProps) {
   const urlGuestName = useSyncExternalStore(
     subscribeToLocation,
     getGuestNameFromUrl,
     getServerGuestName
   );
-  const guestName = previewMode ? "Nama Tamu (Pratinjau)" : urlGuestName;
+  const guestName = previewMode
+    ? "Nama Tamu (Pratinjau)"
+    : demoMode
+      ? urlGuestName
+      : (verifiedGuestName ?? DEFAULT_GUEST_LABEL);
 
   const layout = config.theme.layout.cover;
   const coverAnimation = config.theme.layout.coverAnimation ?? "curtain-lift";

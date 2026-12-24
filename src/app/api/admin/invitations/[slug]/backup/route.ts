@@ -66,6 +66,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
         id: row.id,
         name: row.name,
         slug: row.slug,
+        code: row.code,
         createdAt: row.createdAt.toISOString(),
       })),
       rsvps: dbRsvps.map((row) => ({

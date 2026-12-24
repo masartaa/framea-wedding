@@ -19,6 +19,8 @@ interface RsvpSectionProps {
   previewMode?: boolean;
   demoMode?: boolean;
   invitationSlug?: string;
+  guestName?: string;
+  guestCredential?: { k?: string; to?: string };
 }
 
 const ATTENDANCE_OPTIONS: ReadonlyArray<{
@@ -51,6 +53,8 @@ export function RsvpSection({
   previewMode = false,
   demoMode = false,
   invitationSlug,
+  guestName: verifiedGuestName,
+  guestCredential,
 }: RsvpSectionProps) {
   const title = rsvpConfig?.title?.trim() || "Konfirmasi Kehadiran";
   const introText =
@@ -63,6 +67,11 @@ export function RsvpSection({
     getGuestNameForRsvp,
     getServerGuestName
   );
+  const defaultGuestName = demoMode
+    ? urlGuestName
+    : verifiedGuestName && verifiedGuestName !== DEFAULT_GUEST_LABEL
+      ? verifiedGuestName.slice(0, 60)
+      : "";
 
   const [hasEditedName, setHasEditedName] = useState(false);
   const [customName, setCustomName] = useState("");
@@ -79,7 +88,7 @@ export function RsvpSection({
     field?: "name" | "guestCount";
   } | null>(null);
 
-  const nameValue = hasEditedName ? customName : urlGuestName;
+  const nameValue = hasEditedName ? customName : defaultGuestName;
   const parsedGuestCount = Number.parseInt(guestCountInput, 10);
   const currentGuestNumber = Number.isNaN(parsedGuestCount)
     ? 1
@@ -160,6 +169,8 @@ export function RsvpSection({
             guestCount: finalGuestCount,
             note: note.trim(),
             website,
+            ...(guestCredential?.k ? { guestCode: guestCredential.k } : {}),
+            ...(guestCredential?.to ? { guestTo: guestCredential.to } : {}),
           }),
         }
       );

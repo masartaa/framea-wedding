@@ -461,17 +461,9 @@ export default async function FrameaLandingPage() {
                       Sampul personal &amp; musik latar
                     </h3>
                     <p className="mt-1.5 text-sm leading-relaxed opacity-75">
-                      Menyapa nama tiap tamu lewat tautan{" "}
-                      <code
-                        className="rounded px-1.5 py-0.5 font-mono text-xs"
-                        style={{
-                          backgroundColor: "var(--color-primary-surface)",
-                          color: "var(--color-accent)",
-                        }}
-                      >
-                        ?to=Nama
-                      </code>
-                      . Musik preset atau lagu unggahan mulai diputar saat tamu
+                      Menyapa nama tiap tamu lewat tautan personal berkode unik
+                      yang terverifikasi agar tidak bisa diubah sembarangan.
+                      Musik preset atau lagu unggahan mulai diputar saat tamu
                       menekan Buka Undangan.
                     </p>
                   </div>

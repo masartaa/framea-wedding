@@ -34,6 +34,8 @@ interface WishesSectionProps {
   previewMode?: boolean;
   demoMode?: boolean;
   invitationSlug?: string;
+  guestName?: string;
+  guestCredential?: { k?: string; to?: string };
 }
 
 const PREVIEW_WISHES: ReadonlyArray<PublicWish> = [
@@ -88,10 +90,25 @@ export function WishesSection({
   previewMode = false,
   demoMode = false,
   invitationSlug,
+  guestName: verifiedGuestName,
+  guestCredential,
 }: WishesSectionProps) {
   const isPreview = previewMode || demoMode || !invitationSlug;
-  const apiEndpoint = invitationSlug
+  const apiBaseEndpoint = invitationSlug
     ? `/api/invitations/${encodeURIComponent(invitationSlug)}/wishes`
+    : null;
+  const credentialQuery = (() => {
+    const params = new URLSearchParams();
+    if (guestCredential?.k) {
+      params.set("k", guestCredential.k);
+    } else if (guestCredential?.to) {
+      params.set("to", guestCredential.to);
+    }
+    const qs = params.toString();
+    return qs ? `?${qs}` : "";
+  })();
+  const apiGetEndpoint = apiBaseEndpoint
+    ? `${apiBaseEndpoint}${credentialQuery}`
     : null;
 
   const urlGuestName = useSyncExternalStore(
@@ -99,6 +116,11 @@ export function WishesSection({
     getGuestNameForForm,
     getServerGuestName
   );
+  const defaultGuestName = demoMode
+    ? urlGuestName
+    : verifiedGuestName && verifiedGuestName !== DEFAULT_GUEST_LABEL
+      ? verifiedGuestName.slice(0, 50)
+      : "";
 
   const [hasEditedName, setHasEditedName] = useState(false);
   const [customName, setCustomName] = useState("");
@@ -119,16 +141,16 @@ export function WishesSection({
     field?: "name" | "message";
   } | null>(null);
 
-  const nameValue = hasEditedName ? customName : urlGuestName;
+  const nameValue = hasEditedName ? customName : defaultGuestName;
 
   const reloadWishes = async () => {
-    if (isPreview || !apiEndpoint) {
+    if (isPreview || !apiGetEndpoint) {
       return;
     }
     setIsLoading(true);
     setLoadError(null);
     try {
-      const response = await fetch(apiEndpoint, { cache: "no-store" });
+      const response = await fetch(apiGetEndpoint, { cache: "no-store" });
       const data = (await response.json()) as WishesGetResponse;
       if (!response.ok) {
         setLoadError(data.error ?? "Gagal memuat ucapan tamu. Silakan coba lagi.");
@@ -150,12 +172,12 @@ export function WishesSection({
   };
 
   useEffect(() => {
-    if (isPreview || !apiEndpoint) {
+    if (isPreview || !apiGetEndpoint) {
       return;
     }
 
     let cancelled = false;
-    fetch(apiEndpoint, { cache: "no-store" })
+    fetch(apiGetEndpoint, { cache: "no-store" })
       .then(async (res) => {
         const data = (await res.json()) as WishesGetResponse;
         if (cancelled) {
@@ -191,7 +213,7 @@ export function WishesSection({
     return () => {
       cancelled = true;
     };
-  }, [apiEndpoint, isPreview]);
+  }, [apiGetEndpoint, isPreview]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -240,7 +262,7 @@ export function WishesSection({
       return;
     }
 
-    if (demoMode || !apiEndpoint) {
+    if (demoMode || !apiBaseEndpoint) {
       const simulatedWish: PublicWish = {
         id: -Date.now(),
         name: trimmedName,
@@ -260,13 +282,15 @@ export function WishesSection({
 
     setIsSubmitting(true);
     try {
-      const response = await fetch(apiEndpoint, {
+      const response = await fetch(apiBaseEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: trimmedName,
           message: trimmedMessage,
           website,
+          ...(guestCredential?.k ? { guestCode: guestCredential.k } : {}),
+          ...(guestCredential?.to ? { guestTo: guestCredential.to } : {}),
         }),
       });
 

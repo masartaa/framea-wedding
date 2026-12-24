@@ -4,6 +4,10 @@ import { z } from "zod";
 import { getDb } from "@/db";
 import { guests } from "@/db/schema";
 import { requireInvitationAccessSession } from "@/lib/auth";
+import {
+  ensureGuestCodesForInvitation,
+  generateGuestCode,
+} from "@/lib/guest-access";
 import { createGuestSlug, parseGuestNamesInput } from "@/lib/guest-utils";
 import { normalizeInvitationSlug } from "@/lib/invitation-slug";
 import { getInvitationBySlugFresh } from "@/lib/invitations";
@@ -42,12 +46,15 @@ export async function GET(_request: NextRequest, context: RouteContext) {
   }
 
   try {
+    await ensureGuestCodesForInvitation(invitation.id);
+
     const db = getDb();
     const rows = await db
       .select({
         id: guests.id,
         name: guests.name,
         slug: guests.slug,
+        code: guests.code,
         createdAt: guests.createdAt,
       })
       .from(guests)
@@ -61,6 +68,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
           id: row.id,
           name: row.name,
           slug: row.slug,
+          code: row.code ?? "",
           createdAt: row.createdAt.toISOString(),
         })),
       },
@@ -120,11 +128,20 @@ export async function POST(request: NextRequest, context: RouteContext) {
     );
   }
 
-  const valuesToInsert = names.map((name) => ({
-    invitationId: invitation.id,
-    name,
-    slug: createGuestSlug(name),
-  }));
+  const batchCodes = new Set<string>();
+  const valuesToInsert = names.map((name) => {
+    let code = generateGuestCode();
+    while (batchCodes.has(code)) {
+      code = generateGuestCode();
+    }
+    batchCodes.add(code);
+    return {
+      invitationId: invitation.id,
+      name,
+      slug: createGuestSlug(name),
+      code,
+    };
+  });
 
   try {
     const db = getDb();
@@ -136,6 +153,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
         id: guests.id,
         name: guests.name,
         slug: guests.slug,
+        code: guests.code,
         createdAt: guests.createdAt,
       });
 
@@ -149,6 +167,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
           id: row.id,
           name: row.name,
           slug: row.slug,
+          code: row.code ?? "",
           createdAt: row.createdAt.toISOString(),
         })),
         addedCount,

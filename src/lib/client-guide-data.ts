@@ -84,7 +84,7 @@ export const CLIENT_GUIDE_STEPS: ReadonlyArray<GuideStepItem> = [
     summary:
       "Lihat tampilan HP di tab Pratinjau, tekan tombol Simpan & Publikasikan, lalu buka tab Tamu untuk membuat tautan personal dan menyalin pesan WhatsApp.",
     tips: [
-      "Tempel daftar nama tamu sekaligus (satu nama per baris) di tab Tamu untuk membuat semua tautan personal (?to=Nama+Tamu) secara otomatis.",
+      "Tempel daftar nama tamu sekaligus (satu nama per baris) di tab Tamu untuk membuat semua tautan personal berkode unik secara otomatis.",
       "Gunakan tombol Cadangan Lengkap di bawah halaman editor sebelum mulai menyebar undangan agar Anda punya salinan JSON.",
     ],
     targetTab: "tamu",

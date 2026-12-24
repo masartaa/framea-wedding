@@ -3,6 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { getDb } from "@/db";
 import { invitations, wishes } from "@/db/schema";
+import { siteConfigSchema } from "@/lib/config-schema";
+import { resolveInvitationGuestAccess } from "@/lib/guest-access";
 import {
   isValidInvitationSlug,
   normalizeInvitationSlug,
@@ -25,6 +27,8 @@ const createWishSchema = z.object({
     .min(1, "Ucapan wajib diisi.")
     .max(300, "Ucapan maksimal 300 karakter."),
   website: z.string().optional().default(""),
+  guestCode: z.string().trim().max(24).optional(),
+  guestTo: z.string().trim().max(120).optional(),
 });
 
 function sanitizePlainText(input: string): string {
@@ -33,7 +37,11 @@ function sanitizePlainText(input: string): string {
     .trim();
 }
 
-async function resolveInvitationId(slugParam: string): Promise<number | null> {
+async function resolveInvitationAccessTarget(slugParam: string): Promise<{
+  id: number;
+  slug: string;
+  requireRegisteredGuest: boolean;
+} | null> {
   const normalized = normalizeInvitationSlug(slugParam);
   if (!isValidInvitationSlug(normalized)) {
     return null;
@@ -41,19 +49,30 @@ async function resolveInvitationId(slugParam: string): Promise<number | null> {
 
   const db = getDb();
   const [row] = await db
-    .select({ id: invitations.id })
+    .select({ id: invitations.id, data: invitations.data })
     .from(invitations)
     .where(eq(invitations.slug, normalized))
     .limit(1);
 
-  return row?.id ?? null;
+  if (!row) {
+    return null;
+  }
+
+  const parsedConfig = siteConfigSchema.safeParse(row.data);
+  return {
+    id: row.id,
+    slug: normalized,
+    requireRegisteredGuest: parsedConfig.success
+      ? parsedConfig.data.guestAccess.requireRegisteredGuest
+      : true,
+  };
 }
 
 interface RouteContext {
   params: Promise<{ slug: string }>;
 }
 
-export async function GET(_request: NextRequest, context: RouteContext) {
+export async function GET(request: NextRequest, context: RouteContext) {
   if (!process.env.DATABASE_URL) {
     return NextResponse.json(
       { wishes: [], total: 0 },
@@ -64,17 +83,34 @@ export async function GET(_request: NextRequest, context: RouteContext) {
   const { slug } = await context.params;
 
   try {
-    const invitationId = await resolveInvitationId(slug);
-    if (invitationId === null) {
+    const invitation = await resolveInvitationAccessTarget(slug);
+    if (!invitation) {
       return NextResponse.json(
         { error: "Undangan tidak ditemukan." },
         { status: 404, headers: { "Cache-Control": "no-store" } }
       );
     }
 
+    const guestAccess = await resolveInvitationGuestAccess({
+      invitationId: invitation.id,
+      invitationSlug: invitation.slug,
+      requireRegisteredGuest: invitation.requireRegisteredGuest,
+      codeParam: request.nextUrl.searchParams.get("k"),
+      toParam: request.nextUrl.searchParams.get("to"),
+      allowAdminSession: true,
+    });
+    if (!guestAccess.allowed) {
+      return NextResponse.json(
+        {
+          error: "Tautan undangan tidak valid atau khusus untuk tamu terdaftar.",
+        },
+        { status: 403, headers: { "Cache-Control": "no-store" } }
+      );
+    }
+
     const db = getDb();
     const filter = and(
-      eq(wishes.invitationId, invitationId),
+      eq(wishes.invitationId, invitation.id),
       eq(wishes.isHidden, false)
     );
 
@@ -127,9 +163,13 @@ export async function POST(request: NextRequest, context: RouteContext) {
   }
 
   const { slug } = await context.params;
-  let invitationId: number | null;
+  let invitation: {
+    id: number;
+    slug: string;
+    requireRegisteredGuest: boolean;
+  } | null;
   try {
-    invitationId = await resolveInvitationId(slug);
+    invitation = await resolveInvitationAccessTarget(slug);
   } catch (error: unknown) {
     const message =
       error instanceof Error ? error.message : "Gagal mencari undangan.";
@@ -140,7 +180,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
     );
   }
 
-  if (invitationId === null) {
+  if (!invitation) {
     return NextResponse.json(
       { error: "Undangan tidak ditemukan." },
       { status: 404, headers: { "Cache-Control": "no-store" } }
@@ -171,6 +211,23 @@ export async function POST(request: NextRequest, context: RouteContext) {
     return NextResponse.json(
       { ok: true, skipped: true },
       { status: 200, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
+  const guestAccess = await resolveInvitationGuestAccess({
+    invitationId: invitation.id,
+    invitationSlug: invitation.slug,
+    requireRegisteredGuest: invitation.requireRegisteredGuest,
+    codeParam: parsed.data.guestCode,
+    toParam: parsed.data.guestTo,
+    allowAdminSession: true,
+  });
+  if (!guestAccess.allowed) {
+    return NextResponse.json(
+      {
+        error: "Tautan undangan tidak valid atau khusus untuk tamu terdaftar.",
+      },
+      { status: 403, headers: { "Cache-Control": "no-store" } }
     );
   }
 
@@ -207,7 +264,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
     const [inserted] = await db
       .insert(wishes)
       .values({
-        invitationId,
+        invitationId: invitation.id,
         name: cleanName,
         message: cleanMessage,
         isHidden: false,

@@ -2,6 +2,15 @@ import { getInvitationEvents, type SiteConfig } from "@/lib/config-schema";
 import { formatEventDateFull, MAX_GUEST_NAME_LENGTH } from "@/lib/format";
 
 export const MAX_GUEST_BATCH_SIZE = 500;
+export const GUEST_CODE_REGEX = /^[a-z0-9]{6,24}$/;
+
+export function normalizeGuestCode(raw: string | null | undefined): string {
+  if (!raw) {
+    return "";
+  }
+  const cleaned = raw.trim().toLowerCase();
+  return GUEST_CODE_REGEX.test(cleaned) ? cleaned : "";
+}
 
 export function normalizeGuestName(raw: string): string {
   return raw
@@ -53,16 +62,16 @@ export function parseGuestNamesInput(rawText: string): string[] {
 
 export function buildPersonalInvitationUrl(
   origin: string,
-  guestName: string,
+  guestCode: string,
   invitationSlug?: string
 ): string {
   const path = invitationSlug ? `/${encodeURIComponent(invitationSlug)}` : "/";
   try {
     const url = new URL(path, origin);
-    url.searchParams.set("to", guestName);
+    url.searchParams.set("k", guestCode);
     return url.toString();
   } catch {
-    return `${path}?to=${encodeURIComponent(guestName)}`;
+    return `${path}?k=${encodeURIComponent(guestCode)}`;
   }
 }
 

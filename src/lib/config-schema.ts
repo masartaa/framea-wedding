@@ -206,6 +206,10 @@ export const DEFAULT_RSVP_CONFIG = {
   maxGuests: 5,
 };
 
+export const DEFAULT_GUEST_ACCESS_CONFIG = {
+  requireRegisteredGuest: true,
+};
+
 export const giftAccountSchema = z.object({
   id: z.string().trim().min(1).max(40),
   bankName: z
@@ -459,6 +463,12 @@ export const siteConfigSchema = z.object({
     })
     .optional()
     .default(DEFAULT_RSVP_CONFIG),
+  guestAccess: z
+    .object({
+      requireRegisteredGuest: z.boolean().optional().default(true),
+    })
+    .optional()
+    .default(DEFAULT_GUEST_ACCESS_CONFIG),
   gift: z
     .object({
       title: z
@@ -718,6 +728,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   },
   story: DEFAULT_STORY_CONFIG,
   rsvp: DEFAULT_RSVP_CONFIG,
+  guestAccess: DEFAULT_GUEST_ACCESS_CONFIG,
   gift: DEFAULT_GIFT_CONFIG,
   media: {
     heroPhotoUrl: "",

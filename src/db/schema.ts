@@ -52,6 +52,7 @@ export const guests = pgTable(
     }),
     name: varchar("name", { length: 120 }).notNull(),
     slug: varchar("slug", { length: 140 }).notNull(),
+    code: varchar("code", { length: 24 }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
@@ -60,6 +61,10 @@ export const guests = pgTable(
     uniqueIndex("guests_invitation_slug_idx").on(
       table.invitationId,
       table.slug
+    ),
+    uniqueIndex("guests_invitation_code_idx").on(
+      table.invitationId,
+      table.code
     ),
   ]
 );

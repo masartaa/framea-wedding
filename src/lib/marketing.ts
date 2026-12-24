@@ -158,6 +158,9 @@ export const DEMO_INVITATION_CONFIG: SiteConfig = {
       "Kehadiran dan doa restu Bapak/Ibu/Saudara/i merupakan kebahagiaan tersendiri bagi kami.",
     maxGuests: 5,
   },
+  guestAccess: {
+    requireRegisteredGuest: false,
+  },
   gift: {
     title: "Tanda Kasih",
     introText:
