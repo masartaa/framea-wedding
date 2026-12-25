@@ -330,6 +330,59 @@ export function ContentManager({
   const isDirty = JSON.stringify(draft) !== JSON.stringify(savedConfig);
   const formattedUpdated = formatUpdatedAt(updatedAt);
   const activeSectionCount = draft.sections.filter((s) => s.enabled).length;
+
+  useEffect(() => {
+    if (!isDirty) {
+      return undefined;
+    }
+
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [isDirty]);
+
+  const readinessItems: ReadonlyArray<{
+    id: string;
+    label: string;
+    done: boolean;
+    tab: ActiveTab;
+  }> = [
+    {
+      id: "mempelai",
+      label: "Data mempelai",
+      done:
+        draft.couple.groom.fullName.trim().length > 0 &&
+        draft.couple.bride.fullName.trim().length > 0,
+      tab: "mempelai",
+    },
+    {
+      id: "acara",
+      label: "Jadwal & lokasi",
+      done: getInvitationEvents(draft).some(
+        (ev) => ev.date.trim().length > 0 && ev.venueName.trim().length > 0
+      ),
+      tab: "acara",
+    },
+    {
+      id: "foto",
+      label: "Foto utama",
+      done: draft.media.heroPhotoUrl.trim().length > 0,
+      tab: "media",
+    },
+    {
+      id: "maps",
+      label: "Tautan Maps",
+      done: getInvitationEvents(draft).some((ev) =>
+        ev.mapsUrl.trim().startsWith("https://")
+      ),
+      tab: "acara",
+    },
+  ];
+  const readinessDoneCount = readinessItems.filter((item) => item.done).length;
   const isDirectActionTab =
     effectiveActiveTab === "tamu" ||
     effectiveActiveTab === "ucapan" ||
@@ -609,7 +662,7 @@ export function ContentManager({
   };
 
   const inputClassName =
-    "mt-1.5 min-h-11 w-full rounded-xl border px-3.5 py-2.5 text-sm transition-colors";
+    "mt-1.5 min-h-11 w-full rounded-md border px-3.5 py-2.5 text-sm transition-colors";
   const inputStyle = {
     backgroundColor: "var(--color-background)",
     borderColor: "color-mix(in srgb, var(--color-primary) 45%, transparent)",
@@ -619,7 +672,7 @@ export function ContentManager({
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-5 pb-28 sm:pb-24">
       <section
-        className="rounded-2xl border px-5 py-5 sm:px-6"
+        className="rounded-lg border px-5 py-5 sm:px-6"
         style={{
           backgroundColor: "var(--color-background)",
           borderColor:
@@ -645,7 +698,7 @@ export function ContentManager({
                 type="button"
                 onClick={() => selectTab("panduan")}
                 aria-pressed={effectiveActiveTab === "panduan"}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border px-4 text-xs font-semibold transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
+                className="inline-flex min-h-11 items-center justify-center rounded-md border px-4 text-xs font-semibold transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
                 style={{
                   backgroundColor:
                     effectiveActiveTab === "panduan"
@@ -667,7 +720,7 @@ export function ContentManager({
                 href={`/${invitationSlug}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border px-4 text-xs font-semibold transition-opacity hover:opacity-85 active:opacity-75"
+                className="inline-flex min-h-11 items-center justify-center rounded-md border px-4 text-xs font-semibold transition-opacity hover:opacity-85 active:opacity-75"
                 style={{
                   backgroundColor: "var(--color-secondary)",
                   borderColor:
@@ -698,6 +751,51 @@ export function ContentManager({
           </div>
         </div>
 
+        <div
+          className="mt-4 border-t pt-3.5"
+          style={{
+            borderColor:
+              "color-mix(in srgb, var(--color-primary) 20%, transparent)",
+          }}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-semibold">
+              {readinessDoneCount === readinessItems.length
+                ? `✓ Undangan siap disebar (${readinessDoneCount}/${readinessItems.length})`
+                : `Kesiapan undangan: ${readinessDoneCount}/${readinessItems.length} lengkap`}
+            </p>
+            {readinessDoneCount < readinessItems.length ? (
+              <span className="text-[11px] opacity-75">
+                Ketuk item untuk langsung melengkapi
+              </span>
+            ) : null}
+          </div>
+
+          {readinessDoneCount < readinessItems.length ? (
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              {readinessItems.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => selectTab(item.tab)}
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-md border px-3 text-xs font-medium transition-opacity hover:opacity-85 active:opacity-75"
+                  style={{
+                    backgroundColor: item.done
+                      ? "var(--color-secondary)"
+                      : "var(--color-background)",
+                    borderColor: item.done
+                      ? "var(--color-primary)"
+                      : "color-mix(in srgb, var(--color-primary) 35%, transparent)",
+                  }}
+                >
+                  <span aria-hidden="true">{item.done ? "✓" : "○"}</span>
+                  <span>{item.label}</span>
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
+
         {disabledTabCount > 0 ? (
           <p
             className="mt-4 border-t pt-3 text-xs opacity-75"
@@ -716,7 +814,7 @@ export function ContentManager({
       {/* Mobile Grouped Section Switcher */}
       <div className="lg:hidden">
         <div
-          className="flex items-center justify-between gap-3 rounded-2xl border px-4 py-2.5"
+          className="flex items-center justify-between gap-3 rounded-lg border px-4 py-2.5"
           style={{
             backgroundColor: "var(--color-secondary)",
             borderColor:
@@ -740,7 +838,7 @@ export function ContentManager({
             aria-expanded={isMobileNavOpen}
             aria-controls="admin-mobile-sections"
             onClick={() => setIsMobileNavOpen((prev) => !prev)}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border px-4 text-xs font-semibold transition-colors hover:bg-[var(--color-primary-surface)] active:opacity-80"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-md border px-4 text-xs font-semibold transition-colors hover:bg-[var(--color-primary-surface)] active:opacity-80"
             style={{
               backgroundColor: "var(--color-background)",
               borderColor:
@@ -755,7 +853,7 @@ export function ContentManager({
         {isMobileNavOpen ? (
           <div
             id="admin-mobile-sections"
-            className="mt-2 space-y-4 rounded-2xl border p-4"
+            className="mt-2 space-y-4 rounded-lg border p-4"
             style={{
               backgroundColor: "var(--color-secondary)",
               borderColor:
@@ -784,7 +882,7 @@ export function ContentManager({
                           disabled={isDisabled}
                           aria-pressed={isActive}
                           onClick={() => selectTab(tab.id)}
-                          className={`inline-flex min-h-11 items-center justify-between rounded-xl border px-3 text-left text-xs transition-colors ${
+                          className={`inline-flex min-h-11 items-center justify-between rounded-md border px-3 text-left text-xs transition-colors ${
                             isActive
                               ? "font-semibold"
                               : "font-medium opacity-85 hover:bg-[var(--color-primary-surface)]"
@@ -823,7 +921,7 @@ export function ContentManager({
             role="tablist"
             aria-label="Menu pengaturan undangan"
             aria-orientation="vertical"
-            className="space-y-5 rounded-2xl border p-4 shadow-[0_1px_2px_rgba(28,25,23,0.04)]"
+            className="space-y-5 rounded-lg border p-4 shadow-[0_1px_2px_rgba(28,25,23,0.04)]"
             style={{
               backgroundColor: "var(--color-secondary)",
               borderColor: "var(--color-primary-border)",
@@ -878,7 +976,7 @@ export function ContentManager({
                           }
                           onKeyDown={(event) => handleTabKeyDown(event, tab.id)}
                           onClick={() => selectTab(tab.id)}
-                          className={`flex min-h-11 w-full items-center justify-between rounded-xl border px-3 text-left text-sm transition-colors ${
+                          className={`flex min-h-11 w-full items-center justify-between rounded-md border px-3 text-left text-sm transition-colors ${
                             isActive
                               ? "font-semibold"
                               : "font-medium opacity-80 hover:bg-[var(--color-primary-surface)] hover:opacity-100"
@@ -924,7 +1022,7 @@ export function ContentManager({
       {effectiveActiveTab === "umum" ? (
         <section
           aria-label="Pengaturan Umum"
-          className="space-y-5 rounded-2xl border px-5 py-6 shadow-[0_1px_2px_rgba(28,25,23,0.04)] sm:px-6"
+          className="space-y-5 rounded-lg border px-5 py-6 shadow-[0_1px_2px_rgba(28,25,23,0.04)] sm:px-6"
           style={{
             backgroundColor: "var(--color-primary-surface)",
             borderColor: "var(--color-primary-border)",
@@ -1007,7 +1105,7 @@ export function ContentManager({
           </div>
 
           <div
-            className="flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between"
             style={{
               backgroundColor:
                 "color-mix(in srgb, var(--color-secondary) 45%, var(--color-background))",
@@ -1041,7 +1139,7 @@ export function ContentManager({
                   : undefined
               }
               onClick={() => selectTab("acara")}
-              className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border px-4 text-xs font-semibold transition-colors hover:bg-[var(--color-secondary)] active:opacity-80 disabled:opacity-45 disabled:hover:bg-[var(--color-background)]"
+              className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-md border px-4 text-xs font-semibold transition-colors hover:bg-[var(--color-secondary)] active:opacity-80 disabled:opacity-45 disabled:hover:bg-[var(--color-background)]"
               style={{
                 backgroundColor: "var(--color-background)",
                 borderColor: "var(--color-primary)",
@@ -1139,7 +1237,7 @@ export function ContentManager({
       {effectiveActiveTab === "mempelai" ? (
         <section
           aria-label="Pengaturan Mempelai"
-          className="space-y-5 rounded-2xl border px-5 py-6 sm:px-6"
+          className="space-y-5 rounded-lg border px-5 py-6 sm:px-6"
           style={{
             backgroundColor: "var(--color-background)",
             borderColor:
@@ -1206,7 +1304,7 @@ export function ContentManager({
               return (
                 <div
                   key={key}
-                  className="space-y-3.5 rounded-2xl border p-4"
+                  className="space-y-3.5 rounded-lg border p-4"
                   style={{
                     backgroundColor:
                       "color-mix(in srgb, var(--color-secondary) 45%, var(--color-background))",
@@ -1351,7 +1449,7 @@ export function ContentManager({
                   </div>
 
                   <div
-                    className="space-y-3 rounded-xl border p-3"
+                    className="space-y-3 rounded-md border p-3"
                     style={{
                       backgroundColor: "var(--color-background)",
                       borderColor:
@@ -1377,7 +1475,7 @@ export function ContentManager({
                             !person.showInstagram
                           )
                         }
-                        className="inline-flex min-h-11 min-w-24 shrink-0 items-center justify-center rounded-xl border px-3 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80"
+                        className="inline-flex min-h-11 min-w-24 shrink-0 items-center justify-center rounded-md border px-3 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80"
                         style={{
                           backgroundColor: person.showInstagram
                             ? "var(--color-primary)"
@@ -1489,7 +1587,7 @@ export function ContentManager({
       {effectiveActiveTab === "section" ? (
         <section
           aria-label="Pengaturan Section"
-          className="space-y-4 rounded-2xl border px-5 py-6 sm:px-6"
+          className="space-y-4 rounded-lg border px-5 py-6 sm:px-6"
           style={{
             backgroundColor: "var(--color-background)",
             borderColor:
@@ -1528,7 +1626,7 @@ export function ContentManager({
               return (
                 <div
                   key={section.id}
-                  className="flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between"
                   style={{
                     backgroundColor: section.enabled
                       ? "color-mix(in srgb, var(--color-secondary) 40%, var(--color-background))"
@@ -1563,7 +1661,7 @@ export function ContentManager({
                       aria-checked={section.enabled}
                       aria-label={`Aktifkan section ${meta.label}`}
                       onClick={() => toggleSection(index)}
-                      className="inline-flex min-h-11 min-w-24 items-center justify-center rounded-xl border px-4 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80"
+                      className="inline-flex min-h-11 min-w-24 items-center justify-center rounded-md border px-4 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80"
                       style={{
                         backgroundColor: section.enabled
                           ? "var(--color-primary)"
@@ -1582,7 +1680,7 @@ export function ContentManager({
                       disabled={isFirst}
                       onClick={() => moveSection(index, -1)}
                       aria-label={`Naikkan ${meta.label}`}
-                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border text-base font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80 disabled:opacity-40"
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border text-base font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80 disabled:opacity-40"
                       style={{
                         backgroundColor: "var(--color-background)",
                         borderColor:
@@ -1597,7 +1695,7 @@ export function ContentManager({
                       disabled={isLast}
                       onClick={() => moveSection(index, 1)}
                       aria-label={`Turunkan ${meta.label}`}
-                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border text-base font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80 disabled:opacity-40"
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border text-base font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80 disabled:opacity-40"
                       style={{
                         backgroundColor: "var(--color-background)",
                         borderColor:
@@ -1675,7 +1773,7 @@ export function ContentManager({
 
       {!isDirectActionTab ? (
         <section
-          className="rounded-2xl border px-5 py-4 sm:px-6"
+          className="rounded-lg border px-5 py-4 sm:px-6"
           style={{
             backgroundColor: "var(--color-background)",
             borderColor:
@@ -1701,7 +1799,7 @@ export function ContentManager({
                 type="button"
                 disabled={isSaving}
                 onClick={() => setShowResetConfirm((prev) => !prev)}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border px-5 text-sm font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80 disabled:opacity-50"
+                className="inline-flex min-h-11 items-center justify-center rounded-md border px-5 text-sm font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80 disabled:opacity-50"
                 style={{
                   backgroundColor: "var(--color-background)",
                   borderColor:
@@ -1715,7 +1813,7 @@ export function ContentManager({
               <button
                 type="submit"
                 disabled={isSaving}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl px-7 text-sm font-semibold transition-opacity hover:opacity-90 active:opacity-80 disabled:opacity-60"
+                className="inline-flex min-h-11 items-center justify-center rounded-md px-7 text-sm font-semibold transition-opacity hover:opacity-90 active:opacity-80 disabled:opacity-60"
                 style={{
                   backgroundColor: "var(--color-primary)",
                   color: "var(--color-background)",
@@ -1728,7 +1826,7 @@ export function ContentManager({
 
           {showResetConfirm ? (
             <div
-              className="mt-4 flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center sm:justify-between"
+              className="mt-4 flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between"
               style={{
                 backgroundColor: "var(--color-secondary)",
                 borderColor: "var(--color-primary)",
@@ -1743,7 +1841,7 @@ export function ContentManager({
                   type="button"
                   disabled={isSaving}
                   onClick={() => setShowResetConfirm(false)}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border px-4 text-sm font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
+                  className="inline-flex min-h-11 items-center justify-center rounded-md border px-4 text-sm font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
                   style={{
                     backgroundColor: "var(--color-background)",
                     borderColor: "var(--color-primary)",
@@ -1755,7 +1853,7 @@ export function ContentManager({
                   type="button"
                   disabled={isSaving}
                   onClick={handleConfirmReset}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-sm font-semibold transition-opacity hover:opacity-90 active:opacity-80"
+                  className="inline-flex min-h-11 items-center justify-center rounded-md px-4 text-sm font-semibold transition-opacity hover:opacity-90 active:opacity-80"
                   style={{
                     backgroundColor: "var(--color-accent)",
                     color: "var(--color-background)",
@@ -1788,7 +1886,7 @@ export function ContentManager({
               <a
                 href={backupEndpoint}
                 download
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border px-4 text-xs font-medium transition-opacity hover:opacity-85 active:opacity-75"
+                className="inline-flex min-h-11 items-center justify-center rounded-md border px-4 text-xs font-medium transition-opacity hover:opacity-85 active:opacity-75"
                 style={{
                   backgroundColor: "var(--color-secondary)",
                   borderColor:
@@ -1801,7 +1899,7 @@ export function ContentManager({
               <button
                 type="button"
                 onClick={handleExportConfigJson}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border px-4 text-xs font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
+                className="inline-flex min-h-11 items-center justify-center rounded-md border px-4 text-xs font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
                 style={{
                   backgroundColor: "var(--color-background)",
                   borderColor:
@@ -1812,7 +1910,7 @@ export function ContentManager({
               </button>
 
               <label
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border px-4 text-xs font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
+                className="inline-flex min-h-11 items-center justify-center rounded-md border px-4 text-xs font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
                 style={{
                   backgroundColor: "var(--color-background)",
                   borderColor:
@@ -1832,7 +1930,7 @@ export function ContentManager({
         </section>
       ) : isDirty ? (
         <div
-          className="rounded-xl border px-4 py-3 text-xs font-medium"
+          className="rounded-md border px-4 py-3 text-xs font-medium"
           style={{
             backgroundColor: "var(--color-secondary)",
             borderColor: "var(--color-primary)",
@@ -1855,7 +1953,7 @@ export function ContentManager({
           {statusBanner ? (
             <div
               role={statusBanner.type === "error" ? "alert" : "status"}
-              className="pointer-events-auto flex items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-xs font-medium shadow-md sm:text-sm"
+              className="pointer-events-auto flex items-center justify-between gap-3 rounded-md border px-4 py-2.5 text-xs font-medium shadow-md sm:text-sm"
               style={{
                 backgroundColor:
                   statusBanner.type === "success"
@@ -1885,7 +1983,7 @@ export function ContentManager({
 
           {!isDirectActionTab || isDirty ? (
             <div
-              className="pointer-events-auto flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-2.5 shadow-[0_8px_24px_rgba(28,25,23,0.08)] sm:px-5"
+              className="pointer-events-auto flex w-full items-center justify-between gap-3 rounded-lg border px-4 py-2.5 shadow-[0_8px_24px_rgba(28,25,23,0.08)] sm:px-5"
               style={{
                 backgroundColor: "var(--color-primary-surface)",
                 borderColor: isDirty
@@ -1911,7 +2009,7 @@ export function ContentManager({
                       ? "Simpan perubahan yang belum tersimpan"
                       : "Simpan dan publikasikan"
                 }
-                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border px-5 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80 disabled:opacity-60 sm:text-sm"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md border px-5 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80 disabled:opacity-60 sm:text-sm"
                 style={{
                   backgroundColor: isDirty
                     ? "var(--color-primary)"

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { SiteConfig } from "@/lib/config-schema";
+import { downloadCsvFile } from "@/lib/format";
 
 type AttendanceStatus = "hadir" | "tidak_hadir" | "ragu";
 type FilterMode = "all" | AttendanceStatus;
@@ -206,7 +207,7 @@ export function RsvpManager({
   };
 
   const inputClassName =
-    "mt-1.5 min-h-11 w-full rounded-xl border px-3.5 py-2.5 text-sm transition-colors";
+    "mt-1.5 min-h-11 w-full rounded-md border px-3.5 py-2.5 text-sm transition-colors";
   const inputStyle = {
     backgroundColor: "var(--color-background)",
     borderColor: "color-mix(in srgb, var(--color-primary) 45%, transparent)",
@@ -216,7 +217,7 @@ export function RsvpManager({
   return (
     <section
       aria-label="Pengaturan dan Daftar RSVP"
-      className="space-y-6 rounded-2xl border px-5 py-6 sm:px-6"
+      className="space-y-6 rounded-lg border px-5 py-6 sm:px-6"
       style={{
         backgroundColor: "var(--color-background)",
         borderColor:
@@ -234,7 +235,7 @@ export function RsvpManager({
       </div>
 
       <div
-        className="space-y-4 rounded-2xl border p-4"
+        className="space-y-4 rounded-lg border p-4"
         style={{
           backgroundColor:
             "color-mix(in srgb, var(--color-secondary) 35%, var(--color-background))",
@@ -369,24 +370,57 @@ export function RsvpManager({
           <h3 className="text-sm font-semibold">
             Rekap &amp; Daftar Tamu RSVP ({summary.totalResponses})
           </h3>
-          <button
-            type="button"
-            disabled={isLoading}
-            onClick={() => void handleReload()}
-            className="inline-flex min-h-11 items-center justify-center rounded-xl border px-4 text-xs font-medium transition-opacity hover:opacity-85 active:opacity-75 disabled:opacity-50"
-            style={{
-              backgroundColor: "var(--color-secondary)",
-              borderColor:
-                "color-mix(in srgb, var(--color-primary) 45%, transparent)",
-            }}
-          >
-            {isLoading ? "Memuat..." : "Muat Ulang"}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={items.length === 0}
+              onClick={() => {
+                const dateStamp = new Date().toISOString().slice(0, 10);
+                downloadCsvFile(
+                  `rekap-rsvp-${invitationSlug}-${dateStamp}.csv`,
+                  [
+                    "Nama Tamu",
+                    "Status Kehadiran",
+                    "Jumlah Tamu",
+                    "Catatan",
+                    "Waktu Konfirmasi",
+                  ],
+                  items.map((item) => [
+                    item.name,
+                    getAttendanceLabel(item.attendance),
+                    item.attendance === "hadir" ? item.guestCount : 0,
+                    item.note,
+                    formatRsvpDate(item.createdAt),
+                  ])
+                );
+              }}
+              className="inline-flex min-h-11 items-center justify-center rounded-md border px-4 text-xs font-semibold transition-opacity hover:opacity-85 active:opacity-75 disabled:opacity-50"
+              style={{
+                backgroundColor: "var(--color-background)",
+                borderColor: "var(--color-primary)",
+              }}
+            >
+              Export CSV
+            </button>
+            <button
+              type="button"
+              disabled={isLoading}
+              onClick={() => void handleReload()}
+              className="inline-flex min-h-11 items-center justify-center rounded-md border px-4 text-xs font-medium transition-opacity hover:opacity-85 active:opacity-75 disabled:opacity-50"
+              style={{
+                backgroundColor: "var(--color-secondary)",
+                borderColor:
+                  "color-mix(in srgb, var(--color-primary) 45%, transparent)",
+              }}
+            >
+              {isLoading ? "Memuat..." : "Muat Ulang"}
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div
-            className="rounded-xl border p-3.5"
+            className="rounded-md border p-3.5"
             style={{
               backgroundColor: "var(--color-secondary)",
               borderColor:
@@ -400,7 +434,7 @@ export function RsvpManager({
           </div>
 
           <div
-            className="rounded-xl border p-3.5"
+            className="rounded-md border p-3.5"
             style={{
               backgroundColor: "var(--color-secondary)",
               borderColor:
@@ -414,7 +448,7 @@ export function RsvpManager({
           </div>
 
           <div
-            className="rounded-xl border p-3.5"
+            className="rounded-md border p-3.5"
             style={{
               backgroundColor: "var(--color-background)",
               borderColor:
@@ -428,7 +462,7 @@ export function RsvpManager({
           </div>
 
           <div
-            className="rounded-xl border p-3.5"
+            className="rounded-md border p-3.5"
             style={{
               backgroundColor: "var(--color-background)",
               borderColor:
@@ -445,7 +479,7 @@ export function RsvpManager({
         <div
           role="group"
           aria-label="Filter status kehadiran RSVP"
-          className="grid grid-cols-2 gap-2 rounded-2xl p-1.5 sm:grid-cols-4"
+          className="grid grid-cols-2 gap-2 rounded-lg p-1.5 sm:grid-cols-4"
           style={{ backgroundColor: "var(--color-secondary)" }}
         >
           {(
@@ -466,7 +500,7 @@ export function RsvpManager({
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => setFilter(tab.id)}
-                className="min-h-11 rounded-xl px-2 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80"
+                className="min-h-11 rounded-md px-2 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80"
                 style={{
                   backgroundColor: isSelected
                     ? "var(--color-primary)"
@@ -485,7 +519,7 @@ export function RsvpManager({
         {notice ? (
           <div
             role={notice.type === "error" ? "alert" : "status"}
-            className="rounded-xl border px-4 py-3 text-sm font-medium"
+            className="rounded-md border px-4 py-3 text-sm font-medium"
             style={{
               backgroundColor:
                 notice.type === "info"
@@ -507,7 +541,7 @@ export function RsvpManager({
 
         {isLoading ? (
           <div
-            className="rounded-2xl border px-4 py-8 text-center text-sm opacity-75"
+            className="rounded-lg border px-4 py-8 text-center text-sm opacity-75"
             style={{
               borderColor:
                 "color-mix(in srgb, var(--color-primary) 30%, transparent)",
@@ -517,7 +551,7 @@ export function RsvpManager({
           </div>
         ) : filteredItems.length === 0 ? (
           <div
-            className="rounded-2xl border border-dashed px-4 py-8 text-center text-sm opacity-75"
+            className="rounded-lg border border-dashed px-4 py-8 text-center text-sm opacity-75"
             style={{
               borderColor:
                 "color-mix(in srgb, var(--color-primary) 35%, transparent)",
@@ -534,7 +568,7 @@ export function RsvpManager({
               return (
                 <article
                   key={item.id}
-                  className="rounded-2xl border p-4"
+                  className="rounded-lg border p-4"
                   style={{
                     backgroundColor:
                       "color-mix(in srgb, var(--color-secondary) 28%, var(--color-background))",
@@ -584,7 +618,7 @@ export function RsvpManager({
                           type="button"
                           disabled={isBusy}
                           onClick={() => setConfirmDeleteId(null)}
-                          className="inline-flex min-h-11 items-center justify-center rounded-xl border px-3 text-xs font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
+                          className="inline-flex min-h-11 items-center justify-center rounded-md border px-3 text-xs font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
                           style={{
                             backgroundColor: "var(--color-background)",
                             borderColor:
@@ -597,7 +631,7 @@ export function RsvpManager({
                           type="button"
                           disabled={isBusy}
                           onClick={() => void handleDelete(item.id)}
-                          className="inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80"
+                          className="inline-flex min-h-11 items-center justify-center rounded-md px-4 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80"
                           style={{
                             backgroundColor: "var(--color-accent)",
                             color: "var(--color-background)",
@@ -611,7 +645,7 @@ export function RsvpManager({
                         type="button"
                         disabled={isBusy}
                         onClick={() => setConfirmDeleteId(item.id)}
-                        className="inline-flex min-h-11 items-center justify-center rounded-xl border px-4 text-xs font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80 disabled:opacity-50"
+                        className="inline-flex min-h-11 items-center justify-center rounded-md border px-4 text-xs font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80 disabled:opacity-50"
                         style={{
                           backgroundColor: "var(--color-background)",
                           borderColor:

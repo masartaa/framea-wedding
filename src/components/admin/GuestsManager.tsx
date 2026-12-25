@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { SiteConfig } from "@/lib/config-schema";
+import { downloadCsvFile } from "@/lib/format";
 import {
   buildPersonalInvitationUrl,
   createDefaultWhatsAppTemplate,
@@ -15,8 +16,11 @@ interface GuestItem {
   name: string;
   slug: string;
   code: string;
+  sentAt: string | null;
   createdAt: string;
 }
+
+type GuestStatusFilter = "all" | "unsent" | "sent";
 
 interface GuestsGetResponse {
   guests?: GuestItem[];
@@ -70,16 +74,21 @@ export function GuestsManager({
   onChangeGuestAccess,
 }: GuestsManagerProps) {
   const requireRegisteredGuest = guestAccess?.requireRegisteredGuest ?? true;
+  const savedWaTemplate = guestAccess?.waTemplate ?? "";
+  const waTemplate =
+    savedWaTemplate.trim().length > 0
+      ? savedWaTemplate
+      : createDefaultWhatsAppTemplate(config);
+
   const apiEndpoint = `/api/admin/invitations/${encodeURIComponent(invitationSlug)}/guests`;
   const [guests, setGuests] = useState<GuestItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [rawNames, setRawNames] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
-  const [waTemplate, setWaTemplate] = useState(() =>
-    createDefaultWhatsAppTemplate(config)
-  );
+  const [statusFilter, setStatusFilter] = useState<GuestStatusFilter>("all");
   const [isAdding, setIsAdding] = useState(false);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [togglingSentId, setTogglingSentId] = useState<number | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [notice, setNotice] = useState<{
@@ -128,15 +137,108 @@ export function GuestsManager({
     [rawNames]
   );
 
+  const sentCount = useMemo(
+    () => guests.filter((guest) => guest.sentAt !== null).length,
+    [guests]
+  );
+  const unsentCount = guests.length - sentCount;
+
   const filteredGuests = useMemo(() => {
     const keyword = searchQuery.trim().toLowerCase();
-    if (!keyword) {
-      return guests;
+    return guests.filter((guest) => {
+      if (statusFilter === "sent" && !guest.sentAt) {
+        return false;
+      }
+      if (statusFilter === "unsent" && guest.sentAt) {
+        return false;
+      }
+      if (!keyword) {
+        return true;
+      }
+      return guest.name.toLowerCase().includes(keyword);
+    });
+  }, [guests, searchQuery, statusFilter]);
+
+  const handleToggleSent = async (guestId: number, nextSent: boolean) => {
+    const previousGuest = guests.find((item) => item.id === guestId);
+    if (!previousGuest) {
+      return;
     }
-    return guests.filter((guest) =>
-      guest.name.toLowerCase().includes(keyword)
+
+    const optimisticSentAt = nextSent ? new Date().toISOString() : null;
+    setTogglingSentId(guestId);
+    setGuests((prev) =>
+      prev.map((item) =>
+        item.id === guestId ? { ...item, sentAt: optimisticSentAt } : item
+      )
     );
-  }, [guests, searchQuery]);
+
+    try {
+      const response = await fetch(apiEndpoint, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: guestId, sent: nextSent }),
+      });
+
+      const data = (await response.json()) as {
+        ok?: boolean;
+        sentAt?: string | null;
+        error?: string;
+      };
+
+      if (!response.ok) {
+        setGuests((prev) =>
+          prev.map((item) =>
+            item.id === guestId
+              ? { ...item, sentAt: previousGuest.sentAt }
+              : item
+          )
+        );
+        setNotice({
+          type: "error",
+          message: data.error ?? "Gagal memperbarui status kirim tamu.",
+        });
+        return;
+      }
+
+      setGuests((prev) =>
+        prev.map((item) =>
+          item.id === guestId
+            ? { ...item, sentAt: data.sentAt ?? null }
+            : item
+        )
+      );
+    } catch {
+      setGuests((prev) =>
+        prev.map((item) =>
+          item.id === guestId
+            ? { ...item, sentAt: previousGuest.sentAt }
+            : item
+        )
+      );
+      setNotice({
+        type: "error",
+        message: "Tidak dapat terhubung ke server untuk menyimpan status kirim.",
+      });
+    } finally {
+      setTogglingSentId(null);
+    }
+  };
+
+  const handleExportGuestsCsv = () => {
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    downloadCsvFile(
+      `daftar-tamu-${invitationSlug}-${dateStamp}.csv`,
+      ["Nama Tamu", "Kode", "Tautan Personal", "Status Kirim", "Waktu Kirim"],
+      guests.map((guest) => [
+        guest.name,
+        guest.code,
+        buildPersonalInvitationUrl(origin, guest.code, invitationSlug),
+        guest.sentAt ? "Sudah Dikirim" : "Belum Dikirim",
+        guest.sentAt ?? "",
+      ])
+    );
+  };
 
   const handleAddGuests = async () => {
     setNotice(null);
@@ -247,7 +349,7 @@ export function GuestsManager({
   return (
     <section
       aria-label="Kelola Daftar Tamu"
-      className="space-y-6 rounded-2xl border px-5 py-6 sm:px-6"
+      className="space-y-6 rounded-lg border px-5 py-6 sm:px-6"
       style={{
         backgroundColor: "var(--color-background)",
         borderColor:
@@ -265,7 +367,7 @@ export function GuestsManager({
       </div>
 
       <div
-        className="rounded-2xl border p-4"
+        className="rounded-lg border p-4"
         style={{
           backgroundColor:
             "color-mix(in srgb, var(--color-secondary) 28%, var(--color-background))",
@@ -296,9 +398,10 @@ export function GuestsManager({
             onClick={() =>
               onChangeGuestAccess({
                 requireRegisteredGuest: !requireRegisteredGuest,
+                waTemplate: savedWaTemplate,
               })
             }
-            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border px-4 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80"
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md border px-4 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80"
             style={{
               backgroundColor: requireRegisteredGuest
                 ? "var(--color-primary)"
@@ -317,7 +420,7 @@ export function GuestsManager({
       {notice ? (
         <div
           role={notice.type === "error" ? "alert" : "status"}
-          className="rounded-xl border px-4 py-3 text-sm font-medium"
+          className="rounded-md border px-4 py-3 text-sm font-medium"
           style={{
             backgroundColor:
               notice.type === "info"
@@ -338,7 +441,7 @@ export function GuestsManager({
       ) : null}
 
       <div
-        className="space-y-3 rounded-2xl border p-4"
+        className="space-y-3 rounded-lg border p-4"
         style={{
           backgroundColor:
             "color-mix(in srgb, var(--color-secondary) 35%, var(--color-background))",
@@ -362,7 +465,7 @@ export function GuestsManager({
           onChange={(event) => setRawNames(event.target.value)}
           disabled={isAdding}
           placeholder={"Satu nama per baris, contoh:\nNama Tamu 1\nNama Keluarga 2"}
-          className="w-full rounded-xl border px-3.5 py-2.5 text-sm"
+          className="w-full rounded-md border px-3.5 py-2.5 text-sm"
           style={inputStyle}
         />
 
@@ -375,7 +478,7 @@ export function GuestsManager({
             type="button"
             disabled={isAdding || detectedNamesCount === 0}
             onClick={() => void handleAddGuests()}
-            className="inline-flex min-h-11 items-center justify-center rounded-xl px-6 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80 disabled:opacity-55"
+            className="inline-flex min-h-11 items-center justify-center rounded-md px-6 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80 disabled:opacity-55"
             style={{
               backgroundColor: "var(--color-primary)",
               color: "var(--color-background)",
@@ -391,7 +494,7 @@ export function GuestsManager({
       </div>
 
       <div
-        className="space-y-2.5 rounded-2xl border p-4"
+        className="space-y-2.5 rounded-lg border p-4"
         style={{
           borderColor:
             "color-mix(in srgb, var(--color-primary) 30%, transparent)",
@@ -404,14 +507,19 @@ export function GuestsManager({
             </label>
             <p className="text-xs opacity-75">
               Gunakan <code className="font-mono">{"{nama}"}</code> dan{" "}
-              <code className="font-mono">{"{tautan}"}</code>, keduanya akan
-              diganti otomatis untuk tiap tamu.
+              <code className="font-mono">{"{tautan}"}</code>. Klik Simpan &amp;
+              Publikasikan di bawah agar template tersimpan di semua perangkat.
             </p>
           </div>
           <button
             type="button"
-            onClick={() => setWaTemplate(createDefaultWhatsAppTemplate(config))}
-            className="inline-flex min-h-11 items-center justify-center rounded-xl border px-4 text-xs font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
+            onClick={() =>
+              onChangeGuestAccess({
+                requireRegisteredGuest,
+                waTemplate: "",
+              })
+            }
+            className="inline-flex min-h-11 items-center justify-center rounded-md border px-4 text-xs font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
             style={{
               backgroundColor: "var(--color-background)",
               borderColor:
@@ -425,32 +533,94 @@ export function GuestsManager({
         <textarea
           id="wa-template"
           rows={6}
+          maxLength={1500}
           value={waTemplate}
-          onChange={(event) => setWaTemplate(event.target.value)}
-          className="w-full rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed"
+          onChange={(event) =>
+            onChangeGuestAccess({
+              requireRegisteredGuest,
+              waTemplate: event.target.value,
+            })
+          }
+          className="w-full rounded-md border px-3.5 py-2.5 text-xs leading-relaxed"
           style={inputStyle}
         />
       </div>
 
       <div className="space-y-3">
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-          <h3 className="text-sm font-semibold">
-            Daftar Tamu Tersimpan ({guests.length})
-          </h3>
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
-            placeholder="Cari nama tamu..."
-            aria-label="Cari nama tamu"
-            className="min-h-11 w-full rounded-xl border px-3.5 text-sm sm:max-w-xs"
-            style={inputStyle}
-          />
+          <div>
+            <h3 className="text-sm font-semibold">
+              Daftar Tamu Tersimpan ({guests.length})
+            </h3>
+            <p className="text-xs opacity-75">
+              {sentCount} sudah dikirim · {unsentCount} belum dikirim
+            </p>
+          </div>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder="Cari nama tamu..."
+              aria-label="Cari nama tamu"
+              className="min-h-11 w-full rounded-md border px-3.5 text-sm sm:w-52"
+              style={inputStyle}
+            />
+            <button
+              type="button"
+              disabled={guests.length === 0}
+              onClick={handleExportGuestsCsv}
+              className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-md border px-4 text-xs font-semibold transition-opacity hover:opacity-85 active:opacity-75 disabled:opacity-50"
+              style={{
+                backgroundColor: "var(--color-secondary)",
+                borderColor:
+                  "color-mix(in srgb, var(--color-primary) 45%, transparent)",
+              }}
+            >
+              Export CSV
+            </button>
+          </div>
+        </div>
+
+        <div
+          role="group"
+          aria-label="Filter status pengiriman undangan"
+          className="grid grid-cols-3 gap-1.5 rounded-lg p-1.5"
+          style={{ backgroundColor: "var(--color-secondary)" }}
+        >
+          {(
+            [
+              { id: "all", label: `Semua (${guests.length})` },
+              { id: "unsent", label: `Belum (${unsentCount})` },
+              { id: "sent", label: `Terkirim (${sentCount})` },
+            ] as const
+          ).map((tab) => {
+            const isSelected = statusFilter === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                aria-pressed={isSelected}
+                onClick={() => setStatusFilter(tab.id)}
+                className="min-h-11 rounded-md px-2 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80"
+                style={{
+                  backgroundColor: isSelected
+                    ? "var(--color-primary)"
+                    : "transparent",
+                  color: isSelected
+                    ? "var(--color-background)"
+                    : "var(--color-text)",
+                }}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
 
         {isLoading ? (
           <div
-            className="rounded-2xl border px-4 py-8 text-center text-sm opacity-75"
+            className="rounded-lg border px-4 py-8 text-center text-sm opacity-75"
             style={{
               borderColor:
                 "color-mix(in srgb, var(--color-primary) 30%, transparent)",
@@ -460,7 +630,7 @@ export function GuestsManager({
           </div>
         ) : filteredGuests.length === 0 ? (
           <div
-            className="rounded-2xl border border-dashed px-4 py-8 text-center text-sm opacity-75"
+            className="rounded-lg border border-dashed px-4 py-8 text-center text-sm opacity-75"
             style={{
               borderColor:
                 "color-mix(in srgb, var(--color-primary) 35%, transparent)",
@@ -491,7 +661,7 @@ export function GuestsManager({
               return (
                 <article
                   key={guest.id}
-                  className="rounded-2xl border p-4"
+                  className="rounded-lg border p-4"
                   style={{
                     backgroundColor:
                       "color-mix(in srgb, var(--color-secondary) 28%, var(--color-background))",
@@ -499,13 +669,35 @@ export function GuestsManager({
                       "color-mix(in srgb, var(--color-primary) 30%, transparent)",
                   }}
                 >
-                  <div className="flex flex-col gap-1">
-                    <h4 className="text-sm font-semibold break-words">
-                      {guest.name}
-                    </h4>
-                    <p className="font-mono text-[11px] break-all opacity-75">
-                      {personalUrl}
-                    </p>
+                  <div className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="min-w-0">
+                      <h4 className="text-sm font-semibold break-words">
+                        {guest.name}
+                      </h4>
+                      <p className="font-mono text-[11px] break-all opacity-75">
+                        {personalUrl}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={togglingSentId === guest.id}
+                      onClick={() =>
+                        void handleToggleSent(guest.id, !guest.sentAt)
+                      }
+                      aria-pressed={Boolean(guest.sentAt)}
+                      className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border px-3.5 text-xs font-semibold transition-opacity hover:opacity-85 disabled:opacity-60"
+                      style={{
+                        backgroundColor: guest.sentAt
+                          ? "var(--color-primary)"
+                          : "var(--color-background)",
+                        borderColor: "var(--color-primary)",
+                        color: guest.sentAt
+                          ? "var(--color-background)"
+                          : "var(--color-text)",
+                      }}
+                    >
+                      {guest.sentAt ? "✓ Sudah Dikirim" : "Belum Dikirim"}
+                    </button>
                   </div>
 
                   <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -514,7 +706,7 @@ export function GuestsManager({
                       onClick={() =>
                         void handleCopy(`link-${guest.id}`, personalUrl)
                       }
-                      className="inline-flex min-h-11 items-center justify-center rounded-xl border px-4 text-xs font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
+                      className="inline-flex min-h-11 items-center justify-center rounded-md border px-4 text-xs font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
                       style={{
                         backgroundColor: "var(--color-background)",
                         borderColor: "var(--color-primary)",
@@ -525,10 +717,13 @@ export function GuestsManager({
 
                     <button
                       type="button"
-                      onClick={() =>
-                        void handleCopy(`wa-${guest.id}`, waMessage)
-                      }
-                      className="inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80"
+                      onClick={() => {
+                        void handleCopy(`wa-${guest.id}`, waMessage);
+                        if (!guest.sentAt) {
+                          void handleToggleSent(guest.id, true);
+                        }
+                      }}
+                      className="inline-flex min-h-11 items-center justify-center rounded-md px-4 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80"
                       style={{
                         backgroundColor: "var(--color-primary)",
                         color: "var(--color-background)",
@@ -541,7 +736,12 @@ export function GuestsManager({
                       href={waShareUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center justify-center rounded-xl border px-4 text-xs font-medium transition-opacity hover:opacity-85 active:opacity-75"
+                      onClick={() => {
+                        if (!guest.sentAt) {
+                          void handleToggleSent(guest.id, true);
+                        }
+                      }}
+                      className="inline-flex min-h-11 items-center justify-center rounded-md border px-4 text-xs font-medium transition-opacity hover:opacity-85 active:opacity-75"
                       style={{
                         backgroundColor: "var(--color-secondary)",
                         borderColor:
@@ -557,7 +757,7 @@ export function GuestsManager({
                           type="button"
                           disabled={deletingId === guest.id}
                           onClick={() => setConfirmDeleteId(null)}
-                          className="inline-flex min-h-11 items-center justify-center rounded-xl border px-3 text-xs font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
+                          className="inline-flex min-h-11 items-center justify-center rounded-md border px-3 text-xs font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
                           style={{
                             backgroundColor: "var(--color-background)",
                             borderColor:
@@ -570,7 +770,7 @@ export function GuestsManager({
                           type="button"
                           disabled={deletingId === guest.id}
                           onClick={() => void handleDeleteGuest(guest.id)}
-                          className="inline-flex min-h-11 items-center justify-center rounded-xl px-3.5 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80"
+                          className="inline-flex min-h-11 items-center justify-center rounded-md px-3.5 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80"
                           style={{
                             backgroundColor: "var(--color-accent)",
                             color: "var(--color-background)",
@@ -583,7 +783,7 @@ export function GuestsManager({
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteId(guest.id)}
-                        className="ml-auto inline-flex min-h-11 items-center justify-center rounded-xl border px-3.5 text-xs font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
+                        className="ml-auto inline-flex min-h-11 items-center justify-center rounded-md border px-3.5 text-xs font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
                         style={{
                           backgroundColor: "var(--color-background)",
                           borderColor:

@@ -146,3 +146,206 @@ export function normalizeInstagramHandle(raw: string): string {
 
   return value;
 }
+
+function parseClockTime(raw: string): { hours: number; minutes: number } | null {
+  const match = raw.match(/(\d{1,2})[.:](\d{2})/);
+  if (!match) {
+    return null;
+  }
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  if (
+    !Number.isFinite(hours) ||
+    !Number.isFinite(minutes) ||
+    hours < 0 ||
+    hours > 23 ||
+    minutes < 0 ||
+    minutes > 59
+  ) {
+    return null;
+  }
+  return { hours, minutes };
+}
+
+function formatUtcCalendarStamp(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return (
+    `${date.getUTCFullYear()}` +
+    `${pad(date.getUTCMonth() + 1)}` +
+    `${pad(date.getUTCDate())}T` +
+    `${pad(date.getUTCHours())}` +
+    `${pad(date.getUTCMinutes())}` +
+    `${pad(date.getUTCSeconds())}Z`
+  );
+}
+
+function escapeIcsText(value: string): string {
+  return value
+    .replace(/\\/g, "\\\\")
+    .replace(/\r\n|\r|\n/g, "\\n")
+    .replace(/,/g, "\\,")
+    .replace(/;/g, "\\;");
+}
+
+function getEventUtcRange(
+  event: EventItem
+): { startUtc: Date; endUtc: Date } | null {
+  const [year, month, day] = event.date.split("-").map(Number);
+  if (!year || !month || !day) {
+    return null;
+  }
+
+  const startClock = parseClockTime(event.timeStart) ?? {
+    hours: 9,
+    minutes: 0,
+  };
+  const endClock = parseClockTime(event.timeEnd);
+
+  const tzUpper = event.timezone.trim().toUpperCase();
+  const offsetHours = tzUpper === "WIT" ? 9 : tzUpper === "WITA" ? 8 : 7;
+
+  const startMs = Date.UTC(
+    year,
+    month - 1,
+    day,
+    startClock.hours - offsetHours,
+    startClock.minutes,
+    0
+  );
+
+  let endMs = endClock
+    ? Date.UTC(
+        year,
+        month - 1,
+        day,
+        endClock.hours - offsetHours,
+        endClock.minutes,
+        0
+      )
+    : startMs + 2 * 60 * 60 * 1000;
+
+  if (endMs <= startMs) {
+    endMs = endClock
+      ? endMs + 24 * 60 * 60 * 1000
+      : startMs + 2 * 60 * 60 * 1000;
+  }
+
+  return {
+    startUtc: new Date(startMs),
+    endUtc: new Date(endMs),
+  };
+}
+
+export function buildGoogleCalendarUrl(
+  event: EventItem,
+  coupleTitle: string
+): string | null {
+  const range = getEventUtcRange(event);
+  if (!range) {
+    return null;
+  }
+
+  const title = `${event.title} — Pernikahan ${coupleTitle}`;
+  const location = [event.venueName.trim(), event.venueAddress.trim()]
+    .filter(Boolean)
+    .join(", ");
+  const mapsUrl = event.mapsUrl.trim();
+  const detailLines = [
+    `Undangan Pernikahan ${coupleTitle}`,
+    `${event.title}: ${event.timeStart}–${event.timeEnd} ${event.timezone}`,
+    location ? `Lokasi: ${location}` : "",
+    isSafeExternalUrl(mapsUrl) ? `Peta: ${mapsUrl}` : "",
+  ].filter(Boolean);
+
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: title,
+    dates: `${formatUtcCalendarStamp(range.startUtc)}/${formatUtcCalendarStamp(range.endUtc)}`,
+    details: detailLines.join("\n"),
+    location,
+  });
+
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
+export function buildEventIcsContent(
+  event: EventItem,
+  coupleTitle: string
+): string | null {
+  const range = getEventUtcRange(event);
+  if (!range) {
+    return null;
+  }
+
+  const summary = `${event.title} — Pernikahan ${coupleTitle}`;
+  const location = [event.venueName.trim(), event.venueAddress.trim()]
+    .filter(Boolean)
+    .join(", ");
+  const mapsUrl = event.mapsUrl.trim();
+  const description = [
+    `Undangan Pernikahan ${coupleTitle}`,
+    `${event.title}: ${event.timeStart}–${event.timeEnd} ${event.timezone}`,
+    isSafeExternalUrl(mapsUrl) ? `Peta: ${mapsUrl}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  const safeUid = `${event.id.replace(/[^a-zA-Z0-9_-]/g, "") || "acara"}-${event.date}@frameainvitation.my.id`;
+
+  return [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Framea Wedding Invitation//ID",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    "BEGIN:VEVENT",
+    `UID:${safeUid}`,
+    `DTSTAMP:${formatUtcCalendarStamp(new Date())}`,
+    `DTSTART:${formatUtcCalendarStamp(range.startUtc)}`,
+    `DTEND:${formatUtcCalendarStamp(range.endUtc)}`,
+    `SUMMARY:${escapeIcsText(summary)}`,
+    `DESCRIPTION:${escapeIcsText(description)}`,
+    `LOCATION:${escapeIcsText(location)}`,
+    "END:VEVENT",
+    "END:VCALENDAR",
+    "",
+  ].join("\r\n");
+}
+
+function escapeCsvCell(raw: string | number | null | undefined): string {
+  const str = raw == null ? "" : String(raw);
+  // Netralkan prefix formula spreadsheet agar nama/ucapan tamu tidak dieksekusi di Excel
+  const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+  if (/[",\r\n]/.test(safe)) {
+    return `"${safe.replace(/"/g, '""')}"`;
+  }
+  return safe;
+}
+
+export function buildCsvContent(
+  headers: ReadonlyArray<string>,
+  rows: ReadonlyArray<ReadonlyArray<string | number | null | undefined>>
+): string {
+  const lines = [
+    headers.map(escapeCsvCell).join(","),
+    ...rows.map((row) => row.map(escapeCsvCell).join(",")),
+  ];
+  return `\uFEFF${lines.join("\r\n")}\r\n`;
+}
+
+export function downloadCsvFile(
+  filename: string,
+  headers: ReadonlyArray<string>,
+  rows: ReadonlyArray<ReadonlyArray<string | number | null | undefined>>
+): void {
+  const csv = buildCsvContent(headers, rows);
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  document.body.appendChild(anchor);
+  anchor.click();
+  document.body.removeChild(anchor);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

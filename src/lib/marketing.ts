@@ -160,6 +160,7 @@ export const DEMO_INVITATION_CONFIG: SiteConfig = {
   },
   guestAccess: {
     requireRegisteredGuest: false,
+    waTemplate: "",
   },
   gift: {
     title: "Tanda Kasih",
@@ -202,11 +203,11 @@ export const DEMO_INVITATION_CONFIG: SiteConfig = {
     musicPreset: "piano-lembut",
   },
   theme: {
-    preset: "putih-emas",
+    preset: "botanical-editorial",
     colors: { ...THEME_PRESETS[0].colors },
     fonts: {
-      heading: "Playfair Display",
-      body: "Inter",
+      heading: "Fraunces",
+      body: "Plus Jakarta Sans",
     },
     layout: {
       cover: "wax-envelope",

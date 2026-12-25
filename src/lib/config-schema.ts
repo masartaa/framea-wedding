@@ -54,6 +54,7 @@ const optionalExternalHttpsUrlSchema = z
   .refine(isSafeHttpsUrl, "URL peta harus berupa tautan https:// yang valid.");
 
 export const themePresetIdSchema = z.enum([
+  "botanical-editorial",
   "putih-emas",
   "sage-green",
   "dusty-rose",
@@ -69,6 +70,7 @@ export const themePresetIdSchema = z.enum([
 ]);
 
 export const headingFontSchema = z.enum([
+  "Fraunces",
   "Playfair Display",
   "Cormorant Garamond",
   "Lora",
@@ -208,6 +210,7 @@ export const DEFAULT_RSVP_CONFIG = {
 
 export const DEFAULT_GUEST_ACCESS_CONFIG = {
   requireRegisteredGuest: true,
+  waTemplate: "",
 };
 
 export const giftAccountSchema = z.object({
@@ -466,6 +469,11 @@ export const siteConfigSchema = z.object({
   guestAccess: z
     .object({
       requireRegisteredGuest: z.boolean().optional().default(true),
+      waTemplate: z
+        .string()
+        .max(1500, "Template pesan WhatsApp maksimal 1.500 karakter.")
+        .optional()
+        .default(""),
     })
     .optional()
     .default(DEFAULT_GUEST_ACCESS_CONFIG),
@@ -737,17 +745,17 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     musicPreset: "",
   },
   theme: {
-    preset: "putih-emas",
+    preset: "botanical-editorial",
     colors: {
-      primary: "#856217",
-      secondary: "#F5EFE0",
-      background: "#FFFFFF",
-      text: "#2B2B2B",
-      accent: "#735310",
+      primary: "#1F3A32",
+      secondary: "#ECEFE9",
+      background: "#F7F8F5",
+      text: "#17221E",
+      accent: "#9A4729",
     },
     fonts: {
-      heading: "Playfair Display",
-      body: "Inter",
+      heading: "Fraunces",
+      body: "Plus Jakarta Sans",
     },
     layout: {
       cover: "center",

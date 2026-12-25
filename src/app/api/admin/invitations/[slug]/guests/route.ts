@@ -24,6 +24,11 @@ const deleteGuestSchema = z.object({
   id: z.number().int().positive("ID tamu tidak valid."),
 });
 
+const patchGuestSchema = z.object({
+  id: z.number().int().positive("ID tamu tidak valid."),
+  sent: z.boolean(),
+});
+
 interface RouteContext {
   params: Promise<{ slug: string }>;
 }
@@ -55,6 +60,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
         name: guests.name,
         slug: guests.slug,
         code: guests.code,
+        sentAt: guests.sentAt,
         createdAt: guests.createdAt,
       })
       .from(guests)
@@ -69,6 +75,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
           name: row.name,
           slug: row.slug,
           code: row.code ?? "",
+          sentAt: row.sentAt ? row.sentAt.toISOString() : null,
           createdAt: row.createdAt.toISOString(),
         })),
       },
@@ -154,6 +161,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
         name: guests.name,
         slug: guests.slug,
         code: guests.code,
+        sentAt: guests.sentAt,
         createdAt: guests.createdAt,
       });
 
@@ -168,6 +176,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
           name: row.name,
           slug: row.slug,
           code: row.code ?? "",
+          sentAt: row.sentAt ? row.sentAt.toISOString() : null,
           createdAt: row.createdAt.toISOString(),
         })),
         addedCount,
@@ -250,6 +259,85 @@ export async function DELETE(request: NextRequest, context: RouteContext) {
     console.error(`Gagal menghapus tamu untuk "${normalizedSlug}": ${message}`);
     return NextResponse.json(
       { error: "Gagal menghapus tamu." },
+      { status: 500, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+}
+
+export async function PATCH(request: NextRequest, context: RouteContext) {
+  const { slug } = await context.params;
+  const normalizedSlug = normalizeInvitationSlug(slug);
+
+  const auth = await requireInvitationAccessSession(normalizedSlug);
+  if (!auth.ok) {
+    return auth.response;
+  }
+
+  const invitation = await getInvitationBySlugFresh(normalizedSlug);
+  if (!invitation) {
+    return NextResponse.json(
+      { error: "Undangan tidak ditemukan." },
+      { status: 404, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json(
+      { error: "Format permintaan tidak valid." },
+      { status: 400, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
+  const parsed = patchGuestSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message ?? "Data pembaruan tidak valid." },
+      { status: 400, headers: { "Cache-Control": "no-store" } }
+    );
+  }
+
+  try {
+    const db = getDb();
+    const nextSentAt = parsed.data.sent ? new Date() : null;
+    const [updated] = await db
+      .update(guests)
+      .set({ sentAt: nextSentAt })
+      .where(
+        and(
+          eq(guests.id, parsed.data.id),
+          eq(guests.invitationId, invitation.id)
+        )
+      )
+      .returning({ id: guests.id, sentAt: guests.sentAt });
+
+    if (!updated) {
+      return NextResponse.json(
+        { error: "Data tamu tidak ditemukan." },
+        { status: 404, headers: { "Cache-Control": "no-store" } }
+      );
+    }
+
+    return NextResponse.json(
+      {
+        ok: true,
+        id: updated.id,
+        sentAt: updated.sentAt ? updated.sentAt.toISOString() : null,
+      },
+      { status: 200, headers: { "Cache-Control": "no-store" } }
+    );
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error
+        ? error.message
+        : "Gagal memperbarui status kirim tamu.";
+    console.error(
+      `Gagal memperbarui status kirim tamu untuk "${normalizedSlug}": ${message}`
+    );
+    return NextResponse.json(
+      { error: "Gagal memperbarui status kirim tamu." },
       { status: 500, headers: { "Cache-Control": "no-store" } }
     );
   }

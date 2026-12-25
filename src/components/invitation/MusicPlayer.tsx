@@ -3,7 +3,10 @@
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { isTrustedMediaUrl } from "@/lib/config-schema";
 import { isValidMusicPreset } from "@/lib/media-utils";
-import type { PresetSynthController } from "@/lib/preset-synth";
+import {
+  createPresetSynth,
+  type PresetSynthController,
+} from "@/lib/preset-synth";
 
 export interface MusicPlayerHandle {
   start: () => void;
@@ -14,6 +17,7 @@ interface MusicPlayerProps {
   musicUrl: string;
   musicPreset: string;
   isOpened: boolean;
+  hasBottomNav?: boolean;
 }
 
 export function MusicPlayer({
@@ -21,6 +25,7 @@ export function MusicPlayer({
   musicUrl,
   musicPreset,
   isOpened,
+  hasBottomNav = false,
 }: MusicPlayerProps) {
   const rawTrimmedUrl = musicUrl.trim();
   const trimmedUrl =
@@ -31,6 +36,7 @@ export function MusicPlayer({
   const hasMusic = trimmedUrl.length > 0 || validPreset !== null;
 
   const [isPlaying, setIsPlaying] = useState(false);
+  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const synthRef = useRef<PresetSynthController | null>(null);
   const shouldResumeOnVisibleRef = useRef(false);
@@ -65,35 +71,34 @@ export function MusicPlayer({
         playPromise
           .then(() => {
             setIsPlaying(true);
+            setAutoplayBlocked(false);
           })
           .catch(() => {
             setIsPlaying(false);
+            setAutoplayBlocked(true);
           });
       } else {
         setIsPlaying(true);
+        setAutoplayBlocked(false);
       }
       return;
     }
 
     if (validPreset) {
-      if (synthRef.current) {
-        void synthRef.current.start().then((started) => {
-          setIsPlaying(started);
-        });
-        return;
+      // Buat synth secara sinkron di dalam user gesture agar iOS Safari tidak memblokir AudioContext
+      if (!synthRef.current) {
+        synthRef.current = createPresetSynth(validPreset);
       }
 
-      void import("@/lib/preset-synth")
-        .then(({ createPresetSynth }) => {
-          const controller = createPresetSynth(validPreset);
-          synthRef.current = controller;
-          return controller.start();
-        })
+      void synthRef.current
+        .start()
         .then((started) => {
           setIsPlaying(started);
+          setAutoplayBlocked(!started);
         })
         .catch(() => {
           setIsPlaying(false);
+          setAutoplayBlocked(true);
         });
     }
   };
@@ -142,6 +147,7 @@ export function MusicPlayer({
   const handleToggle = () => {
     if (isPlaying) {
       shouldResumeOnVisibleRef.current = false;
+      setAutoplayBlocked(false);
       stopPlayback();
     } else {
       startPlayback();
@@ -149,21 +155,41 @@ export function MusicPlayer({
   };
 
   return (
-    <button
-      type="button"
-      onClick={handleToggle}
-      aria-pressed={isPlaying}
-      aria-label={isPlaying ? "Matikan musik latar" : "Putar musik latar"}
-      title={isPlaying ? "Matikan musik" : "Putar musik"}
-      className="fixed right-4 bottom-5 z-40 inline-flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border shadow-md transition-transform duration-200 hover:scale-105 active:scale-95"
-      style={{
-        backgroundColor: isPlaying
-          ? "var(--color-primary)"
-          : "var(--color-background)",
-        borderColor: "var(--color-primary)",
-        color: isPlaying ? "var(--color-background)" : "var(--color-primary)",
-      }}
+    <div
+      className={`fixed right-4 z-40 flex items-center gap-2 ${
+        hasBottomNav ? "bottom-24" : "bottom-5"
+      }`}
     >
+      {autoplayBlocked && !isPlaying ? (
+        <button
+          type="button"
+          onClick={handleToggle}
+          className="inline-flex min-h-11 cursor-pointer items-center rounded-full border px-3.5 text-xs font-medium shadow-md transition-opacity hover:opacity-90"
+          style={{
+            backgroundColor: "var(--color-background)",
+            borderColor: "var(--color-primary)",
+            color: "var(--color-text)",
+          }}
+        >
+          Ketuk untuk putar musik
+        </button>
+      ) : null}
+
+      <button
+        type="button"
+        onClick={handleToggle}
+        aria-pressed={isPlaying}
+        aria-label={isPlaying ? "Matikan musik latar" : "Putar musik latar"}
+        title={isPlaying ? "Matikan musik" : "Putar musik"}
+        className="inline-flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border shadow-md transition-transform duration-200 hover:scale-105 active:scale-95"
+        style={{
+          backgroundColor: isPlaying
+            ? "var(--color-primary)"
+            : "var(--color-background)",
+          borderColor: "var(--color-primary)",
+          color: isPlaying ? "var(--color-background)" : "var(--color-primary)",
+        }}
+      >
       {isPlaying ? (
         <svg
           aria-hidden="true"
@@ -198,6 +224,7 @@ export function MusicPlayer({
           <line x1="16" y1="9" x2="22" y2="15" />
         </svg>
       )}
-    </button>
+      </button>
+    </div>
   );
 }
