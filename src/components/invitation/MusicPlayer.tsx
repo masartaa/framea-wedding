@@ -2,7 +2,7 @@
 
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { isTrustedMediaUrl } from "@/lib/config-schema";
-import { isValidMusicPreset } from "@/lib/media-utils";
+import { getAudioPlaybackUrl, isValidMusicPreset } from "@/lib/media-utils";
 import {
   createPresetSynth,
   type PresetSynthController,
@@ -32,6 +32,7 @@ export function MusicPlayer({
     rawTrimmedUrl.length > 0 && isTrustedMediaUrl(rawTrimmedUrl)
       ? rawTrimmedUrl
       : "";
+  const playbackUrl = trimmedUrl ? getAudioPlaybackUrl(trimmedUrl) : "";
   const validPreset = isValidMusicPreset(musicPreset) ? musicPreset : null;
   const hasMusic = trimmedUrl.length > 0 || validPreset !== null;
 
@@ -169,10 +170,10 @@ export function MusicPlayer({
   }
 
   const audioElement =
-    trimmedUrl.length > 0 ? (
+    playbackUrl.length > 0 ? (
       <audio
         ref={audioRef}
-        src={trimmedUrl}
+        src={playbackUrl}
         loop
         playsInline
         preload="metadata"

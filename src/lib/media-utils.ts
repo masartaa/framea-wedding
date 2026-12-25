@@ -138,6 +138,25 @@ export function isManagedMediaUrl(url: string): boolean {
   return isR2MediaUrl(url) || isVercelBlobUrl(url);
 }
 
+// Arahkan audio dari *.r2.dev lewat proxy same-origin karena *.r2.dev diblokir sebagian ISP Indonesia
+export function getAudioPlaybackUrl(url: string): string {
+  const trimmed = url.trim();
+  if (!trimmed) {
+    return "";
+  }
+  if (isR2MediaUrl(trimmed)) {
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.hostname.endsWith(".r2.dev")) {
+        return `/api/media/audio?url=${encodeURIComponent(trimmed)}`;
+      }
+    } catch {
+      return trimmed;
+    }
+  }
+  return trimmed;
+}
+
 export interface CropAreaPixels {
   sx: number;
   sy: number;
