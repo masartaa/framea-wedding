@@ -40,6 +40,7 @@ export function MusicPlayer({
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const synthRef = useRef<PresetSynthController | null>(null);
   const shouldResumeOnVisibleRef = useRef(false);
+  const isPlayingRef = useRef(false);
 
   const stopPlayback = () => {
     if (audioRef.current) {
@@ -48,6 +49,7 @@ export function MusicPlayer({
     if (synthRef.current) {
       synthRef.current.stop();
     }
+    isPlayingRef.current = false;
     setIsPlaying(false);
   };
 
@@ -57,27 +59,31 @@ export function MusicPlayer({
     }
 
     if (trimmedUrl.length > 0) {
-      if (!audioRef.current || audioRef.current.src !== trimmedUrl) {
-        audioRef.current?.pause();
-        const audio = new window.Audio(trimmedUrl);
-        audio.loop = true;
-        audio.volume = 0.7;
-        audio.preload = "none";
-        audioRef.current = audio;
+      const audio = audioRef.current;
+      if (!audio) {
+        return;
       }
 
-      const playPromise = audioRef.current.play();
+      audio.volume = 0.7;
+      if (audio.error) {
+        audio.load();
+      }
+
+      const playPromise = audio.play();
       if (playPromise) {
         playPromise
           .then(() => {
+            isPlayingRef.current = true;
             setIsPlaying(true);
             setAutoplayBlocked(false);
           })
           .catch(() => {
+            isPlayingRef.current = false;
             setIsPlaying(false);
             setAutoplayBlocked(true);
           });
       } else {
+        isPlayingRef.current = true;
         setIsPlaying(true);
         setAutoplayBlocked(false);
       }
@@ -93,45 +99,60 @@ export function MusicPlayer({
       void synthRef.current
         .start()
         .then((started) => {
+          isPlayingRef.current = started;
           setIsPlaying(started);
           setAutoplayBlocked(!started);
         })
         .catch(() => {
+          isPlayingRef.current = false;
           setIsPlaying(false);
           setAutoplayBlocked(true);
         });
     }
   };
 
+  const startPlaybackRef = useRef(startPlayback);
+  const stopPlaybackRef = useRef(stopPlayback);
+
+  useEffect(() => {
+    startPlaybackRef.current = startPlayback;
+    stopPlaybackRef.current = stopPlayback;
+  });
+
   useImperativeHandle(ref, () => ({
     start: startPlayback,
   }));
 
   useEffect(() => {
+    const pauseForBackground = () => {
+      if (isPlayingRef.current) {
+        shouldResumeOnVisibleRef.current = true;
+        stopPlaybackRef.current();
+      }
+    };
+
     const handleVisibilityChange = () => {
       if (document.hidden) {
-        if (isPlaying) {
-          shouldResumeOnVisibleRef.current = true;
-          stopPlayback();
-        }
+        pauseForBackground();
       } else if (shouldResumeOnVisibleRef.current) {
         shouldResumeOnVisibleRef.current = false;
-        startPlayback();
+        startPlaybackRef.current();
       }
     };
 
     document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("pagehide", pauseForBackground);
     return () => {
       document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("pagehide", pauseForBackground);
     };
-  });
+  }, []);
 
   useEffect(() => {
+    const audioEl = audioRef.current;
     return () => {
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current.src = "";
-        audioRef.current = null;
+      if (audioEl) {
+        audioEl.pause();
       }
       if (synthRef.current) {
         synthRef.current.dispose();
@@ -140,8 +161,38 @@ export function MusicPlayer({
     };
   }, [trimmedUrl, validPreset]);
 
-  if (!hasMusic || !isOpened) {
+  if (!hasMusic) {
     return null;
+  }
+
+  const audioElement =
+    trimmedUrl.length > 0 ? (
+      <audio
+        ref={audioRef}
+        src={trimmedUrl}
+        loop
+        playsInline
+        preload="metadata"
+        onPlay={() => {
+          isPlayingRef.current = true;
+          setIsPlaying(true);
+          setAutoplayBlocked(false);
+        }}
+        onPause={() => {
+          isPlayingRef.current = false;
+          setIsPlaying(false);
+        }}
+        onError={() => {
+          isPlayingRef.current = false;
+          setIsPlaying(false);
+          setAutoplayBlocked(true);
+        }}
+        className="hidden"
+      />
+    ) : null;
+
+  if (!isOpened) {
+    return audioElement;
   }
 
   const handleToggle = () => {
@@ -155,76 +206,79 @@ export function MusicPlayer({
   };
 
   return (
-    <div
-      className={`fixed right-4 z-40 flex items-center gap-2 ${
-        hasBottomNav ? "bottom-24" : "bottom-5"
-      }`}
-    >
-      {autoplayBlocked && !isPlaying ? (
+    <>
+      {audioElement}
+      <div
+        className={`fixed right-4 z-40 flex items-center gap-2 ${
+          hasBottomNav ? "bottom-24" : "bottom-5"
+        }`}
+      >
+        {autoplayBlocked && !isPlaying ? (
+          <button
+            type="button"
+            onClick={handleToggle}
+            className="inline-flex min-h-11 cursor-pointer items-center rounded-full border px-3.5 text-xs font-medium shadow-md transition-opacity hover:opacity-90"
+            style={{
+              backgroundColor: "var(--color-background)",
+              borderColor: "var(--color-primary)",
+              color: "var(--color-text)",
+            }}
+          >
+            Ketuk untuk putar musik
+          </button>
+        ) : null}
+
         <button
           type="button"
           onClick={handleToggle}
-          className="inline-flex min-h-11 cursor-pointer items-center rounded-full border px-3.5 text-xs font-medium shadow-md transition-opacity hover:opacity-90"
+          aria-pressed={isPlaying}
+          aria-label={isPlaying ? "Matikan musik latar" : "Putar musik latar"}
+          title={isPlaying ? "Matikan musik" : "Putar musik"}
+          className="inline-flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border shadow-md transition-transform duration-200 hover:scale-105 active:scale-95"
           style={{
-            backgroundColor: "var(--color-background)",
+            backgroundColor: isPlaying
+              ? "var(--color-primary)"
+              : "var(--color-background)",
             borderColor: "var(--color-primary)",
-            color: "var(--color-text)",
+            color: isPlaying ? "var(--color-background)" : "var(--color-primary)",
           }}
         >
-          Ketuk untuk putar musik
+        {isPlaying ? (
+          <svg
+            aria-hidden="true"
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="vinyl-spin"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 6a6 6 0 0 1 6 6" opacity="0.55" />
+            <circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none" />
+          </svg>
+        ) : (
+          <svg
+            aria-hidden="true"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M11 5L6 9H2v6h4l5 4V5z" />
+            <line x1="22" y1="9" x2="16" y2="15" />
+            <line x1="16" y1="9" x2="22" y2="15" />
+          </svg>
+        )}
         </button>
-      ) : null}
-
-      <button
-        type="button"
-        onClick={handleToggle}
-        aria-pressed={isPlaying}
-        aria-label={isPlaying ? "Matikan musik latar" : "Putar musik latar"}
-        title={isPlaying ? "Matikan musik" : "Putar musik"}
-        className="inline-flex h-12 w-12 cursor-pointer items-center justify-center rounded-full border shadow-md transition-transform duration-200 hover:scale-105 active:scale-95"
-        style={{
-          backgroundColor: isPlaying
-            ? "var(--color-primary)"
-            : "var(--color-background)",
-          borderColor: "var(--color-primary)",
-          color: isPlaying ? "var(--color-background)" : "var(--color-primary)",
-        }}
-      >
-      {isPlaying ? (
-        <svg
-          aria-hidden="true"
-          width="22"
-          height="22"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="vinyl-spin"
-        >
-          <circle cx="12" cy="12" r="9" />
-          <path d="M12 6a6 6 0 0 1 6 6" opacity="0.55" />
-          <circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none" />
-        </svg>
-      ) : (
-        <svg
-          aria-hidden="true"
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M11 5L6 9H2v6h4l5 4V5z" />
-          <line x1="22" y1="9" x2="16" y2="15" />
-          <line x1="16" y1="9" x2="22" y2="15" />
-        </svg>
-      )}
-      </button>
-    </div>
+      </div>
+    </>
   );
 }

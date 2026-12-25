@@ -64,14 +64,53 @@ export interface PresetSynthController {
   dispose: () => void;
 }
 
+// 1-sample silent PCM WAV (8 kHz, 16-bit mono) untuk mengaktifkan audio playback session di iOS
+const SILENT_WAV_BYTES = new Uint8Array([
+  0x52, 0x49, 0x46, 0x46, 0x26, 0x00, 0x00, 0x00, 0x57, 0x41, 0x56, 0x45, 0x66,
+  0x6d, 0x74, 0x20, 0x10, 0x00, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x40, 0x1f,
+  0x00, 0x00, 0x80, 0x3e, 0x00, 0x00, 0x02, 0x00, 0x10, 0x00, 0x64, 0x61, 0x74,
+  0x61, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00,
+]);
+
 export function createPresetSynth(
   presetId: Exclude<MusicPresetId, "">
 ): PresetSynthController {
   let audioContext: AudioContext | null = null;
+  let unlockAudio: HTMLAudioElement | null = null;
+  let unlockUrl: string | null = null;
   let timerId: number | null = null;
   let stepIndex = 0;
 
   const pattern = PRESET_PATTERNS[presetId];
+
+  const unlockMobileAudioSession = () => {
+    const nav = navigator as Navigator & {
+      audioSession?: { type: string };
+    };
+    if (nav.audioSession) {
+      try {
+        nav.audioSession.type = "playback";
+      } catch {
+        // Abaikan jika browser menolak perubahan audioSession
+      }
+    }
+
+    if (!unlockAudio) {
+      unlockUrl = URL.createObjectURL(
+        new Blob([SILENT_WAV_BYTES], { type: "audio/wav" })
+      );
+      const el = document.createElement("audio");
+      el.setAttribute("playsinline", "");
+      el.setAttribute("webkit-playsinline", "");
+      el.src = unlockUrl;
+      unlockAudio = el;
+    }
+
+    const playPromise = unlockAudio.play();
+    if (playPromise) {
+      void playPromise.catch(() => undefined);
+    }
+  };
 
   const triggerNote = (ctx: AudioContext, note: SynthNote) => {
     const now = ctx.currentTime;
@@ -116,12 +155,38 @@ export function createPresetSynth(
       return false;
     }
 
+    // Harus dijalankan sinkron di dalam user gesture sebelum await pertama
+    unlockMobileAudioSession();
+
     if (!audioContext || audioContext.state === "closed") {
       audioContext = new AudioCtxCtor();
     }
 
-    if (audioContext.state === "suspended") {
-      await audioContext.resume();
+    try {
+      const silentBuffer = audioContext.createBuffer(
+        1,
+        1,
+        audioContext.sampleRate
+      );
+      const silentSource = audioContext.createBufferSource();
+      silentSource.buffer = silentBuffer;
+      silentSource.connect(audioContext.destination);
+      silentSource.start(0);
+    } catch {
+      // Abaikan jika browser gagal membuat buffer senyap
+    }
+
+    // Tangani baik "suspended" maupun state "interrupted" khas iOS Safari
+    if ((audioContext.state as string) !== "running") {
+      try {
+        await audioContext.resume();
+      } catch {
+        return false;
+      }
+    }
+
+    if (!audioContext || (audioContext.state as string) !== "running") {
+      return false;
     }
 
     if (timerId !== null) {
@@ -150,6 +215,15 @@ export function createPresetSynth(
       void audioContext.close();
     }
     audioContext = null;
+    if (unlockAudio) {
+      unlockAudio.pause();
+      unlockAudio.removeAttribute("src");
+      unlockAudio = null;
+    }
+    if (unlockUrl) {
+      URL.revokeObjectURL(unlockUrl);
+      unlockUrl = null;
+    }
   };
 
   return { start, stop, dispose };
