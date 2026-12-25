@@ -2,6 +2,7 @@ import {
   Cinzel,
   Cormorant_Garamond,
   DM_Serif_Display,
+  Fraunces,
   Inter,
   Lato,
   Lora,
@@ -11,11 +12,19 @@ import {
   Source_Sans_3,
 } from "next/font/google";
 
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-fraunces",
+  display: "swap",
+});
+
 const playfairDisplay = Playfair_Display({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-playfair-display",
   display: "swap",
+  preload: false,
 });
 
 const cormorantGaramond = Cormorant_Garamond({
@@ -55,7 +64,6 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   weight: ["400", "500", "600", "700"],
   variable: "--font-plus-jakarta-sans",
   display: "swap",
-  preload: false,
 });
 
 const inter = Inter({
@@ -63,6 +71,7 @@ const inter = Inter({
   weight: ["400", "500", "600"],
   variable: "--font-inter",
   display: "swap",
+  preload: false,
 });
 
 const lato = Lato({
@@ -90,16 +99,17 @@ const nunitoSans = Nunito_Sans({
 });
 
 export const BASE_FONT_VARIABLES = [
-  playfairDisplay.variable,
-  inter.variable,
+  fraunces.variable,
+  plusJakartaSans.variable,
 ].join(" ");
 
 export const EXTRA_THEME_FONT_VARIABLES = [
+  playfairDisplay.variable,
+  inter.variable,
   cormorantGaramond.variable,
   lora.variable,
   dmSerifDisplay.variable,
   cinzel.variable,
-  plusJakartaSans.variable,
   lato.variable,
   sourceSans3.variable,
   nunitoSans.variable,

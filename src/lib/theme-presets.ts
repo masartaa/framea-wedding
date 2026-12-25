@@ -25,9 +25,21 @@ export interface ThemePresetDefinition {
 
 export const THEME_PRESETS: ReadonlyArray<ThemePresetDefinition> = [
   {
+    id: "botanical-editorial",
+    name: "Botanical Editorial",
+    description: "Kertas alabaster bersih dengan hijau hutan dalam dan aksen tembaga halus (default).",
+    colors: {
+      primary: "#1F3A32",
+      secondary: "#ECEFE9",
+      background: "#F7F8F5",
+      text: "#17221E",
+      accent: "#9A4729",
+    },
+  },
+  {
     id: "putih-emas",
     name: "Putih & Emas",
-    description: "Elegan klasik dengan aksen emas antik (default).",
+    description: "Elegan klasik dengan aksen emas antik.",
     colors: {
       primary: "#856217",
       secondary: "#F5EFE0",
@@ -470,6 +482,12 @@ export interface FontPairingDefinition {
 
 export const FONT_PAIRINGS: ReadonlyArray<FontPairingDefinition> = [
   {
+    id: "botanical-butik",
+    name: "Botanical Butik",
+    heading: "Fraunces",
+    body: "Plus Jakarta Sans",
+  },
+  {
     id: "klasik-elegan",
     name: "Klasik Elegan",
     heading: "Playfair Display",
@@ -508,6 +526,7 @@ export const FONT_PAIRINGS: ReadonlyArray<FontPairingDefinition> = [
 ];
 
 export const HEADING_FONT_OPTIONS: ReadonlyArray<HeadingFontOption> = [
+  "Fraunces",
   "Playfair Display",
   "Cormorant Garamond",
   "Lora",

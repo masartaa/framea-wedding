@@ -4,6 +4,7 @@ type HeadingFont = SiteConfig["theme"]["fonts"]["heading"];
 type BodyFont = SiteConfig["theme"]["fonts"]["body"];
 
 export const HEADING_FONT_CSS_MAP: Record<HeadingFont, string> = {
+  Fraunces: "var(--font-fraunces), Georgia, serif",
   "Playfair Display": "var(--font-playfair-display), Georgia, serif",
   "Cormorant Garamond": "var(--font-cormorant-garamond), Georgia, serif",
   Lora: "var(--font-lora), Georgia, serif",
