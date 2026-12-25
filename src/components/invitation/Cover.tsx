@@ -6,6 +6,7 @@ import type { SiteConfig } from "@/lib/config-schema";
 import {
   DEFAULT_GUEST_LABEL,
   formatEventDateShort,
+  formatGuestNameTitleCase,
   getInitials,
   sanitizeGuestName,
 } from "@/lib/format";
@@ -68,11 +69,12 @@ export function Cover({
     getGuestNameFromUrl,
     getServerGuestName
   );
-  const guestName = previewMode
+  const rawGuestName = previewMode
     ? "Nama Tamu (Pratinjau)"
     : demoMode
       ? urlGuestName
       : (verifiedGuestName ?? DEFAULT_GUEST_LABEL);
+  const guestName = formatGuestNameTitleCase(rawGuestName);
 
   const layout = config.theme.layout.cover;
   const coverAnimation = config.theme.layout.coverAnimation ?? "curtain-lift";

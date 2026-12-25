@@ -44,6 +44,130 @@ export function sanitizeGuestName(raw: string | null | undefined): string {
   return cleaned.length > 0 ? cleaned : DEFAULT_GUEST_LABEL;
 }
 
+const LOWERCASE_NAME_CONNECTORS = new Set([
+  "dan",
+  "di",
+  "ke",
+  "dari",
+  "bin",
+  "binti",
+  "yang",
+  "atau",
+]);
+
+const UPPERCASE_NAME_ABBREVIATIONS = new Set([
+  "PT",
+  "CV",
+  "UD",
+  "TNI",
+  "POLRI",
+  "RI",
+  "RS",
+  "RSUD",
+  "SD",
+  "TK",
+  "SMP",
+  "SMA",
+  "SMK",
+  "RT",
+  "RW",
+]);
+
+function capitalizeAlphaRun(segment: string): string {
+  if (!segment) {
+    return segment;
+  }
+  const lower = segment.toLowerCase();
+  return lower.charAt(0).toUpperCase() + lower.slice(1);
+}
+
+function formatNameWord(word: string, isFirstWord: boolean): string {
+  if (!word) {
+    return word;
+  }
+
+  // Pisahkan tanda baca pembuka/penutup seperti "(keluarga)" atau "santoso,"
+  const match = word.match(/^([^A-Za-zÀ-ÖØ-öø-ÿ]*)([A-Za-zÀ-ÖØ-öø-ÿ0-9./'-]+)([^A-Za-zÀ-ÖØ-öø-ÿ]*)$/);
+  if (!match) {
+    return word;
+  }
+
+  const [, prefix, core, suffix] = match;
+  const lowerCore = core.toLowerCase();
+
+  if (lowerCore === "saudara/i") {
+    return `${prefix}Saudara/i${suffix}`;
+  }
+  if (lowerCore === "bapak/ibu/saudara/i") {
+    return `${prefix}Bapak/Ibu/Saudara/i${suffix}`;
+  }
+
+  // Format segmen dipisahkan "/" (mis. "bapak/ibu", "saudara/i")
+  if (core.includes("/")) {
+    const formattedSlash = core
+      .split("/")
+      .map((part, idx, arr) => {
+        const lowerPart = part.toLowerCase();
+        if (lowerPart === "i" && idx > 0 && arr[idx - 1]?.toLowerCase() === "saudara") {
+          return "i";
+        }
+        return formatNameWord(part, isFirstWord && idx === 0);
+      })
+      .join("/");
+    return `${prefix}${formattedSlash}${suffix}`;
+  }
+
+  // Format gelar/singkatan bertitik seperti "S.Kom.", "S.H.", "M.Pd.", "Dr.", "H.", "Hj."
+  if (core.includes(".")) {
+    const formattedDot = core
+      .split(".")
+      .map((part) => {
+        if (!part) {
+          return "";
+        }
+        const upperPart = part.toUpperCase();
+        if (UPPERCASE_NAME_ABBREVIATIONS.has(upperPart)) {
+          return upperPart;
+        }
+        return capitalizeAlphaRun(part);
+      })
+      .join(".");
+    return `${prefix}${formattedDot}${suffix}`;
+  }
+
+  if (!isFirstWord && LOWERCASE_NAME_CONNECTORS.has(lowerCore)) {
+    return `${prefix}${lowerCore}${suffix}`;
+  }
+
+  const upperCore = core.toUpperCase();
+  if (UPPERCASE_NAME_ABBREVIATIONS.has(upperCore)) {
+    return `${prefix}${upperCore}${suffix}`;
+  }
+
+  // Format kata berhubung tanda hubung seperti "al-farizi" -> "Al-Farizi"
+  if (core.includes("-")) {
+    const formattedHyphen = core
+      .split("-")
+      .map((part) => capitalizeAlphaRun(part))
+      .join("-");
+    return `${prefix}${formattedHyphen}${suffix}`;
+  }
+
+  return `${prefix}${capitalizeAlphaRun(core)}${suffix}`;
+}
+
+export function formatGuestNameTitleCase(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return DEFAULT_GUEST_LABEL;
+  }
+
+  return trimmed
+    .split(/\s+/)
+    .map((word, index) => formatNameWord(word, index === 0))
+    .join(" ");
+}
+
 export function formatEventDateFull(isoDate: string): string {
   const [year, month, day] = isoDate.split("-").map(Number);
   if (!year || !month || !day) {
