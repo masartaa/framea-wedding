@@ -64,13 +64,31 @@ export interface PresetSynthController {
   dispose: () => void;
 }
 
-// 1-sample silent PCM WAV (8 kHz, 16-bit mono) untuk mengaktifkan audio playback session di iOS
-const SILENT_WAV_BYTES = new Uint8Array([
-  0x52, 0x49, 0x46, 0x46, 0x26, 0x00, 0x00, 0x00, 0x57, 0x41, 0x56, 0x45, 0x66,
-  0x6d, 0x74, 0x20, 0x10, 0x00, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x40, 0x1f,
-  0x00, 0x00, 0x80, 0x3e, 0x00, 0x00, 0x02, 0x00, 0x10, 0x00, 0x64, 0x61, 0x74,
-  0x61, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00,
-]);
+// Silent PCM WAV 50 ms (8 kHz, 16-bit mono) untuk mengaktifkan audio playback session di iOS
+function createSilentWavBlob(): Blob {
+  const dataBytes = 800; // 400 sampel * 2 byte = 50 ms
+  const buffer = new ArrayBuffer(44 + dataBytes);
+  const view = new DataView(buffer);
+  const writeStr = (offset: number, value: string) => {
+    for (let i = 0; i < value.length; i += 1) {
+      view.setUint8(offset + i, value.charCodeAt(i));
+    }
+  };
+  writeStr(0, "RIFF");
+  view.setUint32(4, 36 + dataBytes, true);
+  writeStr(8, "WAVE");
+  writeStr(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, 8000, true);
+  view.setUint32(28, 16000, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, "data");
+  view.setUint32(40, dataBytes, true);
+  return new Blob([buffer], { type: "audio/wav" });
+}
 
 export function createPresetSynth(
   presetId: Exclude<MusicPresetId, "">
@@ -96,9 +114,7 @@ export function createPresetSynth(
     }
 
     if (!unlockAudio) {
-      unlockUrl = URL.createObjectURL(
-        new Blob([SILENT_WAV_BYTES], { type: "audio/wav" })
-      );
+      unlockUrl = URL.createObjectURL(createSilentWavBlob());
       const el = document.createElement("audio");
       el.setAttribute("playsinline", "");
       el.setAttribute("webkit-playsinline", "");
