@@ -1,9 +1,11 @@
 import {
+  Bodoni_Moda,
   Cinzel,
   Cormorant_Garamond,
   DM_Serif_Display,
   Fraunces,
   Inter,
+  Jost,
   Lato,
   Lora,
   Nunito_Sans,
@@ -12,11 +14,27 @@ import {
   Source_Sans_3,
 } from "next/font/google";
 
+const bodoniModa = Bodoni_Moda({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-bodoni-moda",
+  display: "swap",
+});
+
+const jost = Jost({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-jost",
+  display: "swap",
+});
+
 const fraunces = Fraunces({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-fraunces",
   display: "swap",
+  preload: false,
 });
 
 const playfairDisplay = Playfair_Display({
@@ -64,6 +82,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   weight: ["400", "500", "600", "700"],
   variable: "--font-plus-jakarta-sans",
   display: "swap",
+  preload: false,
 });
 
 const inter = Inter({
@@ -99,11 +118,13 @@ const nunitoSans = Nunito_Sans({
 });
 
 export const BASE_FONT_VARIABLES = [
-  fraunces.variable,
-  plusJakartaSans.variable,
+  bodoniModa.variable,
+  jost.variable,
 ].join(" ");
 
 export const EXTRA_THEME_FONT_VARIABLES = [
+  fraunces.variable,
+  plusJakartaSans.variable,
   playfairDisplay.variable,
   inter.variable,
   cormorantGaramond.variable,

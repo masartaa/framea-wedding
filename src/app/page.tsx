@@ -151,7 +151,7 @@ export default async function FrameaLandingPage() {
 
   return (
     <div
-      className="admin-monochrome flex min-h-dvh w-full flex-col"
+      className="couture-editorial flex min-h-dvh w-full flex-col"
       style={{
         backgroundColor: "var(--color-background)",
         color: "var(--color-text)",
@@ -170,17 +170,29 @@ export default async function FrameaLandingPage() {
         >
           <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-12 md:gap-12">
             <div className="md:col-span-7">
-              <div
-                aria-hidden="true"
-                className="mb-5 h-px w-14"
-                style={{ backgroundColor: "var(--color-primary)" }}
-              />
+              <div className="mb-5 flex items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className="inline-block h-px w-10"
+                  style={{ backgroundColor: "var(--color-accent)" }}
+                />
+                <span
+                  className="font-mono text-[11px] font-semibold tracking-wider uppercase"
+                  style={{ color: "var(--color-accent)" }}
+                >
+                  Edisi Koleksi · 10 Template Undangan
+                </span>
+              </div>
 
               <h1
                 id="hero-framea-title"
-                className="font-heading text-[clamp(2.2rem,4.9vw,3.6rem)] leading-[1.08] font-semibold tracking-tight"
+                className="font-heading text-[clamp(2.4rem,5.4vw,4rem)] leading-[1.04] font-semibold tracking-tight"
               >
-                Undangan pernikahan digital yang rapi dibuka dari WhatsApp.
+                Undangan pernikahan digital yang{" "}
+                <span className="italic font-normal" style={{ color: "var(--color-accent)" }}>
+                  rapi dibuka
+                </span>{" "}
+                dari WhatsApp.
               </h1>
 
               <p className="mt-5 max-w-xl text-sm leading-relaxed opacity-80 sm:text-base">
@@ -192,7 +204,7 @@ export default async function FrameaLandingPage() {
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Link
                   href="/pesan"
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl px-6 py-2.5 text-sm font-semibold transition-opacity hover:opacity-90 active:opacity-80"
+                  className="inline-flex min-h-11 items-center justify-center rounded-md px-6 py-2.5 text-sm font-semibold transition-opacity hover:opacity-90 active:opacity-80"
                   style={{
                     backgroundColor: "var(--color-primary)",
                     color: "var(--color-on-primary)",
@@ -203,7 +215,7 @@ export default async function FrameaLandingPage() {
 
                 <Link
                   href="/contoh"
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border px-5 py-2.5 text-sm font-semibold transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
+                  className="inline-flex min-h-11 items-center justify-center rounded-md border px-5 py-2.5 text-sm font-semibold transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
                   style={{
                     borderColor:
                       "color-mix(in srgb, var(--color-primary) 55%, transparent)",
@@ -289,7 +301,7 @@ export default async function FrameaLandingPage() {
               </div>
               <Link
                 href="/contoh"
-                className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border px-4 text-sm font-medium transition-colors hover:bg-[var(--color-primary-surface)] active:opacity-80"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-md border px-4 text-sm font-medium transition-colors hover:bg-[var(--color-primary-surface)] active:opacity-80"
                 style={{
                   borderColor:
                     "color-mix(in srgb, var(--color-primary) 42%, transparent)",
@@ -302,15 +314,16 @@ export default async function FrameaLandingPage() {
 
             {/* 2 Flagship Featured Templates */}
             <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
-              {featuredTemplates.map((bundle) => {
+              {featuredTemplates.map((bundle, idx) => {
                 const animLabel = getAnimationLabel(
                   bundle.theme.layout.coverAnimation
                 );
+                const indexCode = String(idx + 1).padStart(2, "0");
 
                 return (
                   <article
                     key={bundle.id}
-                    className="grid grid-cols-1 gap-4 rounded-2xl border p-5 shadow-[0_1px_2px_rgba(28,25,23,0.04)] transition-colors hover:border-[var(--color-primary)] sm:grid-cols-12 sm:items-center"
+                    className="grid grid-cols-1 gap-4 rounded-none border p-5 transition-colors hover:border-[var(--color-primary)] sm:grid-cols-12 sm:items-center"
                     style={{
                       backgroundColor: "var(--color-primary-surface)",
                       borderColor: "var(--color-primary-border)",
@@ -319,7 +332,7 @@ export default async function FrameaLandingPage() {
                     <Link
                       href={`/contoh?template=${bundle.id}`}
                       aria-label={`Lihat demo template ${bundle.name}`}
-                      className="relative flex h-44 flex-col items-center justify-end overflow-hidden rounded-xl border p-3.5 text-center sm:col-span-5"
+                      className="relative flex h-44 flex-col items-center justify-end overflow-hidden rounded-md border p-3.5 text-center sm:col-span-5"
                       style={{
                         backgroundColor: bundle.theme.colors.background,
                         borderColor: bundle.theme.colors.primary,
@@ -364,15 +377,23 @@ export default async function FrameaLandingPage() {
 
                     <div className="flex flex-col justify-between sm:col-span-7">
                       <div>
-                        <span
-                          className="inline-block rounded-md px-2 py-0.5 text-[11px] font-semibold"
-                          style={{
-                            backgroundColor: "var(--color-secondary)",
-                            color: "var(--color-accent)",
-                          }}
-                        >
-                          Pilihan Utama · {bundle.category}
-                        </span>
+                        <div className="flex items-center justify-between gap-2">
+                          <span
+                            className="inline-block rounded-none px-2 py-0.5 text-[11px] font-semibold"
+                            style={{
+                              backgroundColor: "var(--color-secondary)",
+                              color: "var(--color-accent)",
+                            }}
+                          >
+                            Pilihan Utama · {bundle.category}
+                          </span>
+                          <span
+                            className="shrink-0 whitespace-nowrap font-mono text-xs font-semibold opacity-60"
+                            aria-hidden="true"
+                          >
+                            NO. {indexCode}
+                          </span>
+                        </div>
                         <h3 className="font-heading mt-2.5 text-xl font-semibold">
                           {bundle.name}
                         </h3>
@@ -384,7 +405,7 @@ export default async function FrameaLandingPage() {
                       <div className="mt-4 flex flex-wrap items-center gap-2">
                         <Link
                           href={`/contoh?template=${bundle.id}`}
-                          className="inline-flex min-h-11 items-center justify-center rounded-xl border px-3.5 text-xs font-semibold transition-colors hover:bg-[var(--color-secondary)]"
+                          className="inline-flex min-h-11 items-center justify-center rounded-md border px-3.5 text-xs font-semibold transition-colors hover:bg-[var(--color-secondary)]"
                           style={{
                             borderColor: "var(--color-primary-border)",
                             color: "var(--color-text)",
@@ -394,7 +415,7 @@ export default async function FrameaLandingPage() {
                         </Link>
                         <Link
                           href={`/pesan?template=${bundle.id}`}
-                          className="inline-flex min-h-11 items-center justify-center rounded-xl px-3.5 text-xs font-semibold transition-opacity hover:opacity-90"
+                          className="inline-flex min-h-11 items-center justify-center rounded-md px-3.5 text-xs font-semibold transition-opacity hover:opacity-90"
                           style={{
                             backgroundColor: "var(--color-primary)",
                             color: "var(--color-on-primary)",
@@ -411,15 +432,16 @@ export default async function FrameaLandingPage() {
 
             {/* Supporting Catalog Templates */}
             <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {catalogTemplates.map((bundle) => {
+              {catalogTemplates.map((bundle, idx) => {
                 const animLabel = getAnimationLabel(
                   bundle.theme.layout.coverAnimation
                 );
+                const indexCode = String(idx + 3).padStart(2, "0");
 
                 return (
                   <article
                     key={bundle.id}
-                    className="flex flex-col justify-between gap-3 rounded-2xl border p-4 shadow-[0_1px_2px_rgba(28,25,23,0.04)] transition-colors hover:border-[var(--color-primary)]"
+                    className="flex flex-col justify-between gap-3 rounded-none border p-4 transition-colors hover:border-[var(--color-primary)]"
                     style={{
                       backgroundColor: "var(--color-primary-surface)",
                       borderColor: "var(--color-primary-border)",
@@ -430,7 +452,7 @@ export default async function FrameaLandingPage() {
                       className="group flex items-center gap-3.5"
                     >
                       <div
-                        className="relative flex h-20 w-20 shrink-0 flex-col items-center justify-end overflow-hidden rounded-xl border p-1.5 text-center"
+                        className="relative flex h-20 w-20 shrink-0 flex-col items-center justify-end overflow-hidden rounded-md border p-1.5 text-center"
                         style={{
                           backgroundColor: bundle.theme.colors.background,
                           borderColor: bundle.theme.colors.primary,
@@ -457,12 +479,20 @@ export default async function FrameaLandingPage() {
                       </div>
 
                       <div className="min-w-0 flex-1">
-                        <p
-                          className="text-[11px] font-medium"
-                          style={{ color: "var(--color-accent)" }}
-                        >
-                          {bundle.category} · {animLabel}
-                        </p>
+                        <div className="flex items-center justify-between gap-2">
+                          <p
+                            className="truncate text-[11px] font-medium"
+                            style={{ color: "var(--color-accent)" }}
+                          >
+                            {bundle.category} · {animLabel}
+                          </p>
+                          <span
+                            className="shrink-0 whitespace-nowrap font-mono text-[11px] font-semibold opacity-55"
+                            aria-hidden="true"
+                          >
+                            NO. {indexCode}
+                          </span>
+                        </div>
                         <h3 className="font-heading mt-0.5 truncate text-base font-semibold underline-offset-4 group-hover:underline">
                           {bundle.name}
                         </h3>
@@ -528,7 +558,7 @@ export default async function FrameaLandingPage() {
                 </p>
                 <Link
                   href="/contoh"
-                  className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl border px-4 text-sm font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
+                  className="mt-5 inline-flex min-h-11 items-center justify-center rounded-md border px-4 text-sm font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
                   style={{
                     borderColor:
                       "color-mix(in srgb, var(--color-primary) 42%, transparent)",
@@ -635,7 +665,7 @@ export default async function FrameaLandingPage() {
                 </div>
 
                 <div
-                  className="mt-8 rounded-2xl border p-5 sm:p-6"
+                  className="mt-8 rounded-lg border p-5 sm:p-6"
                   style={{
                     backgroundColor: "var(--color-secondary)",
                     borderColor:
@@ -693,7 +723,7 @@ export default async function FrameaLandingPage() {
 
             <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-12">
               <article
-                className="flex flex-col justify-between rounded-2xl border p-6 shadow-[0_2px_8px_rgba(28,25,23,0.05)] sm:p-8 md:col-span-7"
+                className="flex flex-col justify-between rounded-lg border p-6 shadow-[0_2px_8px_rgba(28,25,23,0.05)] sm:p-8 md:col-span-7"
                 style={{
                   backgroundColor: "var(--color-primary-surface)",
                   borderColor:
@@ -710,7 +740,7 @@ export default async function FrameaLandingPage() {
                   </p>
 
                   <div
-                    className="mt-5 rounded-xl border px-4 py-4"
+                    className="mt-5 rounded-md border px-4 py-4"
                     style={{
                       backgroundColor: "var(--color-secondary)",
                       borderColor: "var(--color-primary-border)",
@@ -781,7 +811,7 @@ export default async function FrameaLandingPage() {
                 <div className="mt-6 flex flex-wrap gap-2.5 pt-2">
                   <Link
                     href="/pesan"
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl px-5 text-sm font-semibold transition-opacity hover:opacity-90 active:opacity-80"
+                    className="inline-flex min-h-11 items-center justify-center rounded-md px-5 text-sm font-semibold transition-opacity hover:opacity-90 active:opacity-80"
                     style={{
                       backgroundColor: "var(--color-primary)",
                       color: "var(--color-on-primary)",
@@ -793,7 +823,7 @@ export default async function FrameaLandingPage() {
                     href={coupleOrderWaUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl border px-4 text-sm font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
+                    className="inline-flex min-h-11 items-center justify-center rounded-md border px-4 text-sm font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
                     style={{
                       borderColor:
                         "color-mix(in srgb, var(--color-primary) 42%, transparent)",
@@ -806,7 +836,7 @@ export default async function FrameaLandingPage() {
               </article>
 
               <article
-                className="flex flex-col justify-between rounded-2xl border p-6 sm:p-8 md:col-span-5"
+                className="flex flex-col justify-between rounded-lg border p-6 sm:p-8 md:col-span-5"
                 style={{
                   backgroundColor: "var(--color-primary-surface)",
                   borderColor:
@@ -843,7 +873,7 @@ export default async function FrameaLandingPage() {
                     href={partnerOrderUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border px-5 text-sm font-semibold transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
+                    className="inline-flex min-h-11 w-full items-center justify-center rounded-md border px-5 text-sm font-semibold transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
                     style={{
                       backgroundColor: "var(--color-background)",
                       borderColor: "var(--color-primary)",
@@ -888,7 +918,7 @@ export default async function FrameaLandingPage() {
               {BUYER_FAQS.map((item) => (
                 <details
                   key={item.question}
-                  className="group rounded-2xl border p-5"
+                  className="group rounded-lg border p-5"
                   style={{
                     backgroundColor: "var(--color-primary-surface)",
                     borderColor: "var(--color-primary-border)",
@@ -919,7 +949,7 @@ export default async function FrameaLandingPage() {
           className="mx-auto w-full max-w-5xl px-5 py-12 sm:px-8 sm:py-16"
         >
           <div
-            className="rounded-2xl border px-6 py-7 sm:px-8 sm:py-9"
+            className="rounded-lg border px-6 py-7 sm:px-8 sm:py-9"
             style={{
               backgroundColor: "var(--color-primary-surface)",
               borderColor:
@@ -953,7 +983,7 @@ export default async function FrameaLandingPage() {
 
               <Link
                 href="/login"
-                className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl px-6 text-sm font-semibold transition-opacity hover:opacity-90 active:opacity-80"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-md px-6 text-sm font-semibold transition-opacity hover:opacity-90 active:opacity-80"
                 style={{
                   backgroundColor: "var(--color-primary)",
                   color: "var(--color-on-primary)",
