@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import type { SiteConfig } from "@/lib/config-schema";
+import { getInvitationEvents, type SiteConfig } from "@/lib/config-schema";
 import { downloadCsvFile } from "@/lib/format";
 import {
   buildPersonalInvitationUrl,
   createDefaultWhatsAppTemplate,
+  formatGuestEventLabel,
   parseGuestNamesInput,
   renderWhatsAppMessage,
+  scopeConfigForGuestEvents,
 } from "@/lib/guest-utils";
 import { SITE_ORIGIN } from "@/lib/marketing";
 
@@ -16,6 +18,7 @@ interface GuestItem {
   name: string;
   slug: string;
   code: string;
+  allowedEventIds: string[] | null;
   sentAt: string | null;
   createdAt: string;
 }
@@ -80,15 +83,23 @@ export function GuestsManager({
       ? savedWaTemplate
       : createDefaultWhatsAppTemplate(config);
 
+  const allEvents = useMemo(() => getInvitationEvents(config), [config]);
+  const hasMultipleEvents = allEvents.length > 1;
+
   const apiEndpoint = `/api/admin/invitations/${encodeURIComponent(invitationSlug)}/guests`;
   const [guests, setGuests] = useState<GuestItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [rawNames, setRawNames] = useState("");
+  const [selectedBatchEventIds, setSelectedBatchEventIds] = useState<string[]>(
+    []
+  );
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<GuestStatusFilter>("all");
+  const [eventFilterId, setEventFilterId] = useState<string>("all");
   const [isAdding, setIsAdding] = useState(false);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [togglingSentId, setTogglingSentId] = useState<number | null>(null);
+  const [updatingEventsId, setUpdatingEventsId] = useState<number | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [notice, setNotice] = useState<{
@@ -152,12 +163,105 @@ export function GuestsManager({
       if (statusFilter === "unsent" && guest.sentAt) {
         return false;
       }
+      if (hasMultipleEvents && eventFilterId !== "all") {
+        const guestEvents = guest.allowedEventIds;
+        if (
+          Array.isArray(guestEvents) &&
+          guestEvents.length > 0 &&
+          !guestEvents.includes(eventFilterId)
+        ) {
+          return false;
+        }
+      }
       if (!keyword) {
         return true;
       }
       return guest.name.toLowerCase().includes(keyword);
     });
-  }, [guests, searchQuery, statusFilter]);
+  }, [guests, searchQuery, statusFilter, hasMultipleEvents, eventFilterId]);
+
+  const handleToggleBatchEvent = (eventId: string) => {
+    setSelectedBatchEventIds((prev) =>
+      prev.includes(eventId)
+        ? prev.filter((id) => id !== eventId)
+        : [...prev, eventId]
+    );
+  };
+
+  const handleUpdateGuestEvents = async (
+    guestId: number,
+    nextAllowedEventIds: string[] | null
+  ) => {
+    const previousGuest = guests.find((item) => item.id === guestId);
+    if (!previousGuest) {
+      return;
+    }
+
+    const normalized =
+      nextAllowedEventIds &&
+      nextAllowedEventIds.length > 0 &&
+      nextAllowedEventIds.length < allEvents.length
+        ? nextAllowedEventIds
+        : null;
+
+    setUpdatingEventsId(guestId);
+    setGuests((prev) =>
+      prev.map((item) =>
+        item.id === guestId ? { ...item, allowedEventIds: normalized } : item
+      )
+    );
+
+    try {
+      const response = await fetch(apiEndpoint, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: guestId, allowedEventIds: normalized }),
+      });
+
+      const data = (await response.json()) as {
+        ok?: boolean;
+        allowedEventIds?: string[] | null;
+        error?: string;
+      };
+
+      if (!response.ok) {
+        setGuests((prev) =>
+          prev.map((item) =>
+            item.id === guestId
+              ? { ...item, allowedEventIds: previousGuest.allowedEventIds }
+              : item
+          )
+        );
+        setNotice({
+          type: "error",
+          message: data.error ?? "Gagal memperbarui pilihan acara tamu.",
+        });
+        return;
+      }
+
+      setGuests((prev) =>
+        prev.map((item) =>
+          item.id === guestId
+            ? { ...item, allowedEventIds: data.allowedEventIds ?? null }
+            : item
+        )
+      );
+    } catch {
+      setGuests((prev) =>
+        prev.map((item) =>
+          item.id === guestId
+            ? { ...item, allowedEventIds: previousGuest.allowedEventIds }
+            : item
+        )
+      );
+      setNotice({
+        type: "error",
+        message: "Tidak dapat terhubung ke server untuk menyimpan acara tamu.",
+      });
+    } finally {
+      setUpdatingEventsId(null);
+    }
+  };
 
   const handleToggleSent = async (guestId: number, nextSent: boolean) => {
     const previousGuest = guests.find((item) => item.id === guestId);
@@ -229,9 +333,17 @@ export function GuestsManager({
     const dateStamp = new Date().toISOString().slice(0, 10);
     downloadCsvFile(
       `daftar-tamu-${invitationSlug}-${dateStamp}.csv`,
-      ["Nama Tamu", "Kode", "Tautan Personal", "Status Kirim", "Waktu Kirim"],
+      [
+        "Nama Tamu",
+        "Acara",
+        "Kode",
+        "Tautan Personal",
+        "Status Kirim",
+        "Waktu Kirim",
+      ],
       guests.map((guest) => [
         guest.name,
+        formatGuestEventLabel(config, guest.allowedEventIds),
         guest.code,
         buildPersonalInvitationUrl(origin, guest.code, invitationSlug),
         guest.sentAt ? "Sudah Dikirim" : "Belum Dikirim",
@@ -255,7 +367,15 @@ export function GuestsManager({
       const response = await fetch(apiEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ rawNames }),
+        body: JSON.stringify({
+          rawNames,
+          allowedEventIds:
+            hasMultipleEvents &&
+            selectedBatchEventIds.length > 0 &&
+            selectedBatchEventIds.length < allEvents.length
+              ? selectedBatchEventIds
+              : null,
+        }),
       });
 
       const data = (await response.json()) as GuestsPostResponse;
@@ -469,6 +589,58 @@ export function GuestsManager({
           style={inputStyle}
         />
 
+        {hasMultipleEvents ? (
+          <div className="space-y-2">
+            <p className="text-xs font-semibold">
+              Undang ke Acara Mana? (kosongkan = Semua Acara)
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                aria-pressed={selectedBatchEventIds.length === 0}
+                onClick={() => setSelectedBatchEventIds([])}
+                className="inline-flex min-h-11 items-center rounded-md border px-3.5 text-xs font-semibold transition-opacity hover:opacity-90"
+                style={{
+                  backgroundColor:
+                    selectedBatchEventIds.length === 0
+                      ? "var(--color-primary)"
+                      : "var(--color-background)",
+                  borderColor: "var(--color-primary)",
+                  color:
+                    selectedBatchEventIds.length === 0
+                      ? "var(--color-background)"
+                      : "var(--color-text)",
+                }}
+              >
+                Semua Acara
+              </button>
+              {allEvents.map((ev) => {
+                const isSelected = selectedBatchEventIds.includes(ev.id);
+                return (
+                  <button
+                    key={ev.id}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => handleToggleBatchEvent(ev.id)}
+                    className="inline-flex min-h-11 items-center rounded-md border px-3.5 text-xs font-semibold transition-opacity hover:opacity-90"
+                    style={{
+                      backgroundColor: isSelected
+                        ? "var(--color-primary)"
+                        : "var(--color-background)",
+                      borderColor: "var(--color-primary)",
+                      color: isSelected
+                        ? "var(--color-background)"
+                        : "var(--color-text)",
+                    }}
+                  >
+                    {isSelected ? `✓ ${ev.title}` : ev.title}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
+
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs opacity-75">
             Satu nama per baris (maks. 60 karakter per nama). Duplikat otomatis
@@ -506,9 +678,13 @@ export function GuestsManager({
               Template Pesan WhatsApp
             </label>
             <p className="text-xs opacity-75">
-              Gunakan <code className="font-mono">{"{nama}"}</code> dan{" "}
-              <code className="font-mono">{"{tautan}"}</code>. Klik Simpan &amp;
-              Publikasikan di bawah agar template tersimpan di semua perangkat.
+              Gunakan <code className="font-mono">{"{nama}"}</code>,{" "}
+              <code className="font-mono">{"{tautan}"}</code>,{" "}
+              <code className="font-mono">{"{acara}"}</code>,{" "}
+              <code className="font-mono">{"{tanggal}"}</code>, atau{" "}
+              <code className="font-mono">{"{lokasi}"}</code> — otomatis
+              menyesuaikan acara milik masing-masing tamu. Klik Simpan &amp;
+              Publikasikan agar template tersimpan di semua perangkat.
             </p>
           </div>
           <button
@@ -618,6 +794,54 @@ export function GuestsManager({
           })}
         </div>
 
+        {hasMultipleEvents ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-medium opacity-75">Filter acara:</span>
+            <button
+              type="button"
+              aria-pressed={eventFilterId === "all"}
+              onClick={() => setEventFilterId("all")}
+              className="inline-flex min-h-11 items-center rounded-md border px-3 text-xs font-semibold transition-opacity hover:opacity-85"
+              style={{
+                backgroundColor:
+                  eventFilterId === "all"
+                    ? "var(--color-primary)"
+                    : "var(--color-background)",
+                borderColor: "var(--color-primary)",
+                color:
+                  eventFilterId === "all"
+                    ? "var(--color-background)"
+                    : "var(--color-text)",
+              }}
+            >
+              Semua Acara
+            </button>
+            {allEvents.map((ev) => {
+              const isActive = eventFilterId === ev.id;
+              return (
+                <button
+                  key={ev.id}
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => setEventFilterId(ev.id)}
+                  className="inline-flex min-h-11 items-center rounded-md border px-3 text-xs font-semibold transition-opacity hover:opacity-85"
+                  style={{
+                    backgroundColor: isActive
+                      ? "var(--color-primary)"
+                      : "var(--color-background)",
+                    borderColor: "var(--color-primary)",
+                    color: isActive
+                      ? "var(--color-background)"
+                      : "var(--color-text)",
+                  }}
+                >
+                  {ev.title}
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
+
         {isLoading ? (
           <div
             className="rounded-lg border px-4 py-8 text-center text-sm opacity-75"
@@ -648,15 +872,24 @@ export function GuestsManager({
                 guest.code,
                 invitationSlug
               );
+              const guestScopedConfig = scopeConfigForGuestEvents(
+                config,
+                guest.allowedEventIds
+              );
               const waMessage = renderWhatsAppMessage(
                 waTemplate,
                 guest.name,
-                personalUrl
+                personalUrl,
+                guestScopedConfig
               );
               const waShareUrl = `https://wa.me/?text=${encodeURIComponent(waMessage)}`;
               const linkCopied = copiedKey === `link-${guest.id}`;
               const waCopied = copiedKey === `wa-${guest.id}`;
               const isConfirmingDelete = confirmDeleteId === guest.id;
+              const guestEventLabel = formatGuestEventLabel(
+                config,
+                guest.allowedEventIds
+              );
 
               return (
                 <article
@@ -671,9 +904,24 @@ export function GuestsManager({
                 >
                   <div className="flex flex-col gap-1.5 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0">
-                      <h4 className="text-sm font-semibold break-words">
-                        {guest.name}
-                      </h4>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h4 className="text-sm font-semibold break-words">
+                          {guest.name}
+                        </h4>
+                        {hasMultipleEvents ? (
+                          <span
+                            className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium"
+                            style={{
+                              backgroundColor: "var(--color-background)",
+                              borderColor:
+                                "color-mix(in srgb, var(--color-primary) 40%, transparent)",
+                              color: "var(--color-accent)",
+                            }}
+                          >
+                            {guestEventLabel}
+                          </span>
+                        ) : null}
+                      </div>
                       <p className="font-mono text-[11px] break-all opacity-75">
                         {personalUrl}
                       </p>
@@ -699,6 +947,67 @@ export function GuestsManager({
                       {guest.sentAt ? "✓ Sudah Dikirim" : "Belum Dikirim"}
                     </button>
                   </div>
+
+                  {hasMultipleEvents ? (
+                    <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                      <span className="text-[11px] opacity-70">Acara:</span>
+                      <button
+                        type="button"
+                        disabled={updatingEventsId === guest.id}
+                        aria-pressed={!guest.allowedEventIds}
+                        onClick={() => void handleUpdateGuestEvents(guest.id, null)}
+                        className="inline-flex min-h-11 items-center rounded-md border px-2.5 text-[11px] font-medium transition-opacity hover:opacity-85 disabled:opacity-50"
+                        style={{
+                          backgroundColor: !guest.allowedEventIds
+                            ? "var(--color-primary)"
+                            : "var(--color-background)",
+                          borderColor:
+                            "color-mix(in srgb, var(--color-primary) 40%, transparent)",
+                          color: !guest.allowedEventIds
+                            ? "var(--color-background)"
+                            : "var(--color-text)",
+                        }}
+                      >
+                        Semua
+                      </button>
+                      {allEvents.map((ev) => {
+                        const isChecked =
+                          Array.isArray(guest.allowedEventIds) &&
+                          guest.allowedEventIds.includes(ev.id);
+                        return (
+                          <button
+                            key={ev.id}
+                            type="button"
+                            disabled={updatingEventsId === guest.id}
+                            aria-pressed={isChecked}
+                            onClick={() => {
+                              const current = guest.allowedEventIds ?? [];
+                              const next = current.includes(ev.id)
+                                ? current.filter((id) => id !== ev.id)
+                                : [...current, ev.id];
+                              void handleUpdateGuestEvents(
+                                guest.id,
+                                next.length > 0 ? next : null
+                              );
+                            }}
+                            className="inline-flex min-h-11 items-center rounded-md border px-2.5 text-[11px] font-medium transition-opacity hover:opacity-85 disabled:opacity-50"
+                            style={{
+                              backgroundColor: isChecked
+                                ? "var(--color-primary)"
+                                : "var(--color-background)",
+                              borderColor:
+                                "color-mix(in srgb, var(--color-primary) 40%, transparent)",
+                              color: isChecked
+                                ? "var(--color-background)"
+                                : "var(--color-text)",
+                            }}
+                          >
+                            {ev.title}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : null}
 
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     <button

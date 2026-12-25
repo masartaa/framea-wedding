@@ -13,6 +13,7 @@ interface AdminRsvpItem {
   attendance: AttendanceStatus;
   guestCount: number;
   note: string;
+  eventLabel?: string;
   createdAt: string;
 }
 
@@ -73,6 +74,7 @@ export function RsvpManager({
   const apiEndpoint = `/api/admin/invitations/${encodeURIComponent(invitationSlug)}/rsvp`;
   const [items, setItems] = useState<AdminRsvpItem[]>([]);
   const [filter, setFilter] = useState<FilterMode>("all");
+  const [eventFilter, setEventFilter] = useState<string>("all");
   const [isLoading, setIsLoading] = useState(true);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
@@ -142,13 +144,33 @@ export function RsvpManager({
     };
   }, [apiEndpoint]);
 
+  const availableEventLabels = useMemo(() => {
+    const labels = new Set<string>();
+    for (const item of items) {
+      const label = item.eventLabel?.trim();
+      if (label) {
+        labels.add(label);
+      }
+    }
+    return Array.from(labels);
+  }, [items]);
+
+  const eventScopedItems = useMemo(() => {
+    if (eventFilter === "all") {
+      return items;
+    }
+    return items.filter(
+      (item) => (item.eventLabel?.trim() ?? "") === eventFilter
+    );
+  }, [items, eventFilter]);
+
   const summary = useMemo<AdminRsvpSummary>(() => {
     let attendingCount = 0;
     let attendingGuestsTotal = 0;
     let notAttendingCount = 0;
     let maybeCount = 0;
 
-    for (const item of items) {
+    for (const item of eventScopedItems) {
       if (item.attendance === "hadir") {
         attendingCount += 1;
         attendingGuestsTotal += item.guestCount;
@@ -160,20 +182,20 @@ export function RsvpManager({
     }
 
     return {
-      totalResponses: items.length,
+      totalResponses: eventScopedItems.length,
       attendingCount,
       attendingGuestsTotal,
       notAttendingCount,
       maybeCount,
     };
-  }, [items]);
+  }, [eventScopedItems]);
 
   const filteredItems = useMemo(() => {
     if (filter === "all") {
-      return items;
+      return eventScopedItems;
     }
-    return items.filter((item) => item.attendance === filter);
-  }, [filter, items]);
+    return eventScopedItems.filter((item) => item.attendance === filter);
+  }, [filter, eventScopedItems]);
 
   const handleDelete = async (id: number) => {
     setDeletingId(id);
@@ -380,13 +402,15 @@ export function RsvpManager({
                   `rekap-rsvp-${invitationSlug}-${dateStamp}.csv`,
                   [
                     "Nama Tamu",
+                    "Acara",
                     "Status Kehadiran",
                     "Jumlah Tamu",
                     "Catatan",
                     "Waktu Konfirmasi",
                   ],
-                  items.map((item) => [
+                  eventScopedItems.map((item) => [
                     item.name,
+                    item.eventLabel?.trim() || "-",
                     getAttendanceLabel(item.attendance),
                     item.attendance === "hadir" ? item.guestCount : 0,
                     item.note,
@@ -475,6 +499,54 @@ export function RsvpManager({
             </p>
           </div>
         </div>
+
+        {availableEventLabels.length > 1 ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-medium opacity-75">Filter acara:</span>
+            <button
+              type="button"
+              aria-pressed={eventFilter === "all"}
+              onClick={() => setEventFilter("all")}
+              className="inline-flex min-h-11 items-center rounded-md border px-3 text-xs font-semibold transition-opacity hover:opacity-85"
+              style={{
+                backgroundColor:
+                  eventFilter === "all"
+                    ? "var(--color-primary)"
+                    : "var(--color-background)",
+                borderColor: "var(--color-primary)",
+                color:
+                  eventFilter === "all"
+                    ? "var(--color-background)"
+                    : "var(--color-text)",
+              }}
+            >
+              Semua Acara ({items.length})
+            </button>
+            {availableEventLabels.map((label) => {
+              const isSelected = eventFilter === label;
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => setEventFilter(label)}
+                  className="inline-flex min-h-11 items-center rounded-md border px-3 text-xs font-semibold transition-opacity hover:opacity-85"
+                  style={{
+                    backgroundColor: isSelected
+                      ? "var(--color-primary)"
+                      : "var(--color-background)",
+                    borderColor: "var(--color-primary)",
+                    color: isSelected
+                      ? "var(--color-background)"
+                      : "var(--color-text)",
+                  }}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
 
         <div
           role="group"
@@ -599,6 +671,19 @@ export function RsvpManager({
                           ? ` · ${item.guestCount} orang`
                           : ""}
                       </span>
+                      {item.eventLabel?.trim() ? (
+                        <span
+                          className="rounded-full border px-2.5 py-0.5 text-[11px] font-medium"
+                          style={{
+                            backgroundColor: "var(--color-background)",
+                            borderColor:
+                              "color-mix(in srgb, var(--color-primary) 40%, transparent)",
+                            color: "var(--color-accent)",
+                          }}
+                        >
+                          {item.eventLabel}
+                        </span>
+                      ) : null}
                     </div>
                     <time className="text-xs opacity-75">
                       {formatRsvpDate(item.createdAt)} WIB

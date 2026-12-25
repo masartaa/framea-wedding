@@ -1,4 +1,9 @@
-import { getInvitationEvents, type SiteConfig } from "@/lib/config-schema";
+import {
+  getInvitationEvents,
+  syncPrimaryEventToGeneral,
+  type EventItem,
+  type SiteConfig,
+} from "@/lib/config-schema";
 import { formatEventDateFull, MAX_GUEST_NAME_LENGTH } from "@/lib/format";
 
 export const MAX_GUEST_BATCH_SIZE = 500;
@@ -75,24 +80,100 @@ export function buildPersonalInvitationUrl(
   }
 }
 
+export function resolveAllowedEventsForGuest(
+  config: SiteConfig,
+  allowedEventIds: string[] | null | undefined
+): EventItem[] {
+  const allEvents = getInvitationEvents(config);
+  if (!Array.isArray(allowedEventIds) || allowedEventIds.length === 0) {
+    return allEvents;
+  }
+
+  const allowedSet = new Set(allowedEventIds);
+  const filtered = allEvents.filter((ev) => allowedSet.has(ev.id));
+  // Fallback aman ke semua acara jika acara yang ditugaskan sudah terhapus
+  return filtered.length > 0 ? filtered : allEvents;
+}
+
+export function scopeConfigForGuestEvents(
+  config: SiteConfig,
+  allowedEventIds: string[] | null | undefined
+): SiteConfig {
+  const allEvents = getInvitationEvents(config);
+  const scopedEvents = resolveAllowedEventsForGuest(config, allowedEventIds);
+
+  if (scopedEvents.length === allEvents.length) {
+    return config;
+  }
+
+  const normalizedEvents = scopedEvents.map((ev, index) => ({
+    ...ev,
+    isPrimary: index === 0,
+  }));
+
+  return {
+    ...config,
+    events: normalizedEvents,
+    general: syncPrimaryEventToGeneral(normalizedEvents, config.general),
+  };
+}
+
+export function formatGuestEventLabel(
+  config: SiteConfig,
+  allowedEventIds: string[] | null | undefined
+): string {
+  const allEvents = getInvitationEvents(config);
+  const scopedEvents = resolveAllowedEventsForGuest(config, allowedEventIds);
+
+  if (scopedEvents.length === allEvents.length && allEvents.length > 1) {
+    return "Semua Acara";
+  }
+
+  return scopedEvents.map((ev) => ev.title).join(" & ");
+}
+
+function formatEventsForWhatsApp(events: EventItem[]): string {
+  return events
+    .flatMap((eventItem, index) => {
+      const fullDate = formatEventDateFull(eventItem.date);
+      const timeRange = `${eventItem.timeStart}–${eventItem.timeEnd} ${eventItem.timezone}`;
+      const lines = [
+        ...(events.length > 1 ? [`*${eventItem.title}*`] : [`*${eventItem.title}*`]),
+        `Hari/Tanggal: ${fullDate}`,
+        `Waktu: ${timeRange}`,
+        `Tempat: ${eventItem.venueName}`,
+      ];
+      return index < events.length - 1 ? [...lines, ""] : lines;
+    })
+    .join("\n");
+}
+
 export function createDefaultWhatsAppTemplate(config: SiteConfig): string {
   const coupleNames = `${config.couple.groom.nickname} & ${config.couple.bride.nickname}`;
   const events = getInvitationEvents(config);
 
-  const eventBlocks = events.flatMap((eventItem, index) => {
-    const fullDate = formatEventDateFull(eventItem.date);
-    const timeRange = `${eventItem.timeStart}–${eventItem.timeEnd} ${eventItem.timezone}`;
-    const lines = [
-      ...(events.length > 1 ? [`*${eventItem.title}*`] : []),
-      `Hari/Tanggal: ${fullDate}`,
-      `Waktu: ${timeRange}`,
-      `Tempat: ${eventItem.venueName}`,
-    ];
-    return index < events.length - 1 ? [...lines, ""] : lines;
-  });
+  if (events.length > 1) {
+    return [
+      "Kepada Yth. {nama},",
+      "",
+      "Tanpa mengurangi rasa hormat, kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan kami:",
+      "",
+      `*${coupleNames}*`,
+      "",
+      "{acara}",
+      "",
+      "Informasi lengkap undangan dapat dibuka melalui tautan berikut:",
+      "{tautan}",
+      "",
+      "Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu.",
+      "",
+      "Terima kasih.",
+      coupleNames,
+    ].join("\n");
+  }
 
-  const introEventLabel =
-    events.length > 1 ? "rangkaian acara pernikahan" : `acara ${config.general.eventTitle}`;
+  const eventBlocks = formatEventsForWhatsApp(events);
+  const introEventLabel = `acara ${config.general.eventTitle}`;
 
   return [
     "Kepada Yth. {nama},",
@@ -101,7 +182,7 @@ export function createDefaultWhatsAppTemplate(config: SiteConfig): string {
     "",
     `*${coupleNames}*`,
     "",
-    ...eventBlocks,
+    eventBlocks,
     "",
     "Informasi lengkap undangan dapat dibuka melalui tautan berikut:",
     "{tautan}",
@@ -116,9 +197,25 @@ export function createDefaultWhatsAppTemplate(config: SiteConfig): string {
 export function renderWhatsAppMessage(
   template: string,
   guestName: string,
-  personalUrl: string
+  personalUrl: string,
+  scopedConfig?: SiteConfig
 ): string {
-  return template
+  let result = template
     .replaceAll("{nama}", guestName)
     .replaceAll("{tautan}", personalUrl);
+
+  if (scopedConfig) {
+    const events = getInvitationEvents(scopedConfig);
+    const primary = events[0];
+    const eventBlock = formatEventsForWhatsApp(events);
+    const primaryDate = primary ? formatEventDateFull(primary.date) : "";
+    const primaryVenue = primary?.venueName ?? "";
+
+    result = result
+      .replaceAll("{acara}", eventBlock)
+      .replaceAll("{tanggal}", primaryDate)
+      .replaceAll("{lokasi}", primaryVenue);
+  }
+
+  return result;
 }

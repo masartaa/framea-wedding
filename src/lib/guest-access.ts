@@ -34,6 +34,7 @@ export type GuestAccessResult =
       guestName: string;
       guestId?: number;
       guestCode?: string | null;
+      allowedEventIds?: string[] | null;
     }
   | {
       allowed: false;
@@ -132,6 +133,7 @@ export async function resolveInvitationGuestAccess(params: {
           id: guests.id,
           name: guests.name,
           code: guests.code,
+          allowedEventIds: guests.allowedEventIds,
         })
         .from(guests)
         .where(
@@ -157,6 +159,7 @@ export async function resolveInvitationGuestAccess(params: {
         guestName: guest.name,
         guestId: guest.id,
         guestCode: guest.code,
+        allowedEventIds: guest.allowedEventIds ?? null,
       };
     } catch (error: unknown) {
       const message =
@@ -187,6 +190,7 @@ export async function resolveInvitationGuestAccess(params: {
           id: guests.id,
           name: guests.name,
           code: guests.code,
+          allowedEventIds: guests.allowedEventIds,
         })
         .from(guests)
         .where(
@@ -207,6 +211,7 @@ export async function resolveInvitationGuestAccess(params: {
         guestName: guest.name,
         guestId: guest.id,
         guestCode: guest.code,
+        allowedEventIds: guest.allowedEventIds ?? null,
       };
     } catch (error: unknown) {
       const message =

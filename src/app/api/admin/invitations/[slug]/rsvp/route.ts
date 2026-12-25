@@ -41,6 +41,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
         attendance: rsvps.attendance,
         guestCount: rsvps.guestCount,
         note: rsvps.note,
+        eventLabel: rsvps.eventLabel,
         createdAt: rsvps.createdAt,
       })
       .from(rsvps)
@@ -72,6 +73,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
           attendance: row.attendance,
           guestCount: row.guestCount,
           note: row.note,
+          eventLabel: row.eventLabel,
           createdAt: row.createdAt.toISOString(),
         })),
         summary: {

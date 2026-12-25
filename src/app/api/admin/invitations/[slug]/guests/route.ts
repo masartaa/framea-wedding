@@ -12,22 +12,50 @@ import { createGuestSlug, parseGuestNamesInput } from "@/lib/guest-utils";
 import { normalizeInvitationSlug } from "@/lib/invitation-slug";
 import { getInvitationBySlugFresh } from "@/lib/invitations";
 
+const allowedEventIdsSchema = z
+  .array(z.string().trim().min(1).max(40))
+  .max(20)
+  .nullable()
+  .optional();
+
 const createGuestsSchema = z.object({
   rawNames: z
     .string()
     .trim()
     .min(1, "Masukkan minimal satu nama tamu.")
     .max(40000, "Daftar nama terlalu panjang."),
+  allowedEventIds: allowedEventIdsSchema,
 });
 
 const deleteGuestSchema = z.object({
   id: z.number().int().positive("ID tamu tidak valid."),
 });
 
-const patchGuestSchema = z.object({
-  id: z.number().int().positive("ID tamu tidak valid."),
-  sent: z.boolean(),
-});
+const patchGuestSchema = z
+  .object({
+    id: z.number().int().positive("ID tamu tidak valid."),
+    sent: z.boolean().optional(),
+    allowedEventIds: allowedEventIdsSchema,
+  })
+  .refine(
+    (data) => data.sent !== undefined || data.allowedEventIds !== undefined,
+    { message: "Tidak ada perubahan yang dikirim." }
+  );
+
+function normalizeAllowedEventIds(
+  rawIds: string[] | null | undefined,
+  validEventIds: string[]
+): string[] | null {
+  if (!Array.isArray(rawIds) || rawIds.length === 0) {
+    return null;
+  }
+  const validSet = new Set(validEventIds);
+  const filtered = Array.from(new Set(rawIds.filter((id) => validSet.has(id))));
+  if (filtered.length === 0 || filtered.length >= validSet.size) {
+    return null;
+  }
+  return filtered;
+}
 
 interface RouteContext {
   params: Promise<{ slug: string }>;
@@ -60,6 +88,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
         name: guests.name,
         slug: guests.slug,
         code: guests.code,
+        allowedEventIds: guests.allowedEventIds,
         sentAt: guests.sentAt,
         createdAt: guests.createdAt,
       })
@@ -75,6 +104,7 @@ export async function GET(_request: NextRequest, context: RouteContext) {
           name: row.name,
           slug: row.slug,
           code: row.code ?? "",
+          allowedEventIds: row.allowedEventIds ?? null,
           sentAt: row.sentAt ? row.sentAt.toISOString() : null,
           createdAt: row.createdAt.toISOString(),
         })),
@@ -135,6 +165,12 @@ export async function POST(request: NextRequest, context: RouteContext) {
     );
   }
 
+  const validEventIds = invitation.config.events.map((ev) => ev.id);
+  const normalizedAllowedEventIds = normalizeAllowedEventIds(
+    parsed.data.allowedEventIds,
+    validEventIds
+  );
+
   const batchCodes = new Set<string>();
   const valuesToInsert = names.map((name) => {
     let code = generateGuestCode();
@@ -147,6 +183,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
       name,
       slug: createGuestSlug(name),
       code,
+      allowedEventIds: normalizedAllowedEventIds,
     };
   });
 
@@ -161,6 +198,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
         name: guests.name,
         slug: guests.slug,
         code: guests.code,
+        allowedEventIds: guests.allowedEventIds,
         sentAt: guests.sentAt,
         createdAt: guests.createdAt,
       });
@@ -176,6 +214,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
           name: row.name,
           slug: row.slug,
           code: row.code ?? "",
+          allowedEventIds: row.allowedEventIds ?? null,
           sentAt: row.sentAt ? row.sentAt.toISOString() : null,
           createdAt: row.createdAt.toISOString(),
         })),
@@ -301,17 +340,36 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
 
   try {
     const db = getDb();
-    const nextSentAt = parsed.data.sent ? new Date() : null;
+    const updatePayload: {
+      sentAt?: Date | null;
+      allowedEventIds?: string[] | null;
+    } = {};
+
+    if (parsed.data.sent !== undefined) {
+      updatePayload.sentAt = parsed.data.sent ? new Date() : null;
+    }
+    if (parsed.data.allowedEventIds !== undefined) {
+      const validEventIds = invitation.config.events.map((ev) => ev.id);
+      updatePayload.allowedEventIds = normalizeAllowedEventIds(
+        parsed.data.allowedEventIds,
+        validEventIds
+      );
+    }
+
     const [updated] = await db
       .update(guests)
-      .set({ sentAt: nextSentAt })
+      .set(updatePayload)
       .where(
         and(
           eq(guests.id, parsed.data.id),
           eq(guests.invitationId, invitation.id)
         )
       )
-      .returning({ id: guests.id, sentAt: guests.sentAt });
+      .returning({
+        id: guests.id,
+        sentAt: guests.sentAt,
+        allowedEventIds: guests.allowedEventIds,
+      });
 
     if (!updated) {
       return NextResponse.json(
@@ -325,6 +383,7 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
         ok: true,
         id: updated.id,
         sentAt: updated.sentAt ? updated.sentAt.toISOString() : null,
+        allowedEventIds: updated.allowedEventIds ?? null,
       },
       { status: 200, headers: { "Cache-Control": "no-store" } }
     );

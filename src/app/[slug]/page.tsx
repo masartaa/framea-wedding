@@ -8,6 +8,7 @@ import {
   resolveInvitationGuestAccess,
   type GuestCredential,
 } from "@/lib/guest-access";
+import { scopeConfigForGuestEvents } from "@/lib/guest-utils";
 import { getInvitationBySlug } from "@/lib/invitations";
 
 interface InvitationPageProps {
@@ -48,7 +49,10 @@ export async function generateMetadata({
     return NOT_FOUND_METADATA;
   }
 
-  const { config } = invitation;
+  const config = scopeConfigForGuestEvents(
+    invitation.config,
+    access.allowedEventIds
+  );
   const coupleTitle = `${config.couple.groom.nickname} & ${config.couple.bride.nickname}`;
   const title = `Undangan Pernikahan ${coupleTitle}`;
   const formattedDate = formatEventDateFull(config.general.eventDate);
@@ -111,10 +115,15 @@ export default async function InvitationBySlugPage({
     guestCredential = { to: access.guestName };
   }
 
+  const scopedConfig = scopeConfigForGuestEvents(
+    invitation.config,
+    access.allowedEventIds
+  );
+
   return (
     <div className={EXTRA_THEME_FONT_VARIABLES}>
       <InvitationShell
-        config={invitation.config}
+        config={scopedConfig}
         invitationSlug={invitation.slug}
         guestName={access.guestName}
         guestCredential={guestCredential}

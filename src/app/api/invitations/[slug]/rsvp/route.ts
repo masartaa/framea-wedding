@@ -5,6 +5,7 @@ import { getDb } from "@/db";
 import { invitations, rsvps } from "@/db/schema";
 import { siteConfigSchema } from "@/lib/config-schema";
 import { resolveInvitationGuestAccess } from "@/lib/guest-access";
+import { formatGuestEventLabel } from "@/lib/guest-utils";
 import {
   isValidInvitationSlug,
   normalizeInvitationSlug,
@@ -176,6 +177,13 @@ export async function POST(request: NextRequest, context: RouteContext) {
       ? 0
       : Math.max(1, Math.min(maxGuests, parsed.data.guestCount));
 
+  const eventLabel = parsedConfig.success
+    ? formatGuestEventLabel(parsedConfig.data, guestAccess.allowedEventIds).slice(
+        0,
+        120
+      )
+    : "";
+
   try {
     const db = getDb();
     const [inserted] = await db
@@ -186,6 +194,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
         attendance: parsed.data.attendance,
         guestCount: finalGuestCount,
         note: cleanNote,
+        eventLabel,
       })
       .returning({
         id: rsvps.id,
@@ -193,6 +202,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
         attendance: rsvps.attendance,
         guestCount: rsvps.guestCount,
         note: rsvps.note,
+        eventLabel: rsvps.eventLabel,
         createdAt: rsvps.createdAt,
       });
 
@@ -207,6 +217,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
           attendance: inserted.attendance,
           guestCount: inserted.guestCount,
           note: inserted.note,
+          eventLabel: inserted.eventLabel,
           createdAt: inserted.createdAt.toISOString(),
         },
       },

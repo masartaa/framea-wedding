@@ -53,6 +53,7 @@ export const guests = pgTable(
     name: varchar("name", { length: 120 }).notNull(),
     slug: varchar("slug", { length: 140 }).notNull(),
     code: varchar("code", { length: 24 }),
+    allowedEventIds: jsonb("allowed_event_ids").$type<string[] | null>(),
     sentAt: timestamp("sent_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
@@ -120,6 +121,7 @@ export const rsvps = pgTable(
     attendance: varchar("attendance", { length: 20 }).notNull(),
     guestCount: integer("guest_count").default(1).notNull(),
     note: varchar("note", { length: 200 }).default("").notNull(),
+    eventLabel: varchar("event_label", { length: 120 }).default("").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .defaultNow()
       .notNull(),
