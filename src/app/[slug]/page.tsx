@@ -57,8 +57,10 @@ export async function generateMetadata({
   const title = `Undangan Pernikahan ${coupleTitle}`;
   const formattedDate = formatEventDateFull(config.general.eventDate);
   const description = `${config.general.eventTitle} · ${formattedDate}, ${config.general.eventTimeStart}–${config.general.eventTimeEnd} ${config.general.eventTimezone} di ${config.general.venueName}.`;
-  const heroPhoto = config.media.heroPhotoUrl.trim();
-  const hasOgImage = isSafeExternalUrl(heroPhoto);
+  const ogPhoto =
+    (config.media.coverPhotoUrl ?? "").trim() ||
+    config.media.heroPhotoUrl.trim();
+  const hasOgImage = isSafeExternalUrl(ogPhoto);
 
   return {
     title,
@@ -72,13 +74,13 @@ export async function generateMetadata({
       description,
       type: "website",
       locale: "id_ID",
-      ...(hasOgImage ? { images: [{ url: heroPhoto, alt: title }] } : {}),
+      ...(hasOgImage ? { images: [{ url: ogPhoto, alt: title }] } : {}),
     },
     twitter: {
       card: hasOgImage ? "summary_large_image" : "summary",
       title,
       description,
-      ...(hasOgImage ? { images: [heroPhoto] } : {}),
+      ...(hasOgImage ? { images: [ogPhoto] } : {}),
     },
   };
 }

@@ -46,7 +46,7 @@ export const CLIENT_GUIDE_STEPS: ReadonlyArray<GuideStepItem> = [
     number: "02",
     title: "Unggah foto dan pilih musik latar",
     summary:
-      "Unggah foto hero, foto kedua mempelai, hingga 6 foto galeri, lalu pilih musik preset bawaan atau unggah lagu MP3/M4A (maksimal 4 MB).",
+      "Unggah foto sampul (opsional), foto hero, foto kedua mempelai, hingga 6 foto galeri, lalu pilih musik preset bawaan atau unggah lagu MP3/M4A (maksimal 4 MB).",
     tips: [
       "Setiap foto otomatis dipotong (crop) dan dikompres oleh browser agar ringan dibuka tamu dari WhatsApp.",
       "Jika memakai foto momen di linimasa Kisah Kami, pengunggahan dilakukan langsung di tab Kisah.",

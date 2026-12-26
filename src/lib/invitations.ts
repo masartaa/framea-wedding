@@ -414,6 +414,7 @@ export async function deleteInvitationBySlug(slug: string): Promise<{
   const parsedConfig = parseStoredConfig(existing.data);
   const urlSet = new Set<string>([
     ...dbMediaRows.map((row) => row.url),
+    parsedConfig.media.coverPhotoUrl ?? "",
     parsedConfig.media.heroPhotoUrl,
     parsedConfig.media.musicUrl,
     parsedConfig.couple.groom.photoUrl,

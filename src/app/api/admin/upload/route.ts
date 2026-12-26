@@ -27,6 +27,7 @@ import {
 const MAX_MEDIA_FILES_PER_INVITATION = 30;
 
 const mediaKindSchema = z.enum([
+  "sampul",
   "hero",
   "mempelai",
   "galeri",
@@ -356,7 +357,11 @@ export async function POST(request: NextRequest) {
       try {
         const db = getDb();
         const dbMediaKind =
-          kind === "kisah" || kind === "hadiah" ? "galeri" : kind;
+          kind === "kisah" || kind === "hadiah"
+            ? "galeri"
+            : kind === "sampul"
+              ? "hero"
+              : kind;
         const [inserted] = await db
           .insert(media)
           .values({

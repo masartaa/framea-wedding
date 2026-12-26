@@ -508,6 +508,7 @@ export const siteConfigSchema = z.object({
     .optional()
     .default(DEFAULT_GIFT_CONFIG),
   media: z.object({
+    coverPhotoUrl: optionalMediaUrlSchema.optional().default(""),
     heroPhotoUrl: optionalMediaUrlSchema,
     galleryPhotoUrls: z
       .array(optionalMediaUrlSchema)
@@ -739,6 +740,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   guestAccess: DEFAULT_GUEST_ACCESS_CONFIG,
   gift: DEFAULT_GIFT_CONFIG,
   media: {
+    coverPhotoUrl: "",
     heroPhotoUrl: "",
     galleryPhotoUrls: [],
     musicUrl: "",

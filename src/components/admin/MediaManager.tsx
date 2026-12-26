@@ -5,6 +5,7 @@ import Image from "next/image";
 import type { SiteConfig } from "@/lib/config-schema";
 import {
   formatFileSize,
+  getAudioPlaybackUrl,
   MAX_AUDIO_BYTES,
   MAX_GALLERY_PHOTOS,
   MAX_IMAGE_BYTES,
@@ -21,6 +22,7 @@ import { ImageCropModal, type CropSpec } from "./ImageCropModal";
 interface MediaManagerProps {
   invitationSlug: string;
   config: SiteConfig;
+  onChangeCoverPhoto: (url: string) => void;
   onChangeHeroPhoto: (url: string) => void;
   onChangeCouplePhoto: (who: "groom" | "bride", url: string) => void;
   onChangeGallery: (urls: string[]) => void;
@@ -33,7 +35,7 @@ interface UploadResponseBody {
   error?: string;
 }
 
-type UploadTarget = "hero" | "groom" | "bride" | "galeri" | "musik";
+type UploadTarget = "sampul" | "hero" | "groom" | "bride" | "galeri" | "musik";
 
 interface CropQueueState {
   target: Exclude<UploadTarget, "musik">;
@@ -41,6 +43,57 @@ interface CropQueueState {
   index: number;
   spec: CropSpec;
   sessionKey: number;
+}
+
+function coverLayoutUsesPhoto(
+  cover: SiteConfig["theme"]["layout"]["cover"]
+): boolean {
+  return (
+    cover === "full-bleed" ||
+    cover === "arch-photo" ||
+    cover === "editorial-magazine"
+  );
+}
+
+function getCoverCropSpec(layout: SiteConfig["theme"]["layout"]): CropSpec {
+  if (layout.cover === "editorial-magazine") {
+    return {
+      title: "Potong Foto Sampul",
+      aspectLabel: "4:3 (Editorial)",
+      aspectRatio: 4 / 3,
+      outputWidth: 1440,
+      outputHeight: 1080,
+      circularGuide: false,
+    };
+  }
+  if (layout.cover === "arch-photo") {
+    return {
+      title: "Potong Foto Sampul",
+      aspectLabel: "3:4 (Kubah Foto)",
+      aspectRatio: 3 / 4,
+      outputWidth: 1200,
+      outputHeight: 1600,
+      circularGuide: false,
+    };
+  }
+  if (layout.cover === "full-bleed") {
+    return {
+      title: "Potong Foto Sampul",
+      aspectLabel: "9:16 (Layar Penuh)",
+      aspectRatio: 9 / 16,
+      outputWidth: 1080,
+      outputHeight: 1920,
+      circularGuide: false,
+    };
+  }
+  return {
+    title: "Potong Foto Sampul",
+    aspectLabel: "3:4 (Potret)",
+    aspectRatio: 3 / 4,
+    outputWidth: 1200,
+    outputHeight: 1600,
+    circularGuide: false,
+  };
 }
 
 function getHeroCropSpec(layout: SiteConfig["theme"]["layout"]): CropSpec {
@@ -142,6 +195,7 @@ const GALLERY_CROP_SPEC: CropSpec = {
 export function MediaManager({
   invitationSlug,
   config,
+  onChangeCoverPhoto,
   onChangeHeroPhoto,
   onChangeCouplePhoto,
   onChangeGallery,
@@ -246,6 +300,15 @@ export function MediaManager({
     });
   };
 
+  const handleCoverSelect = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) {
+      return;
+    }
+    openCropQueue("sampul", [file], getCoverCropSpec(config.theme.layout));
+  };
+
   const handleHeroSelect = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = "";
@@ -319,7 +382,14 @@ export function MediaManager({
 
     setUploadingTarget(currentQueue.target);
     try {
-      if (currentQueue.target === "hero") {
+      if (currentQueue.target === "sampul") {
+        const url = await uploadPreparedFile(cropped.file, "sampul");
+        onChangeCoverPhoto(url);
+        setNotice({
+          type: "info",
+          message: `Foto sampul berhasil dipotong & diunggah (${sizeInfo}). Klik "Simpan & Publikasikan" untuk menayangkan.`,
+        });
+      } else if (currentQueue.target === "hero") {
         const url = await uploadPreparedFile(cropped.file, "hero");
         onChangeHeroPhoto(url);
         setNotice({
@@ -421,13 +491,16 @@ export function MediaManager({
 
   const galleryPhotos = config.media.galleryPhotoUrls.filter(Boolean);
   const isBusy = uploadingTarget !== null;
+  const coverPhotoUrl = config.media.coverPhotoUrl ?? "";
+  const coverSpec = getCoverCropSpec(config.theme.layout);
+  const coverSupportsPhoto = coverLayoutUsesPhoto(config.theme.layout.cover);
   const heroSpec = getHeroCropSpec(config.theme.layout);
   const currentCropFile = cropQueue ? cropQueue.files[cropQueue.index] : null;
 
   return (
     <section
       aria-label="Pengaturan Media"
-      className="space-y-6 rounded-2xl border px-5 py-6 sm:px-6"
+      className="space-y-6 rounded-lg border px-5 py-6 sm:px-6"
       style={{
         backgroundColor: "var(--color-background)",
         borderColor:
@@ -448,7 +521,7 @@ export function MediaManager({
       {notice ? (
         <div
           role={notice.type === "error" ? "alert" : "status"}
-          className="rounded-xl border px-4 py-3 text-sm font-medium"
+          className="rounded-md border px-4 py-3 text-sm font-medium"
           style={{
             backgroundColor:
               notice.type === "info"
@@ -469,7 +542,7 @@ export function MediaManager({
       ) : null}
 
       <div
-        className="rounded-2xl border p-4"
+        className="rounded-lg border p-4"
         style={{
           borderColor:
             "color-mix(in srgb, var(--color-primary) 30%, transparent)",
@@ -477,7 +550,102 @@ export function MediaManager({
       >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
           <div
-            className="relative h-36 w-28 shrink-0 overflow-hidden rounded-2xl border"
+            className="relative h-36 w-28 shrink-0 overflow-hidden rounded-lg border"
+            style={{
+              backgroundColor: "var(--color-secondary)",
+              borderColor:
+                "color-mix(in srgb, var(--color-primary) 35%, transparent)",
+            }}
+          >
+            {coverPhotoUrl ? (
+              <Image
+                src={coverPhotoUrl}
+                alt="Foto sampul undangan"
+                fill
+                sizes="112px"
+                className="object-cover"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center px-2 text-center text-xs opacity-75">
+                {config.media.heroPhotoUrl ? "Ikut Foto Hero" : "Belum ada foto"}
+              </div>
+            )}
+          </div>
+
+          <div className="flex-1 space-y-2.5">
+            <div>
+              <h3 className="text-sm font-semibold">
+                Foto Sampul <span className="font-normal opacity-75">(Opsional)</span>
+              </h3>
+              <p className="text-xs opacity-75">
+                Rasio potong otomatis mengikuti layout Sampul aktif:{" "}
+                <strong>{coverSpec.aspectLabel}</strong>. Jika dikosongkan,
+                sampul otomatis memakai Foto Hero.
+              </p>
+              {!coverSupportsPhoto ? (
+                <p className="mt-1 text-xs opacity-75">
+                  Layout sampul aktif saat ini tanpa foto. Foto sampul tampil
+                  pada layout Foto Penuh, Kubah Foto, atau Editorial, dan tetap
+                  dipakai sebagai thumbnail saat tautan dibagikan.
+                </p>
+              ) : null}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <label
+                className={`inline-flex min-h-11 items-center justify-center rounded-md px-5 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80 ${
+                  isBusy ? "pointer-events-none opacity-60" : ""
+                }`}
+                style={{
+                  backgroundColor: "var(--color-primary)",
+                  color: "var(--color-background)",
+                }}
+              >
+                <span>
+                  {uploadingTarget === "sampul"
+                    ? "Mengunggah..."
+                    : coverPhotoUrl
+                      ? "Pilih & Potong Ulang"
+                      : "Pilih & Potong Foto Sampul"}
+                </span>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleCoverSelect}
+                  disabled={isBusy}
+                  className="sr-only"
+                />
+              </label>
+
+              {coverPhotoUrl ? (
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={() => onChangeCoverPhoto("")}
+                  className="inline-flex min-h-11 items-center justify-center rounded-md border px-4 text-xs font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80 disabled:opacity-50"
+                  style={{
+                    borderColor:
+                      "color-mix(in srgb, var(--color-primary) 50%, transparent)",
+                  }}
+                >
+                  Hapus
+                </button>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        className="rounded-lg border p-4"
+        style={{
+          borderColor:
+            "color-mix(in srgb, var(--color-primary) 30%, transparent)",
+        }}
+      >
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+          <div
+            className="relative h-36 w-28 shrink-0 overflow-hidden rounded-lg border"
             style={{
               backgroundColor: "var(--color-secondary)",
               borderColor:
@@ -510,7 +678,7 @@ export function MediaManager({
 
             <div className="flex flex-wrap items-center gap-2">
               <label
-                className={`inline-flex min-h-11 items-center justify-center rounded-xl px-5 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80 ${
+                className={`inline-flex min-h-11 items-center justify-center rounded-md px-5 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80 ${
                   isBusy ? "pointer-events-none opacity-60" : ""
                 }`}
                 style={{
@@ -539,7 +707,7 @@ export function MediaManager({
                   type="button"
                   disabled={isBusy}
                   onClick={() => onChangeHeroPhoto("")}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border px-4 text-xs font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80 disabled:opacity-50"
+                  className="inline-flex min-h-11 items-center justify-center rounded-md border px-4 text-xs font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80 disabled:opacity-50"
                   style={{
                     borderColor:
                       "color-mix(in srgb, var(--color-primary) 50%, transparent)",
@@ -570,7 +738,7 @@ export function MediaManager({
         ).map(({ who, title, photoUrl }) => (
           <div
             key={who}
-            className="flex flex-col items-center rounded-2xl border p-4 text-center"
+            className="flex flex-col items-center rounded-lg border p-4 text-center"
             style={{
               backgroundColor:
                 "color-mix(in srgb, var(--color-secondary) 35%, var(--color-background))",
@@ -607,7 +775,7 @@ export function MediaManager({
 
             <div className="mt-3 flex flex-wrap justify-center gap-2">
               <label
-                className={`inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80 ${
+                className={`inline-flex min-h-11 items-center justify-center rounded-md px-4 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80 ${
                   isBusy ? "pointer-events-none opacity-60" : ""
                 }`}
                 style={{
@@ -636,7 +804,7 @@ export function MediaManager({
                   type="button"
                   disabled={isBusy}
                   onClick={() => onChangeCouplePhoto(who, "")}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border px-4 text-xs font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80 disabled:opacity-50"
+                  className="inline-flex min-h-11 items-center justify-center rounded-md border px-4 text-xs font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80 disabled:opacity-50"
                   style={{
                     backgroundColor: "var(--color-background)",
                     borderColor:
@@ -652,7 +820,7 @@ export function MediaManager({
       </div>
 
       <div
-        className="space-y-4 rounded-2xl border p-4"
+        className="space-y-4 rounded-lg border p-4"
         style={{
           borderColor:
             "color-mix(in srgb, var(--color-primary) 30%, transparent)",
@@ -682,7 +850,7 @@ export function MediaManager({
             {galleryPhotos.map((url, index) => (
               <div
                 key={`${url}-${index}`}
-                className="overflow-hidden rounded-2xl border p-2"
+                className="overflow-hidden rounded-lg border p-2"
                 style={{
                   backgroundColor:
                     "color-mix(in srgb, var(--color-secondary) 30%, var(--color-background))",
@@ -690,7 +858,7 @@ export function MediaManager({
                     "color-mix(in srgb, var(--color-primary) 30%, transparent)",
                 }}
               >
-                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl">
+                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-md">
                   <Image
                     src={url}
                     alt={`Galeri ${index + 1}`}
@@ -705,7 +873,7 @@ export function MediaManager({
                     disabled={index === 0 || isBusy}
                     onClick={() => moveGalleryPhoto(index, -1)}
                     aria-label={`Geser foto ${index + 1} ke kiri`}
-                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border text-sm transition-colors hover:bg-[var(--color-secondary)] active:opacity-80 disabled:opacity-40"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border text-sm transition-colors hover:bg-[var(--color-secondary)] active:opacity-80 disabled:opacity-40"
                     style={{
                       backgroundColor: "var(--color-background)",
                       borderColor:
@@ -719,7 +887,7 @@ export function MediaManager({
                     disabled={isBusy}
                     onClick={() => removeGalleryPhoto(index)}
                     aria-label={`Hapus foto ${index + 1}`}
-                    className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl border px-2 text-xs font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80 disabled:opacity-40"
+                    className="inline-flex min-h-11 flex-1 items-center justify-center rounded-md border px-2 text-xs font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80 disabled:opacity-40"
                     style={{
                       backgroundColor: "var(--color-background)",
                       borderColor:
@@ -734,7 +902,7 @@ export function MediaManager({
                     disabled={index === galleryPhotos.length - 1 || isBusy}
                     onClick={() => moveGalleryPhoto(index, 1)}
                     aria-label={`Geser foto ${index + 1} ke kanan`}
-                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border text-sm transition-colors hover:bg-[var(--color-secondary)] active:opacity-80 disabled:opacity-40"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border text-sm transition-colors hover:bg-[var(--color-secondary)] active:opacity-80 disabled:opacity-40"
                     style={{
                       backgroundColor: "var(--color-background)",
                       borderColor:
@@ -748,14 +916,14 @@ export function MediaManager({
             ))}
           </div>
         ) : (
-          <p className="rounded-xl border border-dashed px-4 py-6 text-center text-xs opacity-75">
+          <p className="rounded-md border border-dashed px-4 py-6 text-center text-xs opacity-75">
             Belum ada foto galeri yang diunggah.
           </p>
         )}
 
         <div>
           <label
-            className={`inline-flex min-h-11 items-center justify-center rounded-xl px-5 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80 ${
+            className={`inline-flex min-h-11 items-center justify-center rounded-md px-5 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80 ${
               isBusy || galleryPhotos.length >= MAX_GALLERY_PHOTOS
                 ? "pointer-events-none opacity-50"
                 : ""
@@ -785,7 +953,7 @@ export function MediaManager({
       </div>
 
       <div
-        className="space-y-4 rounded-2xl border p-4"
+        className="space-y-4 rounded-lg border p-4"
         style={{
           borderColor:
             "color-mix(in srgb, var(--color-primary) 30%, transparent)",
@@ -800,7 +968,7 @@ export function MediaManager({
         </div>
 
         <div
-          className="space-y-3 rounded-xl border p-3.5"
+          className="space-y-3 rounded-md border p-3.5"
           style={{
             backgroundColor: config.media.musicUrl
               ? "var(--color-secondary)"
@@ -822,7 +990,7 @@ export function MediaManager({
 
             <div className="flex flex-wrap items-center gap-2">
               <label
-                className={`inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80 ${
+                className={`inline-flex min-h-11 items-center justify-center rounded-md px-4 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80 ${
                   isBusy ? "pointer-events-none opacity-60" : ""
                 }`}
                 style={{
@@ -851,7 +1019,7 @@ export function MediaManager({
                   type="button"
                   disabled={isBusy}
                   onClick={() => onChangeMusic("", "")}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border px-4 text-xs font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
+                  className="inline-flex min-h-11 items-center justify-center rounded-md border px-4 text-xs font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
                   style={{
                     backgroundColor: "var(--color-background)",
                     borderColor:
@@ -868,7 +1036,7 @@ export function MediaManager({
             <audio
               controls
               preload="none"
-              src={config.media.musicUrl}
+              src={getAudioPlaybackUrl(config.media.musicUrl)}
               className="w-full"
             />
           ) : null}
@@ -886,7 +1054,7 @@ export function MediaManager({
                   stopPresetPreview();
                   onChangeMusic("", "");
                 }}
-                className="min-h-11 rounded-xl px-2 text-xs font-medium underline underline-offset-4 opacity-80 transition-opacity hover:opacity-100"
+                className="min-h-11 rounded-md px-2 text-xs font-medium underline underline-offset-4 opacity-80 transition-opacity hover:opacity-100"
               >
                 Matikan Musik (Tanpa Musik)
               </button>
@@ -904,7 +1072,7 @@ export function MediaManager({
               return (
                 <div
                   key={preset.id}
-                  className="flex flex-col justify-between rounded-xl border p-3"
+                  className="flex flex-col justify-between rounded-md border p-3"
                   style={{
                     backgroundColor: isSelected
                       ? "var(--color-secondary)"
@@ -929,7 +1097,7 @@ export function MediaManager({
                         stopPresetPreview();
                         onChangeMusic("", preset.id);
                       }}
-                      className="inline-flex min-h-11 flex-1 items-center justify-center rounded-xl px-3 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80"
+                      className="inline-flex min-h-11 flex-1 items-center justify-center rounded-md px-3 text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-80"
                       style={{
                         backgroundColor: isSelected
                           ? "var(--color-primary)"
@@ -945,7 +1113,7 @@ export function MediaManager({
                     <button
                       type="button"
                       onClick={() => void togglePresetPreview(preset.id)}
-                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border px-3 text-xs font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border px-3 text-xs font-medium transition-colors hover:bg-[var(--color-secondary)] active:opacity-80"
                       style={{
                         backgroundColor: "var(--color-background)",
                         borderColor:

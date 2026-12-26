@@ -168,6 +168,7 @@ function getTabForFieldPath(path: string): ActiveTab {
 
 function collectManagedMediaUrls(config: SiteConfig): Set<string> {
   const urls = [
+    config.media.coverPhotoUrl ?? "",
     config.media.heroPhotoUrl,
     config.media.musicUrl,
     config.couple.groom.photoUrl,
@@ -1550,6 +1551,12 @@ export function ContentManager({
         <MediaManager
           invitationSlug={invitationSlug}
           config={draft}
+          onChangeCoverPhoto={(url) =>
+            setDraft((prev) => ({
+              ...prev,
+              media: { ...prev.media, coverPhotoUrl: url },
+            }))
+          }
           onChangeHeroPhoto={(url) =>
             setDraft((prev) => ({
               ...prev,

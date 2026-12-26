@@ -193,6 +193,7 @@ export const DEMO_INVITATION_CONFIG: SiteConfig = {
     },
   },
   media: {
+    coverPhotoUrl: "",
     heroPhotoUrl: "/demo/hero-couple.jpg",
     galleryPhotoUrls: [
       "/demo/hero-couple.jpg",

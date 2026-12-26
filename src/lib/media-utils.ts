@@ -17,6 +17,7 @@ export const ALLOWED_AUDIO_MIME_TYPES = [
 ] as const;
 
 export type MediaKind =
+  | "sampul"
   | "hero"
   | "mempelai"
   | "galeri"

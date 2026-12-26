@@ -81,7 +81,9 @@ export function Cover({
   const backgroundPattern = config.theme.layout.backgroundPattern ?? "none";
   const isJavaneseScene = resolveThemeScene(backgroundPattern) === "javanese";
   const formattedDate = formatEventDateShort(config.general.eventDate);
-  const heroPhoto = config.media.heroPhotoUrl.trim();
+  const coverPhoto =
+    (config.media.coverPhotoUrl ?? "").trim() ||
+    config.media.heroPhotoUrl.trim();
   const groomNick = config.couple.groom.nickname;
   const brideNick = config.couple.bride.nickname;
   const monogram = `${getInitials(groomNick)}&${getInitials(brideNick)}`;
@@ -373,7 +375,7 @@ export function Cover({
             </div>
           </div>
 
-          {heroPhoto ? (
+          {coverPhoto ? (
             <div
               className="relative my-5 aspect-[4/3] w-full overflow-hidden rounded-xl border"
               style={{
@@ -382,7 +384,7 @@ export function Cover({
               }}
             >
               <Image
-                src={heroPhoto}
+                src={coverPhoto}
                 alt={`Foto ${groomNick} dan ${brideNick}`}
                 fill
                 preload
@@ -462,20 +464,20 @@ export function Cover({
             ? "transparent"
             : "var(--color-background)",
           backgroundImage:
-            heroPhoto || isSplitGate
+            coverPhoto || isSplitGate
               ? undefined
               : "linear-gradient(180deg, var(--color-secondary) 0%, color-mix(in srgb, var(--color-primary) 22%, var(--color-background)) 48%, var(--color-background) 100%)",
         }}
       >
         {splitGateBackdrop}
 
-        {heroPhoto ? (
+        {coverPhoto ? (
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 z-0"
           >
             <Image
-              src={heroPhoto}
+              src={coverPhoto}
               alt=""
               fill
               preload
@@ -587,9 +589,9 @@ export function Cover({
               borderColor: "var(--color-primary)",
             }}
           >
-            {heroPhoto ? (
+            {coverPhoto ? (
               <Image
-                src={heroPhoto}
+                src={coverPhoto}
                 alt={`Foto ${groomNick} dan ${brideNick}`}
                 fill
                 preload
